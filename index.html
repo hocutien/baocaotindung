@@ -1182,7 +1182,7 @@ function(n) {
       dau: "Cùng mẫu sao kê dư nợ nhưng tại NGÀY SO SÁNH (ngày trước / cuối tháng trước / cuối năm trước). Nếu nạp theo thư mục, công cụ tự chọn theo quy tắc kỳ đầu trong Cài đặt.",
       theCuoi: "Nợ thẻ tín dụng (file có CUSTSEQ, REFRNO, BSCCYCONVAMT, AQCDT) tại ngày báo cáo. Đặt tên NoThe_ddmmyyyy.",
       theDau: "Cùng mẫu nợ thẻ tại ngày so sánh kỳ đầu.",
-      batdCuoi: 'Xuất danh sách hợp đồng Bảo an tín dụng từ hệ thống ABIC (có cột HD_VAY, PHI, KY_SO) lũy kế đến ngày báo cáo. Dòng có KY_SO "Đã hủy" tự bị loại.',
+      batdCuoi: 'Xuất danh sách hợp đồng Bảo an tín dụng từ hệ thống ABIC lũy kế đến ngày báo cáo. Nhận cả mẫu cũ (cột HD_VAY, PHI, KY_SO) và mẫu mới "Danh sách giấy chứng nhận" (cột HĐ vay, Tổng phí, Phí nộp, Tình trạng). Dòng "Đã hủy" tự bị loại.',
       batdDau: "Cùng mẫu ABIC tại ngày so sánh kỳ đầu.",
       coCau: 'Sao kê các món cơ cấu nợ (có cột custno, apprno, dsbsno, amt). Dùng để loại món cơ cấu khỏi danh sách dự thu trên 6 tháng và gắn nhãn "Nợ cơ cấu".',
       lnaq49: "IPCAS màn hình lnaq49 – Báo cáo nợ phân loại theo CIC đã phê duyệt (có custno, bal, tl_cic, bkcd, cicno). Cho biết khách bị kéo nhóm do TCTD khác.",
@@ -1241,7 +1241,7 @@ function(n) {
         i = function(n) {
           return c.indexOf(n) >= 0
         };
-      return /mis81|sodep/.test(a) || i("employee number") ? "mis81" : /dbca03|dpca03/.test(a) || i("newacctno") && i("net") ? "dbca03" : /cdis11/.test(a) || i("crdid") && i("custno") ? "cdis11" : /lnaq37/.test(a) ? "" : /790002/.test(a) ? "gl790002" : /79000[5-7]|glcb06lai|laixlrr|glcb06th/.test(a) ? "glLai" : /lnlr20/.test(a) ? "lnlr20" : /lnwc02/.test(a) ? "lnwc02" : /lnaq49/.test(a) || i("tl_cic") || i("bkcd") && i("cicno") ? "lnaq49" : /lnpd01/.test(a) || i("pstprcp") || i("psttpcd") ? "lnpd01" : i("hd_vay") && i("phi") || /batd|abic|baoan/.test(a) && !i("dsbsbal") ? "batd" : i("dsbsbal") && i("ofcno") ? "saoke" : i("custseq") && (i("bsccyconvamt") || i("refrno")) ? "the" : /cocau/.test(a) || i("dsbsno") && i("amt") && i("apprno") ? "coCau" : /nothe|duno?the|thetd/.test(a) ? "the" : /saoke|duno/.test(a) ? "saoke" : /\.xlsm$/i.test(n) || /vbabaocao/.test(a) ? "param" : ""
+      return /mis81|sodep/.test(a) || i("employee number") ? "mis81" : /dbca03|dpca03/.test(a) || i("newacctno") && i("net") ? "dbca03" : /cdis11/.test(a) || i("crdid") && i("custno") ? "cdis11" : /lnaq37/.test(a) ? "" : /790002/.test(a) ? "gl790002" : /79000[5-7]|glcb06lai|laixlrr|glcb06th/.test(a) ? "glLai" : /lnlr20/.test(a) ? "lnlr20" : /lnwc02/.test(a) ? "lnwc02" : /lnaq49/.test(a) || i("tl_cic") || i("bkcd") && i("cicno") ? "lnaq49" : /lnpd01/.test(a) || i("pstprcp") || i("psttpcd") ? "lnpd01" : i("hd_vay") && i("phi") || i("hd vay") && (i("tong phi") || i("phi")) || /batd|abic|baoan/.test(a) && !i("dsbsbal") ? "batd" : i("dsbsbal") && i("ofcno") ? "saoke" : i("custseq") && (i("bsccyconvamt") || i("refrno")) ? "the" : /cocau/.test(a) || i("dsbsno") && i("amt") && i("apprno") ? "coCau" : /nothe|duno?the|thetd/.test(a) ? "the" : /saoke|duno/.test(a) ? "saoke" : /\.xlsm$/i.test(n) || /vbabaocao/.test(a) ? "param" : ""
     },
     loadCoCau: function(n) {
       var e = {};
@@ -1253,9 +1253,47 @@ function(n) {
         })
       }), e
     },
+    // VÁ 01/12: nhận cả mẫu ABIC mới "Danh sach GCN" (tiêu đề ở dòng 3, tên cột tiếng Việt: HĐ vay, Tổng phí, Phí nộp, Tình trạng, Ngày cấp, Khách hàng).
+    // Nhận mảng dòng (AOA): tự tìm dòng tiêu đề có cột HĐ vay/HD_VAY trong 20 dòng đầu; không thấy thì đánh dấu saiMau.
+    chuanBATD: function(n) {
+      var ALIAS = {
+          "hd vay": "hd_vay",
+          "so hd vay": "hd_vay",
+          "tong phi": "phi",
+          "phi nop": "phi_nop",
+          "tinh trang": "ky_so",
+          "ngay cap": "ngay_ht",
+          "khach hang": "ten",
+          "so gcn": "so_gcn"
+        },
+        k = function(x) {
+          var s = e(x);
+          return ALIAS[s] || s.replace(/ /g, "_")
+        },
+        out = [];
+      if (!n || !n.length) return out.saiMau = !0, out;
+      if (!Array.isArray(n[0])) return n;
+      for (var h = -1, i = 0; i < Math.min(n.length, 20); i++)
+        if ((n[i] || []).map(k).indexOf("hd_vay") >= 0) {
+          h = i;
+          break
+        } if (h < 0) return out.saiMau = !0, out;
+      var hd = n[h].map(k);
+      for (var j = h + 1; j < n.length; j++) {
+        var row = n[j] || [],
+          ob = {},
+          co = !1;
+        hd.forEach(function(key, idx) {
+          key && !(key in ob) && (ob[key] = row[idx], "" !== row[idx] && null != row[idx] && (co = !0))
+        }), co && out.push(ob)
+      }
+      return out.headers = hd, out
+    },
     loadBATD: function(n) {
       var i = [],
         o = 0;
+      n = r.chuanBATD(n);
+      if (n.saiMau) return i.huy = 0, i.saiMau = !0, i;
       return n.forEach(function(n) {
         var r = String(n.hd_vay || "").trim().toUpperCase();
         (r || a(n.phi)) && (/huy/.test(e(n.ky_so)) ? o++ : i.push({
@@ -3273,7 +3311,7 @@ function() {
         v.boQua && v.boQua.so && h.push("⚠ Nợ thẻ " + x[0] + ": bỏ " + v.boQua.so + " dòng thiếu CUSTSEQ, số tiền " + N(v.boQua.tien) + " đồng");
         v.nhomTrong && h.push("⚠ Nợ thẻ " + x[0] + ": " + v.nhomTrong + " thẻ trống ô nhóm nợ, tạm coi là nhóm 1")
       });
-      if (u.batdCuoi && (p.batdC = e.loadBATD(await Q(u.batdCuoi)), h.push("ABIC kỳ cuối: " + p.batdC.length + " HĐ" + (p.batdC.huy ? " (loại " + p.batdC.huy + " HĐ đã hủy)" : ""))), u.batdDau && (p.batdD = e.loadBATD(await Q(u.batdDau))), u.lnaq49 && (p.lnaq49 = e.loadLnaq49(await Q(u.lnaq49)), h.push("lnaq49: " + Object.keys(p.lnaq49).length + " KH")), u.lnpd01 && (p.lnpd01 = e.loadLnpd01(await Q(u.lnpd01)), h.push("lnpd01: " + Object.keys(p.lnpd01).length + " KH quá hạn")), u.cdis11 && (p.cdis = e.loadCdis11(await Q(u.cdis11)), h.push("cdis11: " + p.cdis.length + " thẻ")), u.dbca03 && (p.dbca = e.loadDbca03(await Q(u.dbca03)), h.push("dbca03: " + p.dbca.length + " giao dịch số đẹp")), u.mis81 && (p.mis = e.loadMis81(await Y(u.mis81)), h.push("mis81: " + Object.keys(p.mis).length + " TK số đẹp")), u.gl790002 || (u.glLai || []).length) {
+      if (u.batdCuoi && (p.batdC = e.loadBATD(await Y(u.batdCuoi)), h.push(p.batdC.saiMau ? "⚠ File ABIC kỳ cuối sai mẫu: không thấy cột HĐ vay (HD_VAY). Xuất lại danh sách Bảo an tín dụng từ ABIC" : "ABIC kỳ cuối: " + p.batdC.length + " HĐ" + (p.batdC.huy ? " (loại " + p.batdC.huy + " HĐ đã hủy)" : ""))), u.batdDau && (p.batdD = e.loadBATD(await Y(u.batdDau)), p.batdD.saiMau && h.push("⚠ File ABIC kỳ đầu sai mẫu: không thấy cột HĐ vay (HD_VAY)")), u.lnaq49 && (p.lnaq49 = e.loadLnaq49(await Q(u.lnaq49)), h.push("lnaq49: " + Object.keys(p.lnaq49).length + " KH")), u.lnpd01 && (p.lnpd01 = e.loadLnpd01(await Q(u.lnpd01)), h.push("lnpd01: " + Object.keys(p.lnpd01).length + " KH quá hạn")), u.cdis11 && (p.cdis = e.loadCdis11(await Q(u.cdis11)), h.push("cdis11: " + p.cdis.length + " thẻ")), u.dbca03 && (p.dbca = e.loadDbca03(await Q(u.dbca03)), h.push("dbca03: " + p.dbca.length + " giao dịch số đẹp")), u.mis81 && (p.mis = e.loadMis81(await Y(u.mis81)), h.push("mis81: " + Object.keys(p.mis).length + " TK số đẹp")), u.gl790002 || (u.glLai || []).length) {
         var v = [];
         for (const M of u.glLai || []) v.push(await Y(M));
         var y = [],
