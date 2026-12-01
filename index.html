@@ -261,6 +261,9 @@ details.note.fold{padding:3px 10px}details.note.fold summary{cursor:pointer;colo
 .fpop label small{margin-left:auto;color:#789}
 .fpop .frow{display:flex;gap:6px;justify-content:flex-end}
 @media print{.grid thead th .fbtn,.fclr{display:none}.grid tfoot td{position:static}}
+/* VÁ 01/12: tên khách bấm được ở tab Quá hạn */
+td.lnkKH{cursor:pointer;color:#1558b0;text-decoration:underline;text-underline-offset:2px}
+td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 </style>
 </head>
 <body class="lay-a unlocked">
@@ -6143,7 +6146,10 @@ function() {
       label: "Mã KH"
     }, {
       key: "ten",
-      label: "Tên KH"
+      label: "Tên KH",
+      cls: function() {
+        return "lnkKH" // VÁ 01/12: bấm tên → chi tiết khách
+      }
     }, {
       key: "dc",
       label: "Địa chỉ"
@@ -6200,6 +6206,31 @@ function() {
       ck: "dd",
       sortable: !0,
       file: "don_doc"
+    }), a("#ddT").addEventListener("click", function(ev) { // VÁ 01/12: bấm tên khách → khung chi tiết
+      var td = ev.target.closest("td.lnkKH"),
+        tr = td && td.closest("tr[data-r]");
+      tr && i[+tr.dataset.r] && khChiTiet(i[+tr.dataset.r].kh)
+    })
+  }
+
+  // VÁ 01/12: khung chi tiết một khách (dùng lại thẻ khách của màn Tra cứu): các LAV/LDS, nhóm, dư nợ, hạn gốc/lãi (quá bao nhiêu ngày), lãi dự thu, lãi tạm tính, nguyên nhân quá hạn, thẻ TD
+  function khChiTiet(kh) {
+    var ds = o.data.cuoi.filter(function(m) {
+        return m.kh === kh && m.bal > 0
+      }),
+      ngay = o.data.ngQH > o.data.ngay ? o.data.ngQH : o.data.ngay,
+      dlg = a("#dlg");
+    a("#dlgBody").innerHTML = ds.length ? '<h3 style="margin-top:0">Chi tiết khách hàng <span class="muted" style="font-size:13px;font-weight:normal">· số liệu đến ' + t.fmtDate(o.data.ngay) + " · lãi tạm tính và số ngày quá hạn tính đến " + t.fmtDate(ngay) + "</span></h3>" + tcThe(tcKhach(kh, ds, ngay), ngay, "", !0) + '<p style="font-size:12px;margin-bottom:0"><button class="btn sm ghost" id="khTc">🔎 Mở ở Tra cứu khách hàng</button> <span class="muted">(đổi ngày khách trả, xuất Excel, in phiếu gửi khách)</span></p>' : "<p>Khách " + D(kh) + " không còn món dư nợ trong sao kê kỳ cuối.</p>";
+    dlg.classList.add("wide"), dlg.style.width = "min(1400px, 96vw)", dlg.style.maxWidth = "96vw", dlg.addEventListener("close", function() {
+      dlg.classList.remove("wide"), dlg.style.width = "", dlg.style.maxWidth = ""
+    }, {
+      once: !0
+    }), dlg.open || dlg.showModal();
+    var b = a("#khTc");
+    b && b.addEventListener("click", function() {
+      dlg.close(), _n("tc"), jn();
+      var q = a("#tcq");
+      q && (q.value = kh, Nt())
     })
   }
 
