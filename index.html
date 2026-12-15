@@ -2683,6 +2683,8 @@ function() {
           var g = e.detectType(f.name, []),
             a = tenGon(f.name);
           if (/lnaq37/.test(a)) return "bo";
+          if (/quahan/.test(a) && /^sk|saoke|duno/.test(a)) return "bo"; // VÁ 15/12: sao kê lọc quá hạn không phải sao kê đầy đủ
+          if (!g && /danhsachgcn/.test(a)) g = "batd";
           if (!g && /^sk\d/.test(a)) g = "saoke";
           if (!g && /^lnaq11cd\d/.test(a) && f.size < 1048576) g = "the";
           if (!g && /^lnaq/.test(a) && /11/.test(a) && f.size >= 1048576) return "bo"; // lnaq11 toàn bộ (vay + thẻ, vài MB): không phải file nợ thẻ
@@ -2815,6 +2817,8 @@ function() {
         }
       }
       o.boQuaDoc = conLai().length;
+      var boTen = o.boQuaTen || 0;
+      o.boQuaTen = 0;
       o.pool = r, a("#ngay").value = "", o.qhTay = !1, await async function() { // VÁ 04/10: nạp mới thì ngày QH về mặc định
           var n = o.pool.filter(function(n) {
             return "cfgshared" === n.type
@@ -2909,7 +2913,7 @@ function() {
         C = r.filter(function(n) {
           return !n.type
         }).length;
-      k.length ? (j("", ""), _n("data")) : (j("Đã nhận " + r.length + " file (" + (C - (o.boQuaDoc || 0)) + " file không nhận diện được" + (o.boQuaDoc ? ", " + o.boQuaDoc + " file cũ chưa rõ loại không cần đọc" : "") + "). Đang xử lý…", "busy"), bn(!1))
+      k.length ? (j("", ""), _n("data")) : (j("Đã nhận " + r.length + " file (" + (C - (o.boQuaDoc || 0)) + " file không nhận diện được" + (o.boQuaDoc ? ", " + o.boQuaDoc + " file cũ chưa rõ loại không cần đọc" : "") + (boTen ? ", bỏ qua " + boTen + " file cũ theo tên" : "") + "). Đang xử lý…", "busy"), bn(!1))
     } else j("Thư mục không có file Excel nào.", "err")
   }
   var Z = "function" == typeof window.showDirectoryPicker;
@@ -2949,11 +2953,82 @@ function() {
       return {}
     }
   }
-  async function en(n, t) {
+  // VÁ 15/12: thư mục đã nhớ / kéo thả thư mục – chỉ đọc TÊN file trước (không getFile), lọc giữ file mới nhất + vài kỳ trước,
+  // rồi mới getFile() song song cho số ít file đó → thư mục hàng trăm file cũ vẫn nạp nhanh.
+  async function enH(n, t) {
     var e = [];
     for await (const [a, c] of n.entries())
-    "file" === c.kind && W.test(a) ? e.push(await c.getFile()) : "directory" === c.kind && t > 0 && (e = e.concat(await en(c, t - 1)));
+    "file" === c.kind && W.test(a) && !/^~\$/.test(a) ? e.push({
+      name: a,
+      h: c
+    }) : "directory" === c.kind && t > 0 && (e = e.concat(await enH(c, t - 1)));
     return e
+  }
+
+  function vaLoaiTen(ten) {
+    var a = String(ten || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[\s_\-.]/g, "");
+    if (/quahan/.test(a) && /^sk|saoke|duno/.test(a)) return "bo";
+    if (/lnaq37/.test(a)) return "bo";
+    if (/^sk\d/.test(a)) return "saoke";
+    if (/^(lnaq|laq)(cd)?11/.test(a)) return "the"; // lnaq11cd, lnaqcd11, laq11cd (không nhầm lnaq49 2026-11-25)
+    if (/danhsachgcn/.test(a)) return "batd";
+    return e.detectType(ten, [])
+  }
+
+  function vaLocHandle(ds) {
+    var nhieu = {
+        lnlr20: 1,
+        lnwc02: 1,
+        glLai: 1,
+        param: 1
+      },
+      giu = [],
+      nhom = {};
+    ds.forEach(function(x) {
+      if (/\.json$/i.test(x.name)) return void giu.push(x);
+      var g = vaLoaiTen(x.name);
+      if ("bo" === g) return;
+      var d = e.dateFromName(x.name);
+      if (!g || !d || nhieu[g] || ln.test(t.keyNorm(x.name))) return void giu.push(x); // chưa rõ loại / không có ngày trong tên / file "đầu kỳ": giữ, xét như cũ
+      x.d = d, (nhom[g] = nhom[g] || []).push(x)
+    });
+    var sk = (nhom.saoke || []).slice().sort(function(a, b) {
+        return b.d - a.d
+      }),
+      K = sk.length ? sk[0].d : null,
+      ngaySK = [],
+      chon = function(g) {
+        var arr = nhom[g].sort(function(a, b) {
+            return b.d - a.d
+          }),
+          moc = K || arr[0].d,
+          dd = [];
+        arr.forEach(function(x) {
+          dd.indexOf(+x.d) < 0 && dd.push(+x.d)
+        });
+        var keep = dd.slice(0, 5); // 5 ngày mới nhất
+        [new Date(moc.getFullYear(), moc.getMonth(), 0), new Date(moc.getFullYear() - 1, 11, 31)].forEach(function(T) { // cho kỳ đầu = cuối tháng / cuối năm trước
+          var v = dd.filter(function(n) {
+            return n <= +T
+          })[0];
+          v && keep.push(v)
+        }), ngaySK.forEach(function(n) {
+          dd.indexOf(n) >= 0 && keep.push(n)
+        }), "saoke" === g && (ngaySK = keep.slice()), giu = giu.concat(arr.filter(function(x) {
+          return keep.indexOf(+x.d) >= 0
+        }))
+      };
+    nhom.saoke && chon("saoke"), Object.keys(nhom).forEach(function(g) {
+      "saoke" !== g && chon(g)
+    });
+    return giu
+  }
+  async function en(n, t) {
+    var hs = await enH(n, t),
+      loc = vaLocHandle(hs);
+    return o.boQuaTen = (o.boQuaTen || 0) + hs.length - loc.length, j("Đã lọc theo tên: dùng " + loc.length + "/" + hs.length + " file, đang mở…", "busy"), Promise.all(loc.map(function(x) {
+      return x.h.getFile()
+    }))
   }
   async function an(n) {
     try {
@@ -2972,7 +3047,7 @@ function() {
     var n = await tn(),
       t = [],
       e = Object.keys(n);
-    if (e.length) {
+    if (o.boQuaTen = 0, e.length) {
       for (const c of e) {
         var a = n[c];
         try {
