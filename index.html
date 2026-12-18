@@ -270,10 +270,10 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay">Bản vá 15/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay; 18/12: so ngay qua han nhu IPCAS (ngay tinh - han - 1), tu nhan ngay du lieu tu sao ke">Bản vá 18/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
-   <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Tinh qua han, den han den ngay">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
+   <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
    <button class="tb" id="cbBtn">👤 <span id="cbLbl">Tất cả CB</span> ▾</button>
    <select id="fUnit" title="Don vi tien"><option value="1">Đồng</option><option value="1000">Nghìn</option><option value="1000000">Triệu</option><option value="1000000000">Tỷ</option></select>
    <button class="tb" id="dataBtn" data-go="data">Dữ liệu</button>
@@ -557,6 +557,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           hanLai: i(n.nxtintschddt),
           ngayLai: i(n.lstintchrgprd),
           ngayGN: i(n.dsbsdt),
+          ngayTra: i(n.lstrpmtdt), // VÁ 18/12: dùng để tự nhận ngày dữ liệu
           daoHan: i(n.dsbsmatdt),
           // VÁ 12/10: thêm cho màn Tra cứu (chỉ hiển thị, không dùng để tính chỉ tiêu); ô trống = null, không phải 0
           secured: "" === String(null == n.secured ? "" : n.secured).trim() ? null : c(n.secured),
@@ -1062,16 +1063,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       var c = [];
       return n.forEach(function(n) {
         if (!(n.bal <= 0)) {
-          var i = n.hanGoc && n.hanGoc < e ? o(n.hanGoc, e) : 0,
-            r = n.hanLai && n.hanLai < e ? o(n.hanLai, e) : 0,
-            l = n.hanGoc && n.hanGoc >= e ? o(e, n.hanGoc) : null,
-            u = n.hanLai && n.hanLai >= e ? o(e, n.hanLai) : null,
+          var i = v.soNgayQH(n.hanGoc, e), // VÁ 18/12: e = ngày xem; QH = e - hạn - 1 như IPCAS
+            r = v.soNgayQH(n.hanLai, e),
+            l = n.hanGoc && o(e, n.hanGoc) >= -1 ? o(e, n.hanGoc) : null, // VÁ 18/12: -1 = hạn hôm qua chưa trả (IPCAS: quá hạn từ hôm nay, 0 ngày)
+            u = n.hanLai && o(e, n.hanLai) >= -1 ? o(e, n.hanLai) : null,
             h = n.ngayLai || n.ngayGN,
             d = h ? o(h, m6 || e) : null, // VÁ 04/10: (L3) số ngày lãi tính đến mốc dự thu, không phải ngày tính quá hạn
             s = t.coCauKH ? !!t.coCauKH[n.kh] : null, // VÁ 04/10: (L2) cơ cấu theo KHÁCH; null = thiếu file cơ cấu
             f = null == s ? null : null != d && d >= 186 && n.duThu > 0 && 1 === n.nhom && !s, // VÁ 04/10: thiếu file cơ cấu thì chưa tính [QĐ 04/10]
             g = [];
-          null != l && l <= a && g.push("Gốc " + l + " ngày"), null != u && u <= a && g.push("Lãi " + u + " ngày"), c.push(Object.assign({}, n, {
+          null != l && l <= a && g.push(l < 0 ? "Gốc quá hạn từ hôm nay" : "Gốc " + l + " ngày"), null != u && u <= a && g.push(u < 0 ? "Lãi quá hạn từ hôm nay" : "Lãi " + u + " ngày"), c.push(Object.assign({}, n, {
             qh: Math.max(i, r),
             toiG: l,
             toiL: u,
@@ -1090,7 +1091,28 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         lai: n.duThu + n.bal * n.ls / 100 * a / 365
       }
     },
-    daysBetween: o
+    daysBetween: o,
+    // VÁ 18/12: số ngày quá hạn theo IPCAS (lnpd01: pstdt = hạn + 1, pstcnt = ngày xem - pstdt). Hạn 08/12, xem 18/12 -> 9
+    soNgayQH: function(han, ngay) {
+      return han && ngay && han < ngay ? Math.max(0, o(han, ngay) - 1) : 0
+    },
+    // VÁ 18/12: ngày dữ liệu = ngày giao dịch lớn nhất trong sao kê (giải ngân, trả nợ, duyệt), không quá hôm nay
+    ngayDuLieu: function(rows) {
+      var hn = new Date, m = null;
+      return hn = new Date(hn.getFullYear(), hn.getMonth(), hn.getDate()), (rows || []).forEach(function(r) {
+        [r.ngayGN, r.ngayTra, r.ngayDuyet].forEach(function(d) {
+          d && d <= hn && (!m || d > m) && (m = d)
+        })
+      }), m
+    },
+    // VÁ 18/12: ngày xem mặc định = ngày số liệu + 1, tối đa hôm nay
+    ngayXemQH: function(sl) {
+      var hn = new Date;
+      hn = new Date(hn.getFullYear(), hn.getMonth(), hn.getDate());
+      if (!sl) return hn;
+      var v = new Date(sl.getFullYear(), sl.getMonth(), sl.getDate() + 1);
+      return v > hn ? hn : v
+    }
   };
   "undefined" != typeof module && module.exports ? module.exports = v : n.Core = v
 }("undefined" != typeof window ? window : globalThis),
@@ -1457,8 +1479,8 @@ function(n) {
         o = !1;
       (e || []).forEach(function(n) {
         if (!(n.bal <= 0)) {
-          var e = n.hanGoc && n.hanGoc < a ? t.daysBetween(n.hanGoc, a) : 0,
-            r = n.hanLai && n.hanLai < a ? t.daysBetween(n.hanLai, a) : 0;
+          var e = t.soNgayQH(n.hanGoc, a), // VÁ 18/12: như IPCAS
+            r = t.soNgayQH(n.hanLai, a);
           e > 0 && i.push("Quá hạn gốc " + e + " ngày (món " + n.mon + ")"), r > 0 && i.push("Quá hạn lãi " + r + " ngày (món " + n.mon + ")"), c.coCauKH && c.coCauKH[n.kh] && (o = !0) /* VÁ 04/10: (N2) "Nợ cơ cấu" theo khách */
         }
       }), (c.lnpd01 && c.lnpd01[n] || []).forEach(function(n) {
@@ -3403,10 +3425,14 @@ function() {
           lai: e.gopAOA(v)
         }, h.push("XLRR: " + Math.max(0, p.xlIn.lr.length - 1) + " món, " + (p.xlIn.goc.length - 1) + " bút toán gốc, " + Math.max(0, p.xlIn.lai.length - 1) + " bút toán lãi")
       }
+      var ndl = t.ngayDuLieu(f), // VÁ 18/12: ngày dữ liệu tự nhận từ nội dung sao kê kỳ cuối
+        ntf = hn(u.cuoi) && "tên file" === hn(u.cuoi).dateSrc ? hn(u.cuoi).date : null;
       if (o.raw = p, !a("#ngay").value) {
-        var C = (hn(u.cuoi) && "tên file" === hn(u.cuoi).dateSrc ? hn(u.cuoi).date : null) || m[0] && m[0].ngay || new Date;
+        var C = ntf || ndl || m[0] && m[0].ngay || new Date;
         a("#ngay").value = A(C)
       }
+      ndl && h.push("Sao kê kỳ cuối có giao dịch tới ngày " + t.fmtDate(ndl) + " → ngày tính quá hạn mặc định " + t.fmtDate(t.ngayXemQH(ndl)) + " (QH = ngày tính − ngày đến hạn − 1, như IPCAS)");
+      ndl && ntf && A(ntf) !== A(ndl) && h.push("⚠ Tên file sao kê kỳ cuối ghi ngày " + t.fmtDate(ntf) + " nhưng giao dịch trong file chỉ tới " + t.fmtDate(ndl) + ". Kiểm tra ô SL: nên là ngày dữ liệu (" + t.fmtDate(ndl) + ")");
       Cn(), h.unshift("Sao kê kỳ đầu " + N(g.length) + " dòng, kỳ cuối " + N(f.length) + " dòng · Nợ thẻ " + m.length + " thẻ · " + Object.keys(o.data.cb).length + " cán bộ");
       var T = hn(u.cuoi),
         L = hn(u.theCuoi),
@@ -3515,9 +3541,9 @@ function() {
     var n = o.raw;
     if (n) {
       var c = t.toDate(a("#ngay").value) || new Date,
-        i = o.qhTay && t.toDate(document.getElementById("ngayQH").value) || c, // VÁ 04/10: (L1) ngày tính quá hạn mặc định = ngày số liệu, đặt tay được
+        i = o.qhTay && t.toDate(document.getElementById("ngayQH").value) || t.ngayXemQH(c), // VÁ 18/12: ngày xem (tính QH) mặc định = ngày số liệu + 1, tối đa hôm nay; đặt tay được
         r = t.khOfficerMap(n.cuoi, n.dau);
-      o.qhTay || (document.getElementById("ngayQH").value = c.getFullYear() + "-" + ("0" + (c.getMonth() + 1)).slice(-2) + "-" + ("0" + c.getDate()).slice(-2));
+      o.qhTay || (document.getElementById("ngayQH").value = i.getFullYear() + "-" + ("0" + (i.getMonth() + 1)).slice(-2) + "-" + ("0" + i.getDate()).slice(-2));
       t.assignCards(n.theC, r, n.p.ganThe, o.cfg.ganThe), t.assignCards(n.theD, r, n.p.ganThe, o.cfg.ganThe);
       var l = n.p.batd,
         u = Object.keys(l).length ? "file VBA (SoSanh_CBQL)" : "";
@@ -6727,8 +6753,8 @@ function() {
   function tcThe(k, ngay, q, inAn) {
     function han(d) {
       if (!d) return "—";
-      var n = t.daysBetween(ngay, d);
-      return t.fmtDate(d) + (n < 0 ? ' <span class="bad">quá ' + -n + " ngày</span>" : ' <span class="muted">còn ' + n + " ngày</span>")
+      var n = t.daysBetween(ngay, d); // VÁ 18/12: quá hạn = ngày xem - hạn - 1 như IPCAS
+      return t.fmtDate(d) + (n < -1 ? ' <span class="bad">quá ' + (-n - 1) + " ngày</span>" : n < 0 ? ' <span class="bad">quá hạn từ ' + t.fmtDate(ngay) + "</span>" : ' <span class="muted">còn ' + n + " ngày</span>")
     }
     var h = '<div class="kh' + (tcSel[k.kh] ? " sel" : "") + '" data-khach="' + D(k.kh) + '"><div class="khh">' + (inAn ? "" : '<label class="tck"><input type="checkbox" data-kh="' + D(k.kh) + '"' + (tcSel[k.kh] ? " checked" : "") + "> Chọn</label>") + '<div class="khi"><b>' + D(k.ten) + '</b> <span class="muted">' + D(k.kh) + '</span><div class="muted">' + D(k.dc) + "</div>" + (k.nn.length ? '<div class="bad nb" style="font-size:12px">' + D(k.nn.join("; ")) + "</div>" : "") + '</div><div class="khs"><span class="nb">CB: ' + D(k.cb.join(", ")) + " " + tcNhom(k.nhom) + "<br></span>Hạn mức duyệt <b>" + tcTien(k.hm) + " đ</b> · có bảo đảm <b>" + (null == k.tl ? "—" : L(k.tl)) + "</b><br>Dư nợ <b>" + tcTien(k.duNo) + " đ</b> · Lãi tạm tính <b>" + tcTien(k.lai) + " đ</b>" + (k.the.length ? "<br>Nợ thẻ (" + k.the.length + " thẻ): <b>" + tcTien(k.noThe) + " đ</b>" : "") + "</div></div>";
     // VÁ 12/10 (lần 2): một bảng cho mỗi khách, gộp theo LAV (ô LAV và hạn mức trải dọc các món của LAV đó), không lặp tiêu đề cho từng LAV
@@ -6826,7 +6852,7 @@ function() {
   function tcTheKhach(k, ngay) {
     function con(d) {
       var n = t.daysBetween(ngay, d);
-      return n < 0 ? "đã quá hạn " + -n + " ngày" : 0 === n ? "hôm nay" : "còn " + n + " ngày"
+      return n < -1 ? "đã quá hạn " + (-n - 1) + " ngày" : n < 0 ? "quá hạn từ " + t.fmtDate(ngay) : 0 === n ? "hôm nay" : "còn " + n + " ngày" // VÁ 18/12: như IPCAS
     }
     var lich = tcLich(k, ngay),
       h = '<div class="trang gkp" data-kh="' + D(k.kh) + '"><div class="gkh"><div><div class="gkt">Thông tin khoản vay</div><div class="gkn">' + D(k.ten) + '</div><div class="muted">Mã khách hàng ' + D(k.kh) + '</div></div><div class="gkd">Số liệu ngày ' + t.fmtDate(o.data.ngay) + "</div></div>";
