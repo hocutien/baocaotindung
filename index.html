@@ -270,7 +270,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay; 18/12: so ngay qua han nhu IPCAS (ngay tinh - han - 1), tu nhan ngay du lieu tu sao ke">Bản vá 18/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay; 18/12: so ngay qua han nhu IPCAS (ngay tinh - han - 1), tu nhan ngay du lieu tu sao ke; 22/12: giu gan tay khi mo 2 tab / 2 may cung ghi, bao khi trinh duyet khong luu duoc">Bản vá 22/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -1742,10 +1742,60 @@ function() {
     }
   }
 
+  // VÁ 22/12: không để mất gán tay – tab khác vừa lưu thì gộp trước khi ghi; trình duyệt không lưu được thì báo rõ
+  var TAB = Date.now() + "-" + Math.random();
+
   function l(n, t) {
+    var cfg = "cfg" === n;
     try {
-      localStorage.setItem("tdt_" + n, JSON.stringify(t))
-    } catch (n) {}
+      if (cfg) {
+        var x = localStorage.getItem("tdt_cfgTab") !== TAB ? r("cfg", null) : null;
+        x && gop(t, h(x)), phuCu = phuChup(t)
+      }
+      localStorage.setItem("tdt_" + n, JSON.stringify(t)), cfg && (localStorage.setItem("tdt_cfgTab", TAB), o.luuLoi = !1)
+    } catch (e) {
+      (cfg || "cfgCho" === n) && (o.luuLoi = !0, setTimeout(bkVe, 0))
+    }
+  }
+  // VÁ 22/12: mã nhân viên, hướng dẫn, nhóm cán bộ đã lưu cũng gộp theo từng dòng (dauPhu = lúc sửa / xóa từng dòng)
+  var PK = ["maNV", "guide", "nhomChon"],
+    phuCu = null;
+
+  function phuChup(C) {
+    var x = {};
+    return PK.forEach(function(s) {
+      Object.keys(C[s] || {}).forEach(function(id) {
+        x[s + "|" + id] = JSON.stringify(C[s][id])
+      })
+    }), x
+  }
+
+  function phuDau(C) { // dòng nào vừa đổi so với lần lưu trước -> ghi mốc
+    if (phuCu) {
+      var x = phuChup(C),
+        T = C.dauPhu = C.dauPhu || {};
+      Object.keys(Object.assign({}, phuCu, x)).forEach(function(k) {
+        phuCu[k] !== x[k] && (T[k] = Date.now())
+      })
+    }
+  }
+
+  function phuGop(A, B) {
+    var ch = !1,
+      ta = A.dauPhu = A.dauPhu || {},
+      tb = B.dauPhu || {},
+      ks = Object.assign({}, tb);
+    return PK.forEach(function(s) {
+      A[s] = A[s] || {}, Object.keys(B[s] || {}).forEach(function(id) {
+        ks[s + "|" + id] = 1
+      })
+    }), Object.keys(ks).forEach(function(k) {
+      var i = k.indexOf("|"),
+        s = k.slice(0, i),
+        id = k.slice(i + 1),
+        b = (B[s] || {})[id];
+      PK.indexOf(s) < 0 || ((tb[k] || 0) > (ta[k] || 0) ? (ta[k] = tb[k], void 0 === b ? delete A[s][id] : A[s][id] = b, ch = !0) : ta[k] || void 0 === b || id in A[s] || (A[s][id] = b, ch = !0))
+    }), ch
   }
   o.unit = r("unit", 1), o.nNgay = r("nNgay", 7), o.sel = r("sel", []);
   o.mocDT = r("mocDT", "ngaySoLieu"), o.qhTay = !1; // VÁ 04/10: mốc dự thu (ngaySoLieu | datTay); ngày quá hạn có đặt tay không
@@ -1778,7 +1828,7 @@ function() {
   };
 
   function h(n) {
-    return (n = Object.assign({}, u, n || {})).opt = Object.assign({}, u.opt, n.opt || {}), ["cb", "nhom", "ganThe", "ganBATD", "cacheBATD", "ganTheMo", "cacheTheMo", "ganSoDep", "cacheSoDep", "ganXL", "ganXLKH", "ganTheMoKH", "ganXoa", "maNV", "guide", "nhomChon", "ctTay"].forEach(function(t) {
+    return (n = Object.assign(JSON.parse(JSON.stringify(u)), n || {})).opt = Object.assign({}, u.opt, n.opt || {}), ["cb", "nhom", "ganThe", "ganBATD", "cacheBATD", "ganTheMo", "cacheTheMo", "ganSoDep", "cacheSoDep", "ganXL", "ganXLKH", "ganTheMoKH", "ganXoa", "maNV", "guide", "nhomChon", "ctTay"].forEach(function(t) {
       n[t] = n[t] || {}
     }), n.soDepTien || (Object.keys(n.cb).forEach(function(k) {
       var v = n.cb[k] && n.cb[k].ctSoDep;
@@ -1925,7 +1975,7 @@ function() {
       }), Object.keys(a).forEach(function(id) {
         (xa[s + "|" + id] || 0) > (a[id].at || 0) && (delete a[id], ch = !0)
       })
-    }), ctMam(A), ctMam(B), ctGop(A, B) && (ch = !0), ctAp(A) && (ch = !0), ch // VÁ 04/11: gộp chỉ tiêu từng ô
+    }), ctMam(A), ctMam(B), ctGop(A, B) && (ch = !0), ctAp(A) && (ch = !0), phuGop(A, B) && (ch = !0), ch // VÁ 04/11: gộp chỉ tiêu từng ô
   }
 
   function xg(s, id) { // bỏ một dòng gán + ghi dấu đã bỏ
@@ -1957,12 +2007,27 @@ function() {
     sW = s && (!d.savedAt || s.savedAt >= d.savedAt);
   o.cfg = h(sW ? (f = "trình duyệt", s) : d.savedAt ? (f = "nhúng trong file HTML", d) : null);
   var g = r("ganThe", null);
+  phuCu = phuChup(o.cfg);
+  try { // VÁ 22/12: tab này vừa đọc bản đang lưu
+    localStorage.setItem("tdt_cfgTab", TAB)
+  } catch (n) {}
 
   function m() {
     var gg = o.ganGhi; // VÁ 14/10: vừa gán tay -> cũng tự ghi cau_hinh.json ở bản không khoá
-    o.ganGhi = !1, o.cfg.savedAt = Date.now(), l("cfg", o.cfg), f = "trình duyệt", saoLuu(), o.admin && (p || gg) && (o.sharedDirty = !0, gg && (o.xinQuyen = !0), setTimeout(function() {
+    o.ganGhi = !1, phuDau(o.cfg), o.cfg.savedAt = Date.now(), giuLau(), l("cfg", o.cfg), f = "trình duyệt", saoLuu(), o.admin && (p || gg) && (o.sharedDirty = !0, gg && (o.xinQuyen = !0), setTimeout(function() {
       Hn(!0)
     }, 0))
+  }
+
+  var daXin = !1;
+
+  function giuLau() { // VÁ 22/12: xin trình duyệt không tự dọn dữ liệu khi máy đầy ổ đĩa
+    if (!daXin) {
+      daXin = !0;
+      try {
+        navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(function() {})
+      } catch (n) {}
+    }
   }
 
   function mC() { // VÁ 14/10: lưu bộ nhớ tự động; bản không khoá thì không đổi savedAt (kẻo máy nào cũng tưởng cấu hình của mình mới nhất)
@@ -1985,7 +2050,7 @@ function() {
     if (e) {
       var t = o.cfg.savedAt || 0,
         chua = o.admin && t > r("ghiLuc", 0);
-      e.hidden = !chua, chua && (e.innerHTML = "⚠ Thay đổi (gán tay / chỉ tiêu) lúc <b>" + new Date(t).toLocaleString("vi-VN") + "</b> chưa ghi vào <b>cau_hinh.json</b> của thư mục chung – máy khác, trình duyệt khác và bản GitHub chưa thấy; xóa dữ liệu trình duyệt sẽ mất. <button class=\"btn sm\" id=\"bkGhi\">⬆ Ghi vào thư mục chung</button> <button class=\"btn sm ghost\" id=\"bkTai\">Tải cau_hinh.json</button>", a("#bkGhi").onclick = function() {
+      chua = chua || !!o.luuLoi, e.hidden = !chua, chua && (e.innerHTML = (o.luuLoi ? "<b>⛔ Trình duyệt KHÔNG lưu được dữ liệu (bộ nhớ đầy hoặc bị chặn). Đóng trang lúc này là mất phần vừa sửa – hãy bấm một trong hai nút bên dưới để ghi ra file.</b><br>" : "") + "⚠ Thay đổi (gán tay / chỉ tiêu) lúc <b>" + new Date(t).toLocaleString("vi-VN") + "</b> chưa ghi vào <b>cau_hinh.json</b> của thư mục chung – máy khác, trình duyệt khác và bản GitHub chưa thấy; xóa dữ liệu trình duyệt sẽ mất. <button class=\"btn sm\" id=\"bkGhi\">⬆ Ghi vào thư mục chung</button> <button class=\"btn sm ghost\" id=\"bkTai\">Tải cau_hinh.json</button>", a("#bkGhi").onclick = function() {
         Hn(!1)
       }, a("#bkTai").onclick = async function() {
         Et(new Blob([await wn()], {
@@ -3900,6 +3965,23 @@ function() {
       sig: e
     })
   }
+  async function docTruoc(tm, fh) { // VÁ 22/12: máy khác có thể vừa ghi cau_hinh.json -> gộp phần đó vào trước khi ghi đè; file hỏng thì cất riêng một bản
+    var x = await (await fh.getFile()).text();
+    if (!x.trim()) return !1;
+    try {
+      var g = JSON.parse(x);
+      if (p && p.sig && !await window.LockCore.verifyText(p.sig.pub, g.cfg, g.sig)) throw new Error("sai chữ ký");
+      var cf = cfgDoc(x);
+      if (!cf || "object" != typeof cf) throw new Error("sai mẫu");
+      if (!gop(o.cfg, h(cf))) return !1
+    } catch (e) {
+      var w = await (await tm.getFileHandle("ban_hong_" + ngayNay() + "_" + Date.now() + ".json", {
+        create: !0
+      })).createWritable();
+      return await w.write(x), await w.close(), !1
+    }
+    return l("cfg", o.cfg), o.raw && Cn(), !0
+  }
   async function Hn(n) {
     if (o.admin) {
       var xq = o.xinQuyen; // VÁ 14/10: vừa gán tay -> xin quyền ghi thư mục, không ghi được thì báo rõ
@@ -3916,8 +3998,9 @@ function() {
             })), "granted" === a) {
             var c = await e.getFileHandle("cau_hinh.json", {
                 create: !0
-              }),
-              i = await c.createWritable();
+              });
+            await docTruoc(e, c) && (t = await wn());
+            var i = await c.createWritable();
             return await i.write(t), await i.close(), o.sharedDirty = !1, An(), dbDat(), void(n || j('Đã ghi cau_hinh.json vào thư mục chung "' + D(e.name) + '".', "ok"))
           }
         }
