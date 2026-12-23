@@ -270,7 +270,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay; 18/12: so ngay qua han nhu IPCAS (ngay tinh - han - 1), tu nhan ngay du lieu tu sao ke; 22/12: giu gan tay khi mo 2 tab / 2 may cung ghi, bao khi trinh duyet khong luu duoc">Bản vá 22/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay; 18/12: so ngay qua han nhu IPCAS (ngay tinh - han - 1), tu nhan ngay du lieu tu sao ke; 22/12: giu gan tay khi mo 2 tab / 2 may cung ghi, bao khi trinh duyet khong luu duoc; 23/12: nho thu muc, mo trang tu nap, co sao ke moi tu nap, tu ghi cau_hinh.json">Bản vá 23/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -1200,7 +1200,7 @@ function(n) {
       ten: "mis81 – Danh sách số đẹp (Employee Number)"
     }, {
       k: "param",
-      ten: "File VBA cũ (lấy chỉ tiêu lần đầu)"
+      ten: "File VBA cũ (không cần nếu đã có chỉ tiêu / cau_hinh.json)"
     }],
     GUIDE: {
       cuoi: "IPCAS: xuất sao kê dư nợ cho vay (file 87 cột có brcd, dsbsbal, ofcno, AQCCDFIN) tại NGÀY BÁO CÁO. Đặt tên có ngày, ví dụ SaoKeDuNo_24092026.xls.",
@@ -2016,7 +2016,16 @@ function() {
     var gg = o.ganGhi; // VÁ 14/10: vừa gán tay -> cũng tự ghi cau_hinh.json ở bản không khoá
     o.ganGhi = !1, phuDau(o.cfg), o.cfg.savedAt = Date.now(), giuLau(), l("cfg", o.cfg), f = "trình duyệt", saoLuu(), o.admin && (p || gg) && (o.sharedDirty = !0, gg && (o.xinQuyen = !0), setTimeout(function() {
       Hn(!0)
-    }, 0))
+    }, 0)), o.admin && !p && !gg && setTimeout(tuGhi, 0)
+  }
+
+  async function tuGhi() { // VÁ 23/12: sửa gì cũng tự ghi cau_hinh.json khi thư mục đã được cho phép ghi (không hỏi)
+    try {
+      var n = Z && (await tn()).all;
+      n && "granted" === await n.queryPermission({
+        mode: "readwrite"
+      }) && await Hn(!0)
+    } catch (e) {}
   }
 
   var daXin = !1;
@@ -2750,6 +2759,7 @@ function() {
     })
   }
   async function z(n, c) {
+    o.tuTM = !1; // VÁ 23/12: nạp tay thì không tự nạp đè
     // VÁ 27/10: nhận diện theo TÊN file trước, KHÔNG đọc nội dung; chỉ đọc file chưa rõ loại, theo từng cửa sổ 7 ngày từ ngày mới nhất lùi dần, dừng khi đủ file cần
     var i = Array.prototype.map.call(n, function(n) {
       return n instanceof File ? {
@@ -3121,7 +3131,7 @@ function() {
     try {
       var t = await window.showDirectoryPicker({
         id: "tdt_" + n,
-        mode: "read"
+        mode: "all" === n && o.admin ? "readwrite" : "read"
       });
       await nn(function(e) {
         return e.put(t, n)
@@ -3129,6 +3139,94 @@ function() {
     } catch (n) {
       "AbortError" !== n.name && j("Không nhớ được thư mục: " + D(n.message), "err")
     }
+  }
+
+  function chonTM(sel) { // VÁ 23/12: nút 📁 chọn một lần là nhớ luôn (Chrome / Edge); trình duyệt khác vẫn chọn như cũ
+    var e = a(sel);
+    Z && e && e.addEventListener("click", function(n) {
+      n.preventDefault(), an("all")
+    })
+  }
+  // VÁ 23/12: dấu của thư mục đã nhớ (tên + giờ sửa + cỡ file sẽ dùng) để biết có sao kê mới
+  async function dauTM() {
+    var ds = await tn(),
+      r = [],
+      ch = null;
+    for (const k of Object.keys(ds)) {
+      if ("granted" !== await ds[k].queryPermission({
+          mode: "read"
+        })) return null;
+      var hs = vaLocHandle(await enH(ds[k], 2));
+      for (const x of hs) {
+        if (/\.json$/i.test(x.name)) {
+          "all" === k && "cau_hinh.json" === x.name && (ch = x.h);
+          continue
+        }
+        var f = await x.h.getFile();
+        r.push(k + "|" + f.name + "|" + f.lastModified + "|" + f.size)
+      }
+    }
+    return {
+      d: r.sort().join("\n"),
+      ch: ch
+    }
+  }
+  var dauCu = null,
+    dauBo = null,
+    chLuc = 0,
+    dangXem = !1,
+    thaoTac = Date.now();
+  ["mousedown", "keydown", "wheel", "touchstart"].forEach(function(n) {
+    document.addEventListener(n, function() {
+      thaoTac = Date.now()
+    }, {
+      passive: !0,
+      capture: !0
+    })
+  });
+  async function ganMoi(fh) { // máy khác vừa ghi cau_hinh.json -> nhận thêm gán tay, chỉ tiêu mới hơn; file đang đồng bộ dở thì lần sau đọc lại
+    var g = await fh.getFile();
+    if (g.lastModified === chLuc) return;
+    var x = JSON.parse(await g.text());
+    if (p && p.sig && !await window.LockCore.verifyText(p.sig.pub, x.cfg, x.sig)) return;
+    chLuc = g.lastModified, o.admin && gop(o.cfg, h(JSON.parse(x.cfg))) && (l("cfg", o.cfg), saoLuu(), o.raw && Cn())
+  }
+  async function xemMoi() {
+    if (!dangXem && o.tuTM && dauCu && !document.hidden) {
+      dangXem = !0;
+      try {
+        var ban = function() {
+            var d = a("#dlg"),
+              e = document.activeElement;
+            return d && d.open || e && /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) || o.qhTay || Date.now() - thaoTac < 6e4
+          },
+          x = await dauTM();
+        if (x && x.d !== dauCu && x.d !== dauBo) {
+          await new Promise(function(n) {
+            setTimeout(n, 5e3)
+          });
+          var y = await dauTM(); // chờ file chép / đồng bộ xong hẳn
+          y && y.d === x.d && (ban() ? (dauBo = x.d, a("#status").hidden = !1, a("#status").insertAdjacentHTML("beforeend", '<div class="warn">📥 Thư mục vừa có số liệu mới. <button class="btn sm" id="napMoi">↻ Nạp ngay</button></div>'), a("#napMoi").onclick = cn) : await cn())
+        } else x && x.ch && !ban() && await ganMoi(x.ch)
+      } catch (n) {} finally {
+        dangXem = !1
+      }
+    }
+  }
+  setInterval(xemMoi, 3e5), document.addEventListener("visibilitychange", function() {
+    document.hidden || setTimeout(xemMoi, 1500)
+  });
+  async function tuNap() { // VÁ 23/12: mở trang là tự nạp nếu trình duyệt đã được cho phép ở mọi lần truy cập
+    var n = await tn(),
+      ks = Object.keys(n);
+    if (!ks.length || o.raw) return;
+    for (const k of ks)
+      if ("granted" !== await n[k].queryPermission({
+          mode: "read"
+        })) return void(j("Thư mục đã nhớ: <b>" + ks.map(function(t) {
+        return D(n[t].name)
+      }).join(", ") + '</b> <button class="btn sm" id="qReload">↻ Nạp ngay</button><br><span class="muted">Khi Chrome hỏi quyền, chọn <b>«Cho phép vào mỗi lần truy cập»</b> (Allow on every visit): từ lần sau mở trang là tự nạp, không phải bấm gì.</span>', "busy"), a("#qReload").addEventListener("click", cn));
+    await cn()
   }
   async function cn() {
     var n = await tn(),
@@ -3138,9 +3236,12 @@ function() {
       for (const c of e) {
         var a = n[c];
         try {
+          var md = "all" === c && o.admin ? "readwrite" : "read"; // VÁ 23/12: xin một lần cả đọc lẫn ghi cau_hinh.json
           if ("granted" !== await a.queryPermission({
               mode: "read"
             }) && "granted" !== await a.requestPermission({
+              mode: md
+            }) && "granted" !== await a.queryPermission({
               mode: "read"
             })) continue;
           (await en(a, 2)).forEach(function(n) {
@@ -3155,7 +3256,11 @@ function() {
           j("Không đọc được thư mục " + D(a.name) + ": " + D(n.message), "err")
         }
       }
-      on(), t.length && z(t, "replace")
+      on(), t.length && (z(t, "replace"), o.tuTM = !0, dauBo = null, dauCu = null, dauTM().then(function(x) {
+        x && (dauCu = x.d, !x.ch && o.admin && (Object.keys(o.cfg.cb).length || GK.some(function(s) {
+          return Object.keys(o.cfg[s] || {}).length
+        })) && setTimeout(tuGhi, 3e3)) // thư mục chưa có cau_hinh.json -> tạo từ cấu hình máy này
+      }).catch(function() {}))
     } else j('Chưa nhớ thư mục nào. Vào Nạp dữ liệu › "Nhớ thư mục".', "err")
   }
   async function on() {
@@ -3277,7 +3382,7 @@ function() {
       truoc: "file liền trước kỳ cuối",
       thang: "cuối tháng trước",
       nam: "cuối năm trước"
-    } [o.cfg.opt.kyDau] + "</b> (đổi ở Cài đặt chỉ tiêu → Tùy chọn).</p>", n.innerHTML = l, a("#dirInput2").addEventListener("change", function() {
+    } [o.cfg.opt.kyDau] + "</b> (đổi ở Cài đặt chỉ tiêu → Tùy chọn).</p>", n.innerHTML = l, chonTM("#dirInput2"), a("#dirInput2").addEventListener("change", function() {
       this.files.length && z(this.files, "replace"), this.value = ""
     }), a("#dirAdd").addEventListener("change", function() {
       this.files.length && z(this.files, "add"), this.value = ""
@@ -3344,7 +3449,7 @@ function() {
       })
     })
   }
-  a("#dirInput").addEventListener("change", function() {
+  chonTM("#dirInput"), a("#dirInput").addEventListener("change", function() {
     this.files.length && z(this.files, "replace"), this.value = ""
   });
   var gn = {
@@ -3982,7 +4087,15 @@ function() {
     }
     return l("cfg", o.cfg), o.raw && Cn(), !0
   }
-  async function Hn(n) {
+  var hQ = Promise.resolve();
+
+  function Hn(n) { // VÁ 23/12: ghi lần lượt, lần ghi sau không bị lần trước đè
+    var x = hQ.then(function() {
+      return HnGhi(n)
+    });
+    return hQ = x.catch(function() {}), x
+  }
+  async function HnGhi(n) {
     if (o.admin) {
       var xq = o.xinQuyen; // VÁ 14/10: vừa gán tay -> xin quyền ghi thư mục, không ghi được thì báo rõ
       o.xinQuyen = !1;
@@ -7401,12 +7514,7 @@ function() {
     }
   }), a("#remBtn").addEventListener("click", function() {
     Z ? an("all") : j("Trình duyệt/máy này không cho nhớ thư mục. Dùng Chrome hoặc Edge bản thường, hoặc kéo thả cả thư mục vào trang.", "err")
-  }), Z && tn().then(function(n) {
-    var t = Object.keys(n);
-    t.length && !o.raw && (j("Thư mục đã nhớ: <b>" + t.map(function(t) {
-      return D(n[t].name)
-    }).join(", ") + '</b> <button class="btn sm" id="qReload">↻ Nạp ngay</button>', "busy"), a("#qReload").addEventListener("click", cn))
-  }), An(), on(), a("#fUnit").value = String(o.unit), On(Bn), Dn(), _n("data"), Object.keys(o.cfg.cb).length || j('Lần đầu dùng: vào Cài đặt › Chỉ tiêu cán bộ để nhập chỉ tiêu (hoặc nạp file VBA cũ để chép sang), sau đó bấm "📁 Thư mục" trên thanh menu.', "busy")
+  }), An(), on(), a("#fUnit").value = String(o.unit), On(Bn), Dn(), _n("data"), Object.keys(o.cfg.cb).length || j('Lần đầu dùng: vào Cài đặt › Chỉ tiêu cán bộ để nhập chỉ tiêu (hoặc nạp file VBA cũ để chép sang), sau đó bấm "📁 Thư mục" trên thanh menu.', "busy"), Z && tuNap().catch(function() {})
 }();
 </script>
 </body>
