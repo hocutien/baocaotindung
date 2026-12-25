@@ -1771,7 +1771,7 @@ function() {
     }
   }
   // VÁ 22/12: mã nhân viên, hướng dẫn, nhóm cán bộ đã lưu cũng gộp theo từng dòng (dauPhu = lúc sửa / xóa từng dòng)
-  var PK = ["maNV", "guide", "nhomChon", "luong", "luongSL"], // VÁ 25/12: thêm tham số lương, cân đối đã đọc
+  var PK = ["maNV", "guide", "nhomChon", "luong", "luongSL", "coCauNho"], // VÁ 25/12: thêm tham số lương, cân đối đã đọc
     phuCu = null;
 
   function phuChup(C) {
@@ -1841,7 +1841,7 @@ function() {
   };
 
   function h(n) {
-    return (n = Object.assign(JSON.parse(JSON.stringify(u)), n || {})).opt = Object.assign({}, u.opt, n.opt || {}), ["cb", "nhom", "ganThe", "ganBATD", "cacheBATD", "ganTheMo", "cacheTheMo", "ganSoDep", "cacheSoDep", "ganXL", "ganXLKH", "ganTheMoKH", "ganXoa", "maNV", "guide", "nhomChon", "ctTay", "luong", "luongSL"].forEach(function(t) {
+    return (n = Object.assign(JSON.parse(JSON.stringify(u)), n || {})).opt = Object.assign({}, u.opt, n.opt || {}), ["cb", "nhom", "ganThe", "ganBATD", "cacheBATD", "ganTheMo", "cacheTheMo", "ganSoDep", "cacheSoDep", "ganXL", "ganXLKH", "ganTheMoKH", "ganXoa", "maNV", "guide", "nhomChon", "ctTay", "luong", "luongSL", "coCauNho"].forEach(function(t) {
       n[t] = n[t] || {}
     }), n.soDepTien || (Object.keys(n.cb).forEach(function(k) {
       var v = n.cb[k] && n.cb[k].ctSoDep;
@@ -3028,7 +3028,8 @@ function() {
           return {
             loai: "",
             ngay: null,
-            n: 0
+            n: 0,
+            loi: String(n && n.message || n)
           }
         }
         ND.nho[k] = x;
@@ -3142,6 +3143,7 @@ function() {
         var it = soi[q];
         j("Đang đọc nội dung file " + (q + 1) + "/" + soi.length + ": " + D(it.file.name), "busy");
         var nd = await ND.cua(it.file);
+        nd.loi && (it.loiDoc = nd.loi);
         if (!nd.loai) {
           "batd" === it.type && nd.n && (it.type = "bo"); // tên là abic nhưng không có cột HĐ vay: sản phẩm khác
           continue
@@ -3149,6 +3151,7 @@ function() {
         it.daDoc = 1, it.tenBo = !1, it.type = it.grp && it.grp !== nd.loai ? "bo" : nd.loai, it.n = nd.n, it.tk = nd.tk;
         nd.ngay && (it.date = nd.ngay, it.dateSrc = "nội dung")
       }
+      var nk = r.slice(); // VÁ 25/12: giữ cả file bị bỏ để hiện ở bảng "Từng file đã nạp"
       r = r.filter(function(n) {
         return "bo" !== n.type && !n.tenBo
       });
@@ -3252,6 +3255,16 @@ function() {
       o.boQuaDoc = conLai().length;
       var boTen = o.boQuaTen || 0;
       o.boQuaTen = 0;
+      o.nhatKy = {
+        ds: nk,
+        thieu: thieu,
+        boTen: boTen,
+        la: Array.prototype.map.call(n, function(x) {
+          return (x.file || x).name
+        }).filter(function(x) {
+          return !W.test(x)
+        })
+      };
       o.pool = r, a("#ngay").value = "", o.qhTay = !1, await async function() { // VÁ 04/10: nạp mới thì ngày QH về mặc định
           var n = o.pool.filter(function(n) {
             return "cfgshared" === n.type
@@ -3725,7 +3738,7 @@ function() {
     });
     u.length && (l += '<p class="muted">Không nhận diện được (bỏ qua): ' + u.map(function(n) {
       return D(n.file.name)
-    }).join(", ") + "</p>"), l += '<p class="muted">Quy tắc chọn kỳ đầu hiện tại: <b>' + {
+    }).join(", ") + "</p>"), l += "<h3>Từng file đã nạp</h3>" + tlBangFile(), l += '<p class="muted">Quy tắc chọn kỳ đầu hiện tại: <b>' + {
       truoc: "file liền trước kỳ cuối",
       thang: "cuối tháng trước",
       nam: "cuối năm trước"
@@ -3906,10 +3919,17 @@ function() {
           p.coCau[n] = !0, b[n].kh && (ccKH[b[n].kh] = !0)
         }), h.push("Cơ cấu: " + Object.keys(b).length + " món")
       }
-      if (u.coCau || d.coCoCau) {
+      // VÁ 25/12: lần nạp thiếu file cơ cấu (hay gặp trên điện thoại) thì dùng danh sách đã nhớ
+      var ccN = u.coCau || d.coCoCau ? null : tlCoCauNho();
+      ccN && (ccN.mon.forEach(function(x) {
+        p.coCau[x] = !0
+      }), ccN.kh.forEach(function(x) {
+        ccKH[x] = !0
+      }), h.push("⚠ Không có file cơ cấu trong lần nạp này: dùng danh sách đã nhớ từ " + D(ccN.ten)));
+      if (u.coCau || d.coCoCau || ccN) {
         g.concat(f).forEach(function(x) {
           x.mon && p.coCau[x.mon] && x.kh && (ccKH[x.kh] = !0)
-        }), p.coCauKH = ccKH, h.push("Cơ cấu: " + Object.keys(ccKH).length + " khách (loại theo khách)")
+        }), p.coCauKH = ccKH, u.coCau && tlNhoCoCau(u.coCau, (hn(u.coCau) || {}).date, p.coCau, ccKH), h.push("Cơ cấu: " + Object.keys(ccKH).length + " khách (loại theo khách)")
       } else h.push("⚠ Chưa có file cơ cấu: CHƯA TÍNH dự thu > 6 tháng [QĐ 04/10]");
       // VÁ 04/10: (nap-file G7, G8) báo dòng bị bỏ, dư nợ âm, thẻ thiếu nhóm
       [
@@ -5221,18 +5241,115 @@ function() {
     return null == x ? "" : "p" === k[2] ? String(+(100 * x).toFixed(4)).replace(".", ",") : "MA_CN" === k[0] ? String(x) : "d" === k[2] ? N(x) : String(+(+x).toFixed(4)).replace(".", ",")
   }
 
+  // Từng file của lần nạp gần nhất: nhận là loại gì, ngày nào, đang dùng hay bỏ qua vì sao
+  function tlBangFile() {
+    var nk = o.nhatKy,
+      dung = [],
+      ten = {
+        saoke: "Sao kê dư nợ",
+        the: "Nợ thẻ",
+        batd: "Bảo an tín dụng (ABIC)",
+        glLai: "glcb06 thu lãi XLRR",
+        cfgshared: "Cấu hình chung",
+        tsluong: "Tham số lương"
+      };
+    if (!nk) return '<p class="muted">Chưa nạp thư mục nào.</p>';
+    e.TYPES.forEach(function(x) {
+      ten[x.k] = ten[x.k] || x.ten
+    }), Object.keys(o.files).forEach(function(k) {
+      dung = dung.concat(o.files[k] || [])
+    });
+    var hang = nk.ds.concat(o.pool.filter(function(x) {
+        return nk.ds.indexOf(x) < 0
+      })).map(function(x) {
+        var bo = "bo" === x.type || x.tenBo,
+          sd = dung.indexOf(x.file) >= 0 || "cfgshared" === x.type || "tsluong" === x.type,
+          tt = nk.thieu.indexOf(x) >= 0 ? "Bỏ qua: ít hơn 70% số dòng của file trước, có thể xuất thiếu" : bo ? "Bỏ qua: loại này web không dùng" : !x.type ? x.loiDoc ? "Không đọc được file: " + x.loiDoc : "Bỏ qua: không nhận ra tiêu đề cột" : sd ? "Đang dùng" : "Không dùng: đã có file phù hợp hơn cùng loại";
+        return {
+          s: sd ? 0 : x.type && !bo ? 1 : 2,
+          h: "<tr><td>" + D(x.file.name) + '</td><td class="' + (sd ? "good" : x.loiDoc || !x.type ? "bad" : "muted") + '">' + D(tt) + "</td><td>" + D(bo ? "Loại khác" : ten[x.type] || x.type || "Chưa rõ") + "</td><td>" + t.fmtDate(x.date) + '<br><small class="muted">' + D(x.dateSrc || "") + "</small></td></tr>"
+        }
+      }).sort(function(x, y) {
+        return x.s - y.s
+      }),
+      co = {};
+    nk.ds.concat(o.pool).forEach(function(x) {
+      co[x.type] = 1
+    });
+    var thieu = [
+      ["saoke", "saoke"],
+      ["the", "the"],
+      ["batd", "batd"],
+      ["coCau", "coCau"],
+      ["glcb41", "glcb41"]
+    ].filter(function(x) {
+      return !co[x[0]]
+    }).map(function(x) {
+      return ten[x[1]]
+    });
+    return (thieu.length ? '<p class="bad">Lần nạp này không nhận được: <b>' + D(thieu.join("; ")) + "</b>.</p>" : "") + '<div style="overflow-x:auto"><table class="ftab"><thead><tr><th>File</th><th>Trạng thái</th><th>Nhận là loại</th><th>Ngày số liệu</th></tr></thead><tbody>' + hang.map(function(x) {
+      return x.h
+    }).join("") + "</tbody></table></div>" + (nk.la.length ? '<p class="muted">Không phải file Excel, bỏ qua: ' + D(nk.la.join(", ")) + "</p>" : "") + (nk.boTen ? '<p class="muted">' + nk.boTen + " file cũ trong thư mục không mở, đã có bản mới hơn theo tên.</p>" : "")
+  }
+
+  // Danh sách cơ cấu của lần nạp gần nhất, lưu trong cấu hình để máy khác / điện thoại dùng khi thư mục thiếu file này
+  function tlCoCauNho() {
+    var x = (o.cfg.coCauNho || {}).DS;
+    return x && x.mon && x.kh ? x : null
+  }
+
+  function tlNhoCoCau(f, ngay, mon, kh) {
+    var cu = tlCoCauNho(),
+      x = {
+        ngay: ngay ? ngayNay(ngay) : "",
+        ten: f.name,
+        mon: Object.keys(mon).sort(),
+        kh: Object.keys(kh).sort()
+      };
+    !x.mon.length || cu && (cu.ngay > x.ngay || JSON.stringify(cu) === JSON.stringify(x)) || (o.cfg.coCauNho = {
+      DS: x
+    }, phuDau(o.cfg), mC())
+  }
+  async function tlNhanCoCau(f) { // chọn thẳng file cơ cấu ở thẻ Dự thu trên 6 tháng
+    var x = await ND.cua(f);
+    if ("coCau" !== x.loai) return j('File "' + D(f.name) + '" không phải sao kê cơ cấu (cần có cột slcc, apprno, dsbsno).', "err");
+    var d = e.dateFromName(f.name);
+    o.pool.push({
+      file: f,
+      type: "coCau",
+      date: d || new Date(f.lastModified),
+      dateSrc: d ? "tên file" : "ngày sửa file",
+      mt: f.lastModified,
+      name: f.name
+    }), o.files.coCau = f, fn(), pn(), await bn(!0)
+  }
+
   // Từng món dự thu trên 6 tháng, cùng điều kiện với sheet SapXepSaoKe của VBA và với số dùng để tính lương
   function tlVe6T() {
     var n = a("#p-dt6"),
       sk = o.data,
       K6 = tlTinh(),
       h = "<h2>Chi tiết dự thu trên 6 tháng</h2>";
-    if (!sk) return void(n.innerHTML = h + '<div class="warn"><b>Chưa nạp sao kê.</b> Chọn thư mục số liệu ở mục Nạp dữ liệu rồi mở lại thẻ này.</div>');
-    if (!sk.p.coCauKH) return void(n.innerHTML = h + '<div class="warn"><b>Chưa có file cơ cấu</b> nên chưa tính được dự thu trên 6 tháng. Bỏ file sao kê cơ cấu vào thư mục số liệu rồi nạp lại.</div>');
+    var tam = sk && !sk.p.coCauKH, // chưa biết khách cơ cấu: chỉ xem tạm, không đưa vào tính lương
+      nho = tlCoCauNho(),
+      dsFile = "<details><summary>Xem từng file đã nạp</summary>" + tlBangFile() + "</details>",
+      nut = '<div class="row"><label class="btn sm">Chọn file sao kê cơ cấu<input type="file" id="d6f"></label></div>',
+      gan = function() {
+        var f = a("#d6f", n);
+        f && f.addEventListener("change", function() {
+          f.files[0] && tlNhanCoCau(f.files[0])
+        })
+      };
+    if (!sk) return void(n.innerHTML = h + '<div class="warn"><b>Chưa nạp sao kê.</b> Chọn thư mục số liệu ở mục Nạp dữ liệu rồi mở lại thẻ này.</div>' + dsFile);
+    tam && (h += '<div class="warn"><b>Lần nạp này không nhận được file sao kê cơ cấu.</b> Bảng dưới là danh sách tạm, có thể còn lẫn món cơ cấu; phần tính lương chưa dùng số này.<br>Trên điện thoại, Google Drive có thể còn giữ danh sách file cũ: mở app Google Drive, vào thư mục số liệu, kéo xuống để làm mới, rồi quay lại bấm "Đã nhớ". Hoặc chọn thẳng file ở nút dưới, web sẽ nhớ cho lần sau.' + nut + dsFile + "</div>");
+    !tam && !o.files.coCau && nho && (h += '<div class="warn">Lần nạp này không có file cơ cấu, đang dùng danh sách đã nhớ từ <b>' + D(nho.ten) + "</b> (" + nho.mon.length + " món). Có file mới hơn thì chọn ở đây." + nut + dsFile + "</div>");
     var nam = sk.ngay.getFullYear(),
       con = Math.max(0, Math.round((new Date(nam, 11, 31) - new Date(nam, sk.ngay.getMonth(), sk.ngay.getDate())) / 864e5)),
+      dang = function(x) {
+        return tam ? 1 === x.nhom && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai >= 186 : x.duThu6T
+      },
       tat = sk.dd.filter(function(x) { // đang quá 6 tháng, hoặc sẽ quá vào 31/12 nếu khách chưa trả lãi
-        return x.duThu6T || 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + con >= 186
+        return dang(x) || 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + con >= 186
       }).map(function(x) {
         var g = x.ngayLai || x.ngayGN;
         return Object.assign({}, x, {
@@ -5242,11 +5359,9 @@ function() {
         })
       }),
       loc = {
-        NAY: function(x) {
-          return x.duThu6T
-        },
+        NAY: dang,
         THEM: function(x) {
-          return !x.duThu6T
+          return !dang(x)
         },
         ALL: function() {
           return !0
@@ -5294,10 +5409,10 @@ function() {
       }, cb[k].so++, cb[k].bal += x.bal, cb[k].duThu += x.duThu, cb[k].cuoiNam += x.cuoiNam
     });
     h += '<div class="ngayhd">Sao kê đến hết ngày <b>' + t.fmtDate(sk.ngay) + "</b>. Điều kiện: nợ nhóm 1, còn lãi dự thu, từ lần thu lãi gần nhất (hoặc ngày giải ngân) đủ 186 ngày, không phải món cơ cấu.</div>";
-    h += '<div class="kcards">' + the("Dự thu trên 6 tháng, toàn chi nhánh", T(cong(nay, "duThu")), nay.length + " món", "bad") + the("Bị loại thêm khi tính lương", T(K6.duThu - (K6.loaiCong || 0)), K6.loaiCong ? "Sau khi trừ " + T(K6.loaiCong) + " đã loại năm trước hoặc không bị loại" : "Chưa có số đã loại năm trước ở thẻ Tham số") + the("Ước đến 31/12 nếu khách chưa trả lãi", T(cong(tat, "cuoiNam")), tat.length + " món, gồm lãi chạy thêm " + con + " ngày") + "</div>";
-    null != K6.p("DU_THU") && Math.abs(K6.p("DU_THU") - cong(nay, "duThu")) >= 1 && (h += '<div class="warn">Phần tính lương đang dùng số gõ tay ' + T(K6.p("DU_THU")) + " ở thẻ Tham số, khác tổng của bảng này.</div>");
+    h += '<div class="kcards">' + the("Dự thu trên 6 tháng, toàn chi nhánh", T(cong(nay, "duThu")), nay.length + " món", "bad") + (tam ? the("Bị loại thêm khi tính lương", "Chưa tính", "Cần file cơ cấu") : the("Bị loại thêm khi tính lương", T(K6.duThu - (K6.loaiCong || 0)), K6.loaiCong ? "Sau khi trừ " + T(K6.loaiCong) + " đã loại năm trước hoặc không bị loại" : "Chưa có số đã loại năm trước ở thẻ Tham số")) + the("Ước đến 31/12 nếu khách chưa trả lãi", T(cong(tat, "cuoiNam")), tat.length + " món, gồm lãi chạy thêm " + con + " ngày") + "</div>";
+    !tam && null != K6.p("DU_THU") && Math.abs(K6.p("DU_THU") - cong(nay, "duThu")) >= 1 && (h += '<div class="warn">Phần tính lương đang dùng số gõ tay ' + T(K6.p("DU_THU")) + " ở thẻ Tham số, khác tổng của bảng này.</div>");
     h += (o.sel.length ? '<p class="muted">Bảng dưới chỉ có ' + o.sel.length + " cán bộ đang chọn.</p>" : "") + '<div id="d6c"></div><h3>Theo cán bộ</h3><div id="d6cb"></div><h3>Từng món vay</h3><div id="d6T"></div>';
-    n.innerHTML = h;
+    n.innerHTML = h, gan();
     K(a("#d6c"), chip, tl6Chon, function(x) {
       tl6Chon = x, l("dt6Pick", x), tlVe6T()
     });
@@ -5365,7 +5480,7 @@ function() {
       label: "Số ngày từ lần thu lãi",
       type: "int",
       cls: function(x) {
-        return x.duThu6T ? "bad" : ""
+        return dang(x) ? "bad" : ""
       }
     }, {
       key: "tuNgay",
