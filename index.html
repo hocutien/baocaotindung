@@ -4717,6 +4717,9 @@ function() {
       ["NGUONG", "Số tháng năng suất được chi đủ 100%", "s", "tháng"],
       ["TL_VUOT", "Tỷ lệ được chi của phần vượt", "p", "%"],
       ["DU_THU", "Dự thu trên 6 tháng bị loại (trống = tự tính từ sao kê)", "d", "đồng"],
+      ["LOAI_TRUOC", "Dự thu trên 6 tháng đã loại khi quyết toán năm trước", "d", "đồng"],
+      ["DT_GTCG", "Dự thu cầm cố sổ tiết kiệm, giấy tờ có giá do Agribank phát hành (không bị loại)", "d", "đồng"],
+      ["TL_DLBH", "Phỏng đoán: phí đại lý bảo hiểm được cộng / TK 711098", "p", "%"],
       ["TL_DC1", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức thấp)", "p", "%"],
       ["TL_DC2", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức cao)", "p", "%"],
       ["KH_TC", "Kế hoạch tài chính trước trích lập DPRR", "s", "tỷ đồng"],
@@ -4762,7 +4765,8 @@ function() {
       ["CN_CHI", "Chi khác còn hạch toán", "d", "đồng"],
       ["PD_DP", "Trích dự phòng thêm (hoàn nhập thì gõ số âm)", "d", "đồng"],
       ["PD_V1", "Lương V1 còn chi", "d", "đồng"],
-      ["PD_LOAI", "Dự thu trên 6 tháng bị loại tại 31/12", "d", "đồng"]
+      ["PD_LOAI", "Dự thu trên 6 tháng tại 31/12", "d", "đồng"],
+      ["PD_DLBH", "Cộng 50% phí đại lý bảo hiểm (ngoài cân đối)", "d", "đồng"]
     ],
     TLCKH = "421201 421202 421203 423201 423202 423203 423804 423805 425201".split(" "), // tiền gửi có kỳ hạn
     TLTAB = ["tct", "pd", "ctcn", "ln", "tsl"], // các thẻ của nhóm Tài chính
@@ -4964,7 +4968,9 @@ function() {
       };
       return x.quy = cl * p("DON_GIA") / 1e3, x.ns = x.quy - v2, x.th = x.ns / bq, x.duoc = null != ng && null != vu && x.th > ng ? ng + (x.th - ng) * vu : Math.max(0, x.th), x.tien = x.duoc * bq, x.con = x.duoc - R.thUng, x
     };
-    R.cot = tinh(co("7") - no("8") + no("851102") - R.duThu); // số thực tế, chỉ lấy từ cân đối và dự thu loại trừ
+    // mẫu 05b/QTKTC: chỉ loại phần dự thu tăng thêm so với phần đã loại năm trước, và không loại món cầm cố sổ, GTCG của Agribank
+    R.loaiCong = (p("LOAI_TRUOC") || 0) + (p("DT_GTCG") || 0);
+    R.cot = tinh(co("7") - no("8") + no("851102") - R.duThu + R.loaiCong); // số thực tế, chỉ lấy từ cân đối và dự thu loại trừ
     tlPhongDoan(R, tinh);
     var nguong = null != ng ? ng : 12;
     R.can = [0, 1, 2, 3, 4, 5, 6].map(function(i) {
@@ -5040,6 +5046,8 @@ function() {
       return 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + conSK >= 186 ? (mon++, s + x.duThu + x.bal * x.ls / 100 * conSK / 365) : s
     }, 0), gc = mon + " món sẽ quá 6 tháng tại 31/12 nếu khách chưa trả lãi. Hiện đang loại " + tlTy(R.duThu));
     U.PD_LOAI = [hai(loai), gc];
+    U.PD_LOAI[1] += ". Kết quả đã cộng lại " + tlTy(R.loaiCong) + " loại từ năm trước hoặc không bị loại";
+    U.PD_DLBH = [null == p("TL_DLBH") ? null : hai(co("711098") * p("TL_DLBH")), "TK 711098 x tỷ lệ suy từ quyết toán năm trước. Mẫu 11/QTKTC cho cộng 50% phí đại lý bảo hiểm thực thu, chỉ dùng để tính lương"];
     var thieu = !1;
     R.pd = {
       dong: TLPD.map(function(k) {
@@ -5070,7 +5078,7 @@ function() {
         lai = thieu ? 0 : x("PD_DT") - no("394") - (x("PD_DC") - co("491")), // trừ phần đã nằm trên cân đối
         them = lai - x("PD_VON") - x("PD_QL") + x("CN_THU") - x("CN_CHI"),
         b8 = co("7") - no("8") + no("8511"),
-        y = tinh(co("7") - no("8") + no("851102") + them - x("PD_DP") - x("PD_V1") - x("PD_LOAI"));
+        y = tinh(co("7") - no("8") + no("851102") + them - x("PD_DP") - x("PD_V1") - x("PD_LOAI") + R.loaiCong + x("PD_DLBH"));
       return y.lai = lai, y.them = them, y.truoc = b8 + no("882") - co("790001") + them, y.sau = b8 + them - x("PD_DP"), y
     })
   }
@@ -5184,7 +5192,9 @@ function() {
       d("", "Trong đó: hoàn nhập dự phòng (đã tính)", R.co("790001"), "Dư có TK 790001, nằm sẵn trong TK 7 nên không cộng thêm"),
       d(2, "Tổng chi phí", R.no("8"), "Dư nợ TK 8"),
       d(3, "Cộng lại V2 đã chi", R.no("851102"), "Dư nợ TK 851102, gồm cả năng suất đã tạm ứng"),
-      d(4, "Trừ dự thu trên 6 tháng", R.duThu, R.dtNguon ? "Nguồn: " + R.dtNguon : "CHƯA TRỪ: chưa nạp sao kê và file cơ cấu, cũng chưa gõ tay"),
+      d(4, "Trừ dự thu trên 6 tháng bị loại thêm năm nay", R.duThu - R.loaiCong, R.dtNguon ? "Hai dòng dưới trừ cho nhau, theo mẫu 05b/QTKTC" : "CHƯA TRỪ: chưa nạp sao kê và file cơ cấu, cũng chưa gõ tay"),
+      d("", "Dự thu trên 6 tháng hiện nay", R.duThu, "Nguồn: " + (R.dtNguon || "chưa có")),
+      d("", "Đã loại khi quyết toán năm trước, hoặc không bị loại", R.loaiCong, "Tham số. Lãi dự thu năm trước đã thoái khỏi thu nhập năm nay nên không loại lần hai"),
       d(5, "Chênh lệch để tính lương", A.cl, "Dòng 1 - 2 + 3 - 4", 1),
       ["B. SỐ THÁNG LƯƠNG NĂNG SUẤT (ngoài 12 tháng V1 + V2 kế hoạch)"],
       d(6, "Đơn giá tỉnh giao (trên 1.000 đồng)", R.p("DON_GIA"), "Tham số", 3),
