@@ -3958,6 +3958,7 @@ function() {
           _ = j + (K.xlrrLai ? q : 0);
         G.xlChung = _, G.xlGoc = (G.xlGoc || 0) + j, G.xlLai = (G.xlLai || 0) + q, G.xlTH = (G.xlTH || 0) + _, G.xlTHct = (G.xlTHct || 0) + _, G.tlXL = G.ctXLRR ? (!1 !== K.xlrrNgoaiVaoTong ? G.xlTH : G.xlTHct) / G.ctXLRR : null
       }
+      tlGanXL(H, c, !!p);
       var R = n.lnpd01,
         X = {
           coCau: n.coCau,
@@ -4541,10 +4542,32 @@ function() {
         loi.push(D(f.name) + ": " + D(x.message || x))
       }
     }
+    ch && o.data && tlGanXL(o.data.kpi, o.data.ngay, !!o.data.xl);
     return ch && (tay ? m() : (phuDau(C), mC())), "ln" === qn && Rn(), {
       kq: kq,
       loi: loi
     }
+  }
+
+  // Thu nợ XLRR toàn chi nhánh: cân đối là số chuẩn, sổ chi tiết chỉ để chia cho từng cán bộ
+  function tlGanXL(kpi, ngay, coCT) {
+    var g = (o.cfg.luongSL || {}).GL,
+      G = kpi[kpi.length - 1];
+    if (!G || "tong" !== G.loai) return;
+    G.xlCT || (G.xlCT = coCT ? {
+      goc: G.xlGoc || 0,
+      lai: G.xlLai || 0
+    } : {
+      goc: 0,
+      lai: 0
+    });
+    if (!g || !g.tk || String(g.ngay).slice(0, 4) !== String(ngay.getFullYear())) return; // cân đối của năm khác thì không dùng
+    var co = function(k) {
+      return g.tk[k] ? g.tk[k][1] : 0
+    };
+    G.xlCD = g.ngay, G.xlGoc = co("790002"), G.xlLai = co("790005") + co("790006") + co("790007");
+    G.xlTH = G.xlTHct = G.xlGoc + (o.cfg.opt.xlrrLai ? G.xlLai : 0);
+    G.tlXL = G.ctXLRR ? G.xlTH / G.ctXLRR : null
   }
 
   function tlTinh() {
@@ -5381,8 +5404,8 @@ function() {
     var n = a("#p-xl"),
       t = o.data.xl,
       e = o.cfg.opt,
-      c = "<h2>Thu nợ XLRR</h2>" + I(["lnlr20", "lnwc02", "gl790002", "glLai"], "thu nợ XLRR");
-    if (c += '<div class="note">Cách tính: bút toán glcb06 (cột L số tiền, cột R số tham chiếu) → dò lnwc02 (có "LWA" theo cột AR, không có theo L+M+N) → dò lnlr20 (cột D mã món) lấy cán bộ cột AD/AE. ' + (e.xlrrLoaiTru ? "Món loại TK 800/899 tính là TW, không cộng cho cán bộ. " : "Không loại trừ TK 800/899. ") + "Tỷ lệ tính theo <b>" + (e.xlrrLai ? "gốc + lãi" : "gốc") + '</b>; cán bộ để trống chỉ tiêu = thu ngoài chỉ tiêu. Đổi tùy chọn ở <button class="linkb" data-go="cd">Cài đặt</button>.</div>', t) {
+      G0, c = "<h2>Thu nợ XLRR</h2>" + I(["lnlr20", "lnwc02", "gl790002", "glLai"], "thu nợ XLRR");
+    if (c += '<div class="note">Cách tính: bút toán glcb06 (cột L số tiền, cột R số tham chiếu) → dò lnwc02 (có "LWA" theo cột AR, không có theo L+M+N) → dò lnlr20 (cột D mã món) lấy cán bộ cột AD/AE. ' + (e.xlrrLoaiTru ? "Món loại TK 800/899 tính là TW, không cộng cho cán bộ. " : "Không loại trừ TK 800/899. ") + "Tỷ lệ tính theo <b>" + (e.xlrrLai ? "gốc + lãi" : "gốc") + '</b>; cán bộ để trống chỉ tiêu = thu ngoài chỉ tiêu. Đổi tùy chọn ở <button class="linkb" data-go="cd">Cài đặt</button>.</div>', (G0 = o.data.kpi[o.data.kpi.length - 1]) && G0.xlCD && (c += '<div class="kcards">' + k("Thu XLRR theo cân đối (số chuẩn)", T(G0.xlTH), "Gốc " + T(G0.xlGoc) + " · Lãi " + T(G0.xlLai) + " · GLCB41 ngày " + G0.xlCD.split("-").reverse().join("/") + ". Sổ chi tiết bên dưới chỉ để chia cho từng cán bộ.", "good") + "</div>"), t) {
       var i = t.tong,
         r = i.gocCB + i.tw + i.cxd + i.cq,
         u = o.data.kpi[o.data.kpi.length - 1];
@@ -5415,6 +5438,13 @@ function() {
         xlGoc: i.tw,
         xlLai: i.twLai,
         xlTH: i.tw + (s ? i.twLai : 0)
+      }), G0.xlCD && Math.abs(G0.xlGoc - G0.xlCT.goc) + Math.abs(G0.xlLai - G0.xlCT.lai) >= 1 && h.splice(d++, 0, {
+        loai: "chung",
+        ma: "",
+        ten: "Chênh lệch cân đối so với sổ chi tiết (chưa chia cho CB)",
+        xlGoc: G0.xlGoc - G0.xlCT.goc,
+        xlLai: G0.xlLai - G0.xlCT.lai,
+        xlTH: G0.xlGoc - G0.xlCT.goc + (s ? G0.xlLai - G0.xlCT.lai : 0)
       }), B(a("#xl1"), [{
         key: "ma",
         label: "Mã CB"
