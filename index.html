@@ -4418,7 +4418,7 @@ function() {
       ["DV_NH", "Kế hoạch thu dịch vụ: thu ròng ngoại hối", "s", "tỷ đồng"],
       ["DV_DT", "Kế hoạch thu dịch vụ: thu/chi điều tiết nội bộ", "s", "tỷ đồng"]
     ],
-    TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749", "849", "849003", "704", "427", "72", "82", "713"],
+    TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "704", "427", "72", "82", "713"],
     TLNH = { // nhóm dịch vụ -> tài khoản (xếp theo tên tài khoản trên GLCB41)
       TN: ["711001", "711035", "711042", "711044"],
       KH: ["711034"],
@@ -4520,9 +4520,9 @@ function() {
             "number" == typeof y[p[0]] && isFinite(y[p[0]]) && (tay || null == C.luong[p[0]] && !((C.dauPhu || {})["luong|" + p[0]])) && dat(p[0], y[p[0]])
           }), kq.push("tham số")
         } else if (/glcb41/i.test(f.name.replace(/[\s_\-.]/g, "")) || "glcb41" === loai) {
-          if (cu = C.luongSL.GL, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified && 3 === cu.v)) continue;
+          if (cu = C.luongSL.GL, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified && 4 === cu.v)) continue;
           y = {
-            v: 3, // bản 2: thêm tài khoản nhóm dịch vụ, ký quỹ; bản 3: thêm 849003
+            v: 4, // bản 2: thêm tài khoản nhóm dịch vụ, ký quỹ; bản 4: thêm 749005, 849005
             ngay: ngay,
             ten: f.name,
             mt: f.lastModified,
@@ -4663,8 +4663,8 @@ function() {
           return s + co(k)
         }, 0)
       },
-      g3 = g && 3 <= g.v, // bản đọc cũ chưa có TK 849003
-      dvDT = co("749") - no("849") + no("849003"), // chi hộ phí dịch vụ 849003 là thu dịch vụ, không trừ
+      g3 = g && 4 <= g.v, // bản đọc cũ chưa có TK 749005, 849005
+      dvDT = co("749005") - no("849005"), // chỉ phần thu hộ phí dịch vụ; không trừ 849002, 849003
       dvTN = cong(TLNH.TN),
       dvKH = cong(TLNH.KH),
       dvTHE = cong(TLNH.THE),
@@ -4694,7 +4694,7 @@ function() {
       ["", "Thu gốc", "tỷ đồng", null, g ? ty(co("790002")) : null, 0, "TK 790002"],
       ["", "Thu lãi", "tỷ đồng", null, g ? ty(co("790005") + co("790006") + co("790007")) : null, 0, "TK 790005 + 790006 + 790007"],
       ["IV. DỊCH VỤ"],
-      ["9", "Tổng doanh thu phí dịch vụ", "tỷ đồng", p("KH_DV"), g3 ? ty(co("71") + co("72") - no("82") + dvDT) : null, 1, g && !g3 ? "Cần nạp lại file GLCB41" : "TK 71 + (72 - 82) + (749 - 849, không trừ TK 849003). Không tính phí bảo lãnh TK 704", p("TH_DV")],
+      ["9", "Tổng doanh thu phí dịch vụ", "tỷ đồng", p("KH_DV"), g3 ? ty(co("71") + co("72") - no("82") + dvDT) : null, 1, g && !g3 ? "Cần nạp lại file GLCB41" : "TK 71 + (72 - 82) + (749005 - 849005). Không trừ TK 849002, 849003; không tính phí bảo lãnh TK 704", p("TH_DV")],
       ["", "Thanh toán trong nước", "tỷ đồng", p("DV_TN"), g ? ty(dvTN) : null, 1, "TK 711001, 711035, 711042, 711044"],
       ["", "Dịch vụ kiều hối", "tỷ đồng", p("DV_KH"), g ? ty(dvKH) : null, 1, "TK 711034"],
       ["", "Dịch vụ thẻ", "tỷ đồng", p("DV_THE"), g ? ty(dvTHE) : null, 1, "TK 711015 đến 711031, 711051, 711052, 711059"],
@@ -4703,7 +4703,7 @@ function() {
       ["", "Ngân quỹ", "tỷ đồng", p("DV_NQ"), g ? ty(co("713")) : null, 1, "TK 713"],
       ["", "Thu khác", "tỷ đồng", p("DV_KHAC"), g ? ty(co("71") - co("713") - dvTN - co("711098") - dvKH - dvTHE - dvEB) : null, 1, "Phần còn lại của TK 71"],
       ["", "Thu ròng ngoại hối", "tỷ đồng", p("DV_NH"), g ? ty(co("72") - no("82")) : null, 1, "TK 72 - TK 82"],
-      ["", "Thu/chi điều tiết nội bộ", "tỷ đồng", p("DV_DT"), g3 ? ty(dvDT) : null, 1, "TK 749 - (TK 849 - TK 849003)"],
+      ["", "Thu/chi điều tiết nội bộ", "tỷ đồng", p("DV_DT"), g3 ? ty(dvDT) : null, 1, "TK 749005 - TK 849005 (thu hộ phí dịch vụ)"],
       ["", "Thu bảo lãnh (không tính vào dịch vụ)", "tỷ đồng", null, g ? ty(co("704")) : null, 0, "TK 704. Không tính vào thu dịch vụ"],
       ["10", "Thẻ tín dụng mở mới", "thẻ", p("KH_THE"), T && P("cdis11") ? T.theMo : null, 1, P("cdis11") ? "cdis11" + (hn(o.files.cdis11) ? " ngày " + t.fmtDate(hn(o.files.cdis11).date) : "") + ", thẻ Issued" : "Cần nạp file cdis11"]
     ].map(function(r) {
