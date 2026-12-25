@@ -296,7 +296,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
   <div id="bkWarn" class="status" style="background:#fff3cd;border:1px solid #e0b100;color:#5a3d00" hidden></div>
   <div id="status" class="status" hidden></div>
   <div class="panel pane" id="p-data"></div><div class="panel pane" id="p-hd" hidden></div>
-  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
+  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-dt6" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
   <div class="panel pane" id="p-thetd" hidden></div><div class="panel pane" id="p-sodep" hidden></div>
   <div class="panel pane" id="p-bd" hidden></div><div class="panel pane" id="p-nx" hidden></div><div class="panel pane" id="p-the" hidden></div>
   <div class="panel pane" id="p-dd" hidden></div><div class="panel pane" id="p-tc" hidden></div>
@@ -4603,6 +4603,7 @@ function() {
       ["pd", "Phỏng đoán đến 31/12"],
       ["ctcn", "Chỉ tiêu chi nhánh"],
       ["ln", "Tính lương"],
+      ["dt6", "Dự thu trên 6 tháng"],
       ["tsl", "Tham số & kế hoạch năm"]
     ]
   }, {
@@ -4722,6 +4723,7 @@ function() {
       ["TL_DLBH", "Phỏng đoán: phí đại lý bảo hiểm được cộng / TK 711098", "p", "%"],
       ["TL_DC1", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức thấp)", "p", "%"],
       ["TL_DC2", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức cao)", "p", "%"],
+      ["KHAO_T12", "Phỏng đoán: khấu hao tài sản trích trong tháng 12 năm trước", "d", "đồng"],
       ["KH_TC", "Kế hoạch tài chính trước trích lập DPRR", "s", "tỷ đồng"],
       ["KH_DPRR", "Kế hoạch trích lập DPRR (tối đa)", "s", "tỷ đồng"],
       ["KH_NV", "Kế hoạch tổng nguồn vốn", "s", "tỷ đồng"],
@@ -4760,17 +4762,19 @@ function() {
       ["PD_DT", "Lãi dự thu cho vay hạch toán cuối năm", "d", "đồng"],
       ["PD_DC", "Lãi dự chi huy động hạch toán cuối năm", "d", "đồng"],
       ["PD_VON", "Chi mua vốn trừ thu bán vốn còn hạch toán", "d", "đồng"],
-      ["PD_QL", "Chi quản lý và tài sản còn lại", "d", "đồng"],
+      ["PD_QL", "Chi quản lý và tài sản còn lại (không gồm khấu hao)", "d", "đồng"],
       ["CN_THU", "Thu khác còn hạch toán", "d", "đồng"],
       ["CN_CHI", "Chi khác còn hạch toán", "d", "đồng"],
       ["PD_DP", "Trích dự phòng thêm (hoàn nhập thì gõ số âm)", "d", "đồng"],
       ["PD_V1", "Lương V1 còn chi", "d", "đồng"],
       ["PD_LOAI", "Dự thu trên 6 tháng tại 31/12", "d", "đồng"],
-      ["PD_DLBH", "Cộng 50% phí đại lý bảo hiểm (ngoài cân đối)", "d", "đồng"]
+      ["PD_DLBH", "Cộng 50% phí đại lý bảo hiểm (ngoài cân đối)", "d", "đồng"],
+      ["PD_KH", "Khấu hao tài sản còn hạch toán (đã trích đủ thì gõ 0)", "d", "đồng"]
     ],
     TLCKH = "421201 421202 421203 423201 423202 423203 423804 423805 425201".split(" "), // tiền gửi có kỳ hạn
-    TLTAB = ["tct", "pd", "ctcn", "ln", "tsl"], // các thẻ của nhóm Tài chính
-    TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "631101", "704", "427", "72", "82", "713", "394", "491", "790003", "899002", "702010", "802010", "86", "87"],
+    TLTAB = ["tct", "pd", "ctcn", "ln", "dt6", "tsl"], // các thẻ của nhóm Tài chính
+    tl6Chon = r("dt6Pick", "NAY"),
+    TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "631101", "704", "427", "72", "82", "713", "394", "491", "790003", "899002", "702010", "802010", "86", "87", "871"],
     TLNH = { // nhóm dịch vụ -> tài khoản (xếp theo tên tài khoản trên GLCB41)
       TN: ["711001", "711035", "711042", "711044", "711098"],
       KH: ["711034"],
@@ -4875,9 +4879,9 @@ function() {
             "number" == typeof y[p[0]] && isFinite(y[p[0]]) && (tay || null == C.luong[p[0]] && !((C.dauPhu || {})["luong|" + p[0]])) && dat(p[0], y[p[0]])
           }), kq.push("tham số")
         } else if ("glcb41" === (await ND.cua(f)).loai || /glcb41/i.test(f.name.replace(/[\s_\-.]/g, "")) || "glcb41" === loai) {
-          if (cu = C.luongSL.GL, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified && 6 === cu.v)) continue;
+          if (cu = C.luongSL.GL, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified && 7 === cu.v)) continue;
           y = {
-            v: 6, // bản 5: thêm 749005, 849005, 631101; bản 6: thêm lãi dự thu, dự chi, vốn, tiền gửi có kỳ hạn
+            v: 7, // bản 5: thêm 749005, 849005, 631101; bản 6: thêm lãi dự thu, dự chi, vốn, tiền gửi có kỳ hạn; bản 7: thêm khấu hao 871
             ngay: ngay,
             ten: f.name,
             mt: f.lastModified,
@@ -5003,10 +5007,10 @@ function() {
       hai = function(x) {
         return [x, x]
       },
-      dc = "TK 86 + 87 đã chi / số ngày đã qua x " + conGL + " ngày còn lại",
+      dc = "TK 86 + 87 - 871 đã chi / số ngày đã qua x " + conGL + " ngày còn lại",
       U = {},
       W = [];
-    if (!(6 <= R.gl.v)) return void(R.pdLoi = "Cần nạp lại file GLCB41 để có thêm số lãi dự thu, dự chi và tiền gửi có kỳ hạn.");
+    if (!(7 <= R.gl.v)) return void(R.pdLoi = "Cần nạp lại file GLCB41 để có thêm số lãi dự thu, dự chi và tiền gửi có kỳ hạn.");
     // 1. lãi dự thu cho vay
     var sk = o.data && o.data.ngay.getFullYear() === nam ? o.data : null,
       conSK = sk ? ngay(sk.ngay) : 0,
@@ -5033,7 +5037,8 @@ function() {
     // 3. vốn nội bộ
     var von = (no("802010") - co("702010")) / 11;
     U.PD_VON = [12 === ngGL.getMonth() + 1 && conGL > 0 ? [von, 0] : null, "Thận trọng: coi như vốn tháng 12 chưa hạch toán, lấy (TK 802010 - TK 702010) / 11 tháng. Khả quan: coi như đã hạch toán đủ"];
-    U.PD_QL = [hai((no("86") + no("87")) / Math.max(1, 365 - conGL) * conGL), dc];
+    U.PD_QL = [hai((no("86") + no("87") - no("871")) / Math.max(1, 365 - conGL) * conGL), dc];
+    U.PD_KH = [null == p("KHAO_T12") ? null : [p("KHAO_T12"), 0], "Thận trọng: thêm một khoản như tháng 12 năm trước (thẻ Tham số). Khả quan: tháng 12 đã trích đủ, không trích bổ sung. Từ đầu năm đã trích " + tlTy(no("871"))];
     U.CN_THU = [null, "Không ước tính. Ví dụ thu dịch vụ, thu nợ XLRR những ngày cuối năm"];
     U.CN_CHI = [null, "Không ước tính. Ví dụ quyết toán chi phí cuối năm, phân bổ, đóng góp theo lương"];
     U.PD_DP = [null, "Không ước tính. Dự phòng làm giảm tài chính sau trích lập và số tháng lương"];
@@ -5076,7 +5081,7 @@ function() {
           return X[k] ? X[k][i] : 0
         },
         lai = thieu ? 0 : x("PD_DT") - no("394") - (x("PD_DC") - co("491")), // trừ phần đã nằm trên cân đối
-        them = lai - x("PD_VON") - x("PD_QL") + x("CN_THU") - x("CN_CHI"),
+        them = lai - x("PD_VON") - x("PD_QL") + x("CN_THU") - x("CN_CHI") - x("PD_KH"),
         b8 = co("7") - no("8") + no("8511"),
         y = tinh(co("7") - no("8") + no("851102") + them - x("PD_DP") - x("PD_V1") - x("PD_LOAI") + R.loaiCong + x("PD_DLBH"));
       return y.lai = lai, y.them = them, y.truoc = b8 + no("882") - co("790001") + them, y.sau = b8 + them - x("PD_DP"), y
@@ -5192,7 +5197,7 @@ function() {
       d("", "Trong đó: hoàn nhập dự phòng (đã tính)", R.co("790001"), "Dư có TK 790001, nằm sẵn trong TK 7 nên không cộng thêm"),
       d(2, "Tổng chi phí", R.no("8"), "Dư nợ TK 8"),
       d(3, "Cộng lại V2 đã chi", R.no("851102"), "Dư nợ TK 851102, gồm cả năng suất đã tạm ứng"),
-      d(4, "Trừ dự thu trên 6 tháng bị loại thêm năm nay", R.duThu - R.loaiCong, R.dtNguon ? "Hai dòng dưới trừ cho nhau, theo mẫu 05b/QTKTC" : "CHƯA TRỪ: chưa nạp sao kê và file cơ cấu, cũng chưa gõ tay"),
+      d(4, "Trừ dự thu trên 6 tháng bị loại thêm năm nay", R.duThu - R.loaiCong, R.dtNguon ? "Hai dòng dưới trừ cho nhau, theo mẫu 05b/QTKTC. Từng món xem ở thẻ Dự thu trên 6 tháng" : "CHƯA TRỪ: chưa nạp sao kê và file cơ cấu, cũng chưa gõ tay"),
       d("", "Dự thu trên 6 tháng hiện nay", R.duThu, "Nguồn: " + (R.dtNguon || "chưa có")),
       d("", "Đã loại khi quyết toán năm trước, hoặc không bị loại", R.loaiCong, "Tham số. Lãi dự thu năm trước đã thoái khỏi thu nhập năm nay nên không loại lần hai"),
       d(5, "Chênh lệch để tính lương", A.cl, "Dòng 1 - 2 + 3 - 4", 1),
@@ -5216,7 +5221,226 @@ function() {
     return null == x ? "" : "p" === k[2] ? String(+(100 * x).toFixed(4)).replace(".", ",") : "MA_CN" === k[0] ? String(x) : "d" === k[2] ? N(x) : String(+(+x).toFixed(4)).replace(".", ",")
   }
 
+  // Từng món dự thu trên 6 tháng, cùng điều kiện với sheet SapXepSaoKe của VBA và với số dùng để tính lương
+  function tlVe6T() {
+    var n = a("#p-dt6"),
+      sk = o.data,
+      K6 = tlTinh(),
+      h = "<h2>Chi tiết dự thu trên 6 tháng</h2>";
+    if (!sk) return void(n.innerHTML = h + '<div class="warn"><b>Chưa nạp sao kê.</b> Chọn thư mục số liệu ở mục Nạp dữ liệu rồi mở lại thẻ này.</div>');
+    if (!sk.p.coCauKH) return void(n.innerHTML = h + '<div class="warn"><b>Chưa có file cơ cấu</b> nên chưa tính được dự thu trên 6 tháng. Bỏ file sao kê cơ cấu vào thư mục số liệu rồi nạp lại.</div>');
+    var nam = sk.ngay.getFullYear(),
+      con = Math.max(0, Math.round((new Date(nam, 11, 31) - new Date(nam, sk.ngay.getMonth(), sk.ngay.getDate())) / 864e5)),
+      tat = sk.dd.filter(function(x) { // đang quá 6 tháng, hoặc sẽ quá vào 31/12 nếu khách chưa trả lãi
+        return x.duThu6T || 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + con >= 186
+      }).map(function(x) {
+        var g = x.ngayLai || x.ngayGN;
+        return Object.assign({}, x, {
+          cuoiNam: x.duThu + x.bal * x.ls / 100 * con / 365,
+          tuNgay: g,
+          ngay186: g ? new Date(g.getFullYear(), g.getMonth(), g.getDate() + 186) : null
+        })
+      }),
+      loc = {
+        NAY: function(x) {
+          return x.duThu6T
+        },
+        THEM: function(x) {
+          return !x.duThu6T
+        },
+        ALL: function() {
+          return !0
+        }
+      },
+      chip = [{
+        k: "NAY",
+        t: "Đang quá 6 tháng"
+      }, {
+        k: "THEM",
+        t: "Sẽ quá 6 tháng đến 31/12"
+      }, {
+        k: "ALL",
+        t: "Tất cả"
+      }],
+      cong = function(ds, k) {
+        return ds.reduce(function(s, x) {
+          return s + x[k]
+        }, 0)
+      },
+      nay = tat.filter(loc.NAY),
+      hien = tat.filter(function(x) { // theo cán bộ, PGD đang chọn trên thanh menu
+        return R(x.ofcno, x.pgd)
+      }),
+      the = function(k, x, s, l) {
+        return '<div class="kcard ' + (l || "") + '"><div class="kt">' + k + '</div><div class="kv">' + x + '</div><div class="ks">' + (s || "") + "</div></div>"
+      };
+
+    chip.forEach(function(x) {
+      x.n = hien.filter(loc[x.k]).length
+    });
+    var ds = hien.filter(loc[tl6Chon]).sort(function(x, y) {
+        return y.duThu - x.duThu
+      }),
+      cb = {};
+    ds.forEach(function(x) {
+      var k = x.ofcno + "|" + x.pgd;
+      cb[k] = cb[k] || {
+        ofcnm: x.ofcnm,
+        pgd: x.pgd,
+        so: 0,
+        bal: 0,
+        duThu: 0,
+        cuoiNam: 0
+      }, cb[k].so++, cb[k].bal += x.bal, cb[k].duThu += x.duThu, cb[k].cuoiNam += x.cuoiNam
+    });
+    h += '<div class="ngayhd">Sao kê đến hết ngày <b>' + t.fmtDate(sk.ngay) + "</b>. Điều kiện: nợ nhóm 1, còn lãi dự thu, từ lần thu lãi gần nhất (hoặc ngày giải ngân) đủ 186 ngày, không phải món cơ cấu.</div>";
+    h += '<div class="kcards">' + the("Dự thu trên 6 tháng, toàn chi nhánh", T(cong(nay, "duThu")), nay.length + " món", "bad") + the("Bị loại thêm khi tính lương", T(K6.duThu - (K6.loaiCong || 0)), K6.loaiCong ? "Sau khi trừ " + T(K6.loaiCong) + " đã loại năm trước hoặc không bị loại" : "Chưa có số đã loại năm trước ở thẻ Tham số") + the("Ước đến 31/12 nếu khách chưa trả lãi", T(cong(tat, "cuoiNam")), tat.length + " món, gồm lãi chạy thêm " + con + " ngày") + "</div>";
+    null != K6.p("DU_THU") && Math.abs(K6.p("DU_THU") - cong(nay, "duThu")) >= 1 && (h += '<div class="warn">Phần tính lương đang dùng số gõ tay ' + T(K6.p("DU_THU")) + " ở thẻ Tham số, khác tổng của bảng này.</div>");
+    h += (o.sel.length ? '<p class="muted">Bảng dưới chỉ có ' + o.sel.length + " cán bộ đang chọn.</p>" : "") + '<div id="d6c"></div><h3>Theo cán bộ</h3><div id="d6cb"></div><h3>Từng món vay</h3><div id="d6T"></div>';
+    n.innerHTML = h;
+    K(a("#d6c"), chip, tl6Chon, function(x) {
+      tl6Chon = x, l("dt6Pick", x), tlVe6T()
+    });
+    B(a("#d6cb"), [{
+      key: "pgd",
+      label: "PGD"
+    }, {
+      key: "ofcnm",
+      label: "Cán bộ"
+    }, {
+      key: "so",
+      label: "Số món",
+      type: "int"
+    }, {
+      key: "bal",
+      label: "Dư nợ",
+      type: "money"
+    }, {
+      key: "duThu",
+      label: "Lãi dự thu",
+      type: "money"
+    }, {
+      key: "cuoiNam",
+      label: "Ước đến 31/12",
+      type: "money"
+    }], Object.keys(cb).map(function(k) {
+      return cb[k]
+    }).sort(function(x, y) {
+      return y.duThu - x.duThu
+    }), {
+      sortable: !0,
+      file: "du_thu_6_thang_can_bo"
+    });
+    B(a("#d6T"), [{
+      key: "pgd",
+      label: "PGD"
+    }, {
+      key: "ofcnm",
+      label: "Cán bộ"
+    }, {
+      key: "kh",
+      label: "Mã KH"
+    }, {
+      key: "ten",
+      label: "Tên KH",
+      cls: function() {
+        return "lnkKH"
+      }
+    }, {
+      key: "dc",
+      label: "Địa chỉ"
+    }, {
+      key: "mon",
+      label: "Số món vay"
+    }, {
+      key: "bal",
+      label: "Dư nợ",
+      type: "money"
+    }, {
+      key: "duThu",
+      label: "Lãi dự thu",
+      type: "money"
+    }, {
+      key: "soNgayLai",
+      label: "Số ngày từ lần thu lãi",
+      type: "int",
+      cls: function(x) {
+        return x.duThu6T ? "bad" : ""
+      }
+    }, {
+      key: "tuNgay",
+      label: "Tính lãi từ ngày",
+      type: "date"
+    }, {
+      key: "ngay186",
+      label: "Ngày đủ 186 ngày",
+      type: "date"
+    }, {
+      key: "cuoiNam",
+      label: "Ước đến 31/12",
+      type: "money"
+    }, {
+      get: function(x) {
+        return "Nhóm " + x.nhom
+      },
+      label: "Nhóm nợ"
+    }, {
+      get: function(x) {
+        return tlLe(x.ls, 2)
+      },
+      label: "Lãi suất %"
+    }, {
+      key: "denHan",
+      label: "Sắp đến hạn"
+    }, {
+      key: "hanGoc",
+      label: "Hạn gốc kế tiếp",
+      type: "date"
+    }, {
+      key: "hanLai",
+      label: "Hạn lãi kế tiếp",
+      type: "date"
+    }, {
+      key: "qh",
+      label: "Số ngày QH",
+      type: "int"
+    }, {
+      key: "hd",
+      label: "Số hợp đồng"
+    }, {
+      key: "ngayDuyet",
+      label: "Ngày duyệt",
+      type: "date"
+    }, {
+      key: "hanMucDen",
+      label: "Hạn mức đến",
+      type: "date"
+    }, {
+      key: "hanMuc",
+      label: "Hạn mức",
+      type: "money"
+    }, {
+      key: "ngayGN",
+      label: "Ngày giải ngân",
+      type: "date"
+    }, {
+      key: "daoHan",
+      label: "Ngày đáo hạn",
+      type: "date"
+    }], ds, {
+      ck: "dt6",
+      sortable: !0,
+      file: "du_thu_tren_6_thang"
+    });
+    a("#d6T").addEventListener("click", function(ev) {
+      var td = ev.target.closest("td.lnkKH"),
+        tr = td && td.closest("tr[data-r]");
+      tr && ds[+tr.dataset.r] && khChiTiet(ds[+tr.dataset.r].kh)
+    })
+  }
+
   function tlVe() { // vẽ thẻ đang mở của nhóm Tài chính
+    if ("dt6" === qn) return tlVe6T();
     var n = a("#p-" + qn),
       R = tlTinh(),
       P0 = o.cfg.luong || {},
@@ -5247,6 +5471,7 @@ function() {
         pd: "Phỏng đoán tài chính đến 31/12",
         ctcn: "Chỉ tiêu kế hoạch chi nhánh",
         ln: "Tính lương theo số thực tế",
+        dt6: "Chi tiết dự thu trên 6 tháng",
         tsl: "Tham số và kế hoạch năm"
       },
       h = "<h2>" + ten[qn] + "</h2>",
@@ -5268,7 +5493,7 @@ function() {
       };
     h += R.gl ? '<div class="ngayhd">Cân đối GLCB41 ngày <b>' + D(t.fmtDate(t.toDate(R.gl.ngay))) + "</b> (" + D(R.gl.ten) + ")" + (o.data ? " · Sao kê <b>" + t.fmtDate(o.data.ngay) + "</b>" : " · Chưa nạp sao kê") + (HS ? " · Hệ số lương: " + D(HS.ten) : "") + "</div>" : "";
     R.gl || (h += '<div class="warn"><b>Chưa có cân đối GLCB41.</b> Để file glcb41 vào thư mục số liệu rồi nạp lại, hoặc chọn file ở nút bên dưới.</div>');
-    R.gl && !(6 <= R.gl.v) && (h += '<div class="warn"><b>Nạp lại file GLCB41</b> để có đủ số theo nhóm dịch vụ, lãi dự thu và dự chi.</div>');
+    R.gl && !(7 <= R.gl.v) && (h += '<div class="warn"><b>Nạp lại file GLCB41</b> để có đủ số theo nhóm dịch vụ, lãi dự thu và dự chi.</div>');
     R.thieu.length && "ctcn" !== qn && (h += '<div class="warn"><b>Chưa đủ tham số tính lương:</b> ' + R.thieu.map(function(k) {
       return D(TLP.filter(function(p) {
         return p[0] === k
@@ -5338,7 +5563,7 @@ function() {
         }).join(""))
       }
     } else if ("ln" === qn) {
-      R.cot && (h += '<div class="kcards">' + the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính"], dl.map(function(r) {
+      R.cot && (h += '<div class="kcards">' + the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Từng món dự thu bị loại xem ở thẻ <button class="linkb" data-go="dt6">Dự thu trên 6 tháng</button>. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính"], dl.map(function(r) {
         return 1 === r.length ? '<tr class="nhom"><td colspan="4">' + D(r[0]) + "</td></tr>" : "<tr" + (2 === r[4] ? ' class="tong"' : "") + '><td class="num">' + r[0] + "</td><td>" + (1 === r[4] ? "<b>" + D(r[1]) + "</b>" : D(r[1])) + '</td><td class="num">' + so(r[2], r[4]) + '</td><td class="wrap muted">' + D(r[3]) + "</td></tr>"
       }).join("")))
     } else if ("ctcn" === qn) h += bangCT(ct) + '<p class="muted">Tổng nguồn vốn, tổng dư nợ, dư nợ pháp nhân và cá nhân: % kế hoạch = (thực hiện - năm trước) / (kế hoạch - năm trước). Nhóm dịch vụ xếp theo tên tài khoản trên GLCB41.</p>';
