@@ -270,7 +270,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay; 18/12: so ngay qua han nhu IPCAS (ngay tinh - han - 1), tu nhan ngay du lieu tu sao ke; 22/12: giu gan tay khi mo 2 tab / 2 may cung ghi, bao khi trinh duyet khong luu duoc; 23/12: nho thu muc, mo trang tu nap, co sao ke moi tu nap, tu ghi cau_hinh.json; 25/12: tinh so thang luong va chi tieu ke hoach chi nhanh tu GLCB41">Bản vá 25/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><span class="va-tam" style="display:inline-block;margin-left:8px;padding:1px 8px;border-radius:4px;background:#ffd84d;color:#5a3d00;font-size:11.5px;font-weight:700;vertical-align:middle;white-space:nowrap" title="Ban va tam: ngay qua han mac dinh = ngay so lieu, co cau theo khach, du no 0, so dep chua VAT; 27/10: nap thu muc nhanh, nhan file theo ten; 04/11: chi tieu Cai dat nho theo tung o, nap lai Excel/cap nhat khong mat; 04/11-2: canh bao chua ghi cau_hinh.json, sao luu tu dong, tu tai file sao luu moi ngay; 18/12: so ngay qua han nhu IPCAS (ngay tinh - han - 1), tu nhan ngay du lieu tu sao ke; 22/12: giu gan tay khi mo 2 tab / 2 may cung ghi, bao khi trinh duyet khong luu duoc; 23/12: nho thu muc, mo trang tu nap, co sao ke moi tu nap, tu ghi cau_hinh.json; 25/12: tinh so thang luong va chi tieu ke hoach chi nhanh tu GLCB41; nhan file theo noi dung">Bản vá 25/12/2026, không khóa</span><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -2771,6 +2771,294 @@ function() {
       return (t.date || 0) - (n.date || 0) || (t.mt || 0) - (n.mt || 0)
     })
   }
+  // VÁ 25/12 (2): nhận loại file và ngày số liệu theo NỘI DUNG, không dựa vào tên file.
+  // File .XLS của IPCAS: đọc thẳng dòng tiêu đề trong luồng BIFF nên nhanh, không phải mở cả bảng tính.
+  var ND = {
+    LOAI: [
+      ["saoke", ["dsbsseq", "lstintchrgprd", "acramt", "aqccdfin"]],
+      ["the", ["aqcdt", "refrno", "aqccdfin"]],
+      ["coCau", ["slcc", "dsbsno", "apprno"]],
+      ["lnpd01", ["pstprcp", "psttpcd"]],
+      ["glcb41", ["acctcd", "afterbal_dr"]],
+      ["gl", ["tran_time", "cramt", "refno"]],
+      ["lnlr20", ["maxlrr", "dugochientai"]],
+      ["lnwc02", ["wccolacmprcp", "wcprcp"]],
+      ["lnaq49", ["cicno", "tl_cic"]],
+      ["bo", ["apprbal", "plgseq"]],
+      ["dbca03", ["newacctno", "commcd"]],
+      ["cdis11", ["crdid", "pttrcvdt"]],
+      ["batd", ["hd_vay", "phi"]],
+      ["batd", ["hd vay", "tong phi"]]
+    ],
+    // ngày Excel -> Date
+    d: function(n) {
+      return new Date(1899, 11, 30 + Math.floor(n))
+    },
+    theoCot: function(ch) {
+      var h = ch.map(function(x) {
+        return t.keyNorm(x)
+      });
+      for (var i = 0; i < ND.LOAI.length; i++)
+        if (ND.LOAI[i][1].every(function(x) {
+            return h.indexOf(x) >= 0
+          })) return ND.LOAI[i][0];
+      return h.indexOf("employee number") >= 0 ? "mis81" : ""
+    },
+    // Ngày của sao kê: suy từ lãi dự thu = dư nợ x lãi suất x số ngày / 365 (số ngày tính từ lần thu lãi gần nhất).
+    // Ngày giao dịch lớn nhất không dùng được: sao kê lấy lùi ngày vẫn mang giao dịch của những ngày sau.
+    ngaySaoKe: function(ds) {
+      var dem = {},
+        n = 0;
+      ds.forEach(function(x) {
+        if (!(x.du > 0 && x.ls > 0 && x.lai > 0 && x.tu > 0)) return;
+        var s = 36500 * x.lai / (x.du * x.ls),
+          r = Math.round(s);
+        Math.abs(s - r) < .02 && r < 400 && (dem[x.tu + r] = (dem[x.tu + r] || 0) + 1, n++)
+      });
+      var k = Object.keys(dem).map(Number).sort(function(a, b) {
+        return dem[b] - dem[a]
+      });
+      if (n < 20 || !k.length || dem[k[0]] < .3 * n) return null;
+      // có món tính cả ngày cuối nên dư 1 ngày: hai ngày liền nhau thì lấy ngày trước
+      return ND.d(k.length > 1 && 1 === Math.abs(k[0] - k[1]) && dem[k[1]] >= .3 * n ? Math.min(k[0], k[1]) : k[0])
+    },
+    // Đọc BIFF8: tên sheet, chuỗi, các dòng của sheet đầu
+    biff: function(B) {
+      var V = new DataView(B.buffer, B.byteOffset, B.byteLength),
+        p = 0,
+        S = [],
+        sh = [],
+        of0 = -1,
+        L = B.length;
+      for (; p + 4 <= L;) {
+        var id = V.getUint16(p, !0),
+          sz = V.getUint16(p + 2, !0),
+          q = p + 4;
+        if (10 === id || 0 === id) break;
+        if (133 === id) {
+          sh.length || (of0 = V.getUint32(q, !0));
+          for (var c = B[q + 6], w = 1 & B[q + 7], x = "", i = 0; i < c; i++) x += String.fromCharCode(w ? V.getUint16(q + 8 + 2 * i, !0) : B[q + 8 + i]);
+          sh.push(x)
+        } else if (252 === id) {
+          var ket = q + sz,
+            r = q + 8,
+            nS = V.getUint32(q + 4, !0),
+            tiep = function() {
+              if (ket + 4 > L || 60 !== V.getUint16(ket, !0)) return !1;
+              r = ket + 4, ket = r + V.getUint16(ket + 2, !0);
+              return !0
+            };
+          for (; S.length < nS;) {
+            if (r >= ket && !tiep()) break;
+            var m = V.getUint16(r, !0),
+              f = B[r + 2],
+              bo = 0,
+              y = "";
+            r += 3, 8 & f && (bo += 4 * V.getUint16(r, !0), r += 2), 4 & f && (bo += V.getUint32(r, !0), r += 4);
+            for (; m > 0;) {
+              if (r >= ket) {
+                if (!tiep()) break;
+                f = B[r++]
+              }
+              1 & f ? (y += String.fromCharCode(V.getUint16(r, !0)), r += 2) : y += String.fromCharCode(B[r++]);
+              m--
+            }
+            for (; bo > 0;) {
+              if (r >= ket && !tiep()) break;
+              var z = Math.min(bo, ket - r);
+              r += z, bo -= z
+            }
+            S.push(y)
+          }
+          p = ket;
+          continue
+        }
+        p = q + sz
+      }
+      return {
+        sheet: sh,
+        S: S,
+        // cb(dòng, cột, giá trị); trả về false thì dừng
+        duyet: function(cb) {
+          var p = of0;
+          if (p < 0 || p + 4 > L || 2057 !== V.getUint16(p, !0)) return;
+          var rk = function(n) {
+            var v;
+            2 & n ? v = n >> 2 : (rk.b.setUint32(4, 0, !0), rk.b.setUint32(0, 0, !0), rk.b.setInt32(4, -4 & n, !0), v = rk.b.getFloat64(0, !0));
+            return 1 & n ? v / 100 : v
+          };
+          rk.b = new DataView(new ArrayBuffer(8));
+          for (; p + 4 <= L;) {
+            var id = V.getUint16(p, !0),
+              sz = V.getUint16(p + 2, !0),
+              q = p + 4,
+              v = void 0;
+            if (10 === id) return;
+            if (253 === id) v = S[V.getUint32(q + 6, !0)];
+            else if (515 === id) v = V.getFloat64(q + 6, !0);
+            else if (638 === id) v = rk(V.getInt32(q + 6, !0));
+            else if (516 === id) {
+              for (var c = V.getUint16(q + 6, !0), w = 1 & B[q + 8], v = "", i = 0; i < c; i++) v += String.fromCharCode(w ? V.getUint16(q + 9 + 2 * i, !0) : B[q + 9 + i])
+            } else if (189 === id) {
+              for (var i = 0; 6 * i + 10 <= sz; i++)
+                if (!1 === cb(V.getUint16(q, !0), V.getUint16(q + 2, !0) + i, rk(V.getInt32(q + 6 + 6 * i, !0)))) return
+            }
+            if (void 0 !== v && !1 === cb(V.getUint16(q, !0), V.getUint16(q + 2, !0), v)) return;
+            p = q + sz
+          }
+        }
+      }
+    },
+    // Trả về {loai, ngay, n}: loai "" = không nhận ra; ngay null = trong file không có ngày số liệu
+    doc: function(buf) {
+      var B = new Uint8Array(buf),
+        kq = {
+          loai: "",
+          ngay: null,
+          n: 0
+        },
+        nay = new Date,
+        dong = [],
+        H = [],
+        S = [];
+      nay = new Date(nay.getFullYear(), nay.getMonth(), nay.getDate());
+      if (208 === B[0] && 207 === B[1]) {
+        var cf = XLSX.CFB.read(B, {
+            type: "array"
+          }),
+          wb = XLSX.CFB.find(cf, "Workbook") || XLSX.CFB.find(cf, "Book");
+        if (!wb) return kq;
+        var x = ND.biff(wb.content instanceof Uint8Array ? wb.content : new Uint8Array(wb.content));
+        if (S = x.S, x.sheet.some(function(n) {
+            return /TONG.*HSL/i.test(n)
+          })) return kq.loai = "luongKH", kq;
+        x.duyet(function(r, c, v) {
+          return 0 === r ? (H[c] = String(v), !0) : !1
+        });
+        for (var i = 0; i < H.length; i++) H[i] = H[i] || "";
+        if (kq.loai = ND.theoCot(H), !kq.loai) return kq;
+        if (["saoke", "the", "lnpd01", "dbca03", "gl"].indexOf(kq.loai) >= 0) x.duyet(function(r, c, v) {
+          r && ((dong[r - 1] = dong[r - 1] || {})[t.keyNorm(H[c] || "")] = v)
+        })
+      } else if (80 === B[0] && 75 === B[1]) {
+        var w = XLSX.read(B, {
+          type: "array",
+          sheets: 0
+        });
+        if (w.SheetNames.some(function(n) {
+            return /TONG.*HSL/i.test(n)
+          })) return kq.loai = "luongKH", kq;
+        var A = XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]], {
+            header: 1,
+            defval: ""
+          }),
+          k = -1;
+        for (var i = 0; i < Math.min(20, A.length) && k < 0; i++)(kq.loai = ND.theoCot(A[i].map(String))) && (k = i);
+        if (k < 0) return kq.n = A.length, kq;
+        H = A[k], dong = A.slice(k + 1).map(function(r) {
+          var x = {};
+          return H.forEach(function(h, i) {
+            x[t.keyNorm(String(h))] = r[i]
+          }), x
+        })
+      } else return kq;
+      dong = dong.filter(Boolean), kq.n = dong.length;
+      var lon = function(cot) {
+        return dong.reduce(function(m, r) {
+          return cot.reduce(function(m, c) {
+            var d = r[c];
+            d = "number" == typeof d ? d > 4e4 && d < 8e4 ? ND.d(d) : null : d ? t.toDate(d) : null;
+            return d && d <= nay && (!m || d > m) ? d : m
+          }, m)
+        }, null)
+      };
+      switch (kq.loai) {
+        case "saoke":
+          kq.ngay = ND.ngaySaoKe(dong.map(function(r) {
+            return {
+              du: +r.dsbsbal,
+              ls: +r.sprd,
+              lai: +r.acramt,
+              tu: +r.lstintchrgprd || +r.dsbsdt
+            }
+          })) || lon(["dsbsdt", "lstrpmtdt", "apprdt"]);
+          break;
+        case "the":
+          dong.some(function(r) {
+            return /-LDS-/.test(r.refrno)
+          }) ? kq.loai = "bo" : kq.ngay = lon(["aqcdt"]); // có món vay = lnaq11 toàn bộ, không phải nợ thẻ
+          break;
+        case "lnpd01":
+          kq.ngay = dong.reduce(function(m, r) {
+            var d = +r.pstdt > 4e4 ? ND.d(+r.pstdt + (+r.pstcnt || 0)) : null;
+            return d && d <= nay && (!m || d > m) ? d : m
+          }, null);
+          break;
+        case "dbca03":
+          kq.ngay = lon(["trdt"]);
+          break;
+        case "batd":
+          kq.ngay = lon(["ngay cap", "ngay_ht"]), kq.n = dong.filter(function(r) {
+            return String(r["hd vay"] || r.hd_vay || "").trim()
+          }).length;
+          break;
+        case "gl":
+          var ct = ((dong[0] || {}).acctnm || "").match(/^7900(02|05|06|07)\(/),
+            m = String((dong[0] || {}).inqdate || "").match(/(\d\d)\/(\d\d)\/(\d{4})\)/);
+          kq.loai = ct ? "02" === ct[1] ? "gl790002" : "glLai" : "bo", kq.tk = ct ? "7900" + ct[1] : "";
+          kq.ngay = m ? new Date(+m[3], m[2] - 1, +m[1]) : lon(["tran_time"])
+      }
+      return kq
+    },
+    // Nhớ kết quả theo tên + cỡ + giờ sửa để lần sau khỏi đọc lại
+    nho: null,
+    cua: async function(f) {
+      if (!ND.nho) try {
+        ND.nho = JSON.parse(localStorage.getItem("tdt_nd1") || "{}")
+      } catch (n) {
+        ND.nho = {}
+      }
+      var k = U(f),
+        x = ND.nho[k];
+      if (!x) {
+        try {
+          var y = ND.doc(await f.arrayBuffer());
+          x = [y.loai, y.ngay ? +y.ngay : 0, y.n, y.tk || ""]
+        } catch (n) {
+          return {
+            loai: "",
+            ngay: null,
+            n: 0
+          }
+        }
+        ND.nho[k] = x;
+        var ks = Object.keys(ND.nho);
+        ks.length > 400 && ks.slice(0, ks.length - 400).forEach(function(n) {
+          delete ND.nho[n]
+        });
+        try {
+          localStorage.setItem("tdt_nd1", JSON.stringify(ND.nho))
+        } catch (n) {}
+      }
+      return {
+        loai: x[0],
+        ngay: x[1] ? new Date(x[1]) : null,
+        n: x[2],
+        tk: x[3]
+      }
+    },
+    // Danh sách ABIC cộng dồn từ đầu năm: file mới mà ít hơn 70% file cũ cùng năm là file xuất thiếu
+    boThieu: function(r) {
+      var b = r.filter(function(x) {
+        return "batd" === x.type && x.n
+      });
+      return b.filter(function(x) {
+        return b.some(function(y) {
+          return y.date < x.date && y.date.getFullYear() === x.date.getFullYear() && x.n < .7 * y.n
+        })
+      })
+    }
+  };
   async function z(n, c) {
     o.tuTM = !1; // VÁ 23/12: nạp tay thì không tự nạp đè
     // VÁ 27/10: nhận diện theo TÊN file trước, KHÔNG đọc nội dung; chỉ đọc file chưa rõ loại, theo từng cửa sổ 7 ngày từ ngày mới nhất lùi dần, dừng khi đủ file cần
@@ -2785,6 +3073,7 @@ function() {
       var r = "add" === c ? o.pool.slice() : [],
         u = {},
         chua = [],
+        soi = [],
         NGAY = 864e5,
         tenGon = function(x) {
           return String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[\s_\-.]/g, "")
@@ -2803,7 +3092,7 @@ function() {
       r.forEach(function(n) {
         u[U(n.file)] = 1
       });
-      j("Đang nhận diện " + i.length + " file theo tên…", "busy");
+      j("Đang nhận diện " + i.length + " file…", "busy");
       for (const n of i) {
         var s = n.file;
         if (u[U(s)]) continue;
@@ -2827,11 +3116,9 @@ function() {
           continue
         }
         var g = loaiTheoTen(s);
-        if ("bo" === g) continue;
-        if (n.grp) {
-          if (g && g !== n.grp) continue;
-          g = n.grp
-        }
+        var tenBo = "bo" === g || !!n.grp && !!g && g !== n.grp; // theo tên thì bỏ, nhưng nội dung mới quyết định
+        tenBo && (g = "");
+        n.grp && !tenBo && (g = n.grp);
         var y = e.dateFromName(s.name),
           it = {
             file: s,
@@ -2839,10 +3126,38 @@ function() {
             date: y || new Date(s.lastModified),
             dateSrc: y ? "tên file" : "ngày sửa file",
             mt: s.lastModified,
-            name: s.webkitRelativePath || s.name
+            name: s.webkitRelativePath || s.name,
+            tenBo: tenBo,
+            grp: n.grp
           };
-        r.push(it), g || chua.push(it)
+        r.push(it), g || chua.push(it), soi.push(it)
       }
+      // 60 file sửa gần nhất: đọc nội dung để nhận loại và ngày; cũ hơn thì tạm theo tên
+      soi = soi.filter(function(n) {
+        return /\.xlsx?$/i.test(n.file.name)
+      }).sort(function(n, t) {
+        return t.mt - n.mt
+      }).slice(0, 60);
+      for (var q = 0; q < soi.length; q++) {
+        var it = soi[q];
+        j("Đang đọc nội dung file " + (q + 1) + "/" + soi.length + ": " + D(it.file.name), "busy");
+        var nd = await ND.cua(it.file);
+        if (!nd.loai) {
+          "batd" === it.type && nd.n && (it.type = "bo"); // tên là abic nhưng không có cột HĐ vay: sản phẩm khác
+          continue
+        }
+        it.daDoc = 1, it.tenBo = !1, it.type = it.grp && it.grp !== nd.loai ? "bo" : nd.loai, it.n = nd.n, it.tk = nd.tk;
+        nd.ngay && (it.date = nd.ngay, it.dateSrc = "nội dung")
+      }
+      r = r.filter(function(n) {
+        return "bo" !== n.type && !n.tenBo
+      });
+      var thieu = ND.boThieu(r);
+      r = r.filter(function(n) {
+        return thieu.indexOf(n) < 0
+      }), chua = chua.filter(function(n) {
+        return !n.type && r.indexOf(n) >= 0
+      });
       chua.sort(function(n, t) {
         return t.date - n.date
       });
@@ -3014,7 +3329,7 @@ function() {
             r = {},
             l = [];
           if (i.forEach(function(n) {
-              var t = n.file.name.match(/79000[5-7]/);
+              var t = n.tk ? [n.tk] : n.file.name.match(/79000[5-7]/);
               t ? r[t[0]] || (r[t[0]] = n) : l.push(n)
             }), o.files.glLai = Object.keys(r).map(function(n) {
               return r[n].file
@@ -3033,7 +3348,9 @@ function() {
         C = r.filter(function(n) {
           return !n.type
         }).length;
-      k.length ? (j("", ""), _n("data")) : (j("Đã nhận " + r.length + " file (" + (C - (o.boQuaDoc || 0)) + " file không nhận diện được" + (o.boQuaDoc ? ", " + o.boQuaDoc + " file cũ chưa rõ loại không cần đọc" : "") + (boTen ? ", bỏ qua " + boTen + " file cũ theo tên" : "") + "). Đang xử lý…", "busy"), bn(!1))
+      k.length ? (j("", ""), _n("data")) : (j("Đã nhận " + r.length + " file (" + (C - (o.boQuaDoc || 0)) + " file không nhận diện được" + (o.boQuaDoc ? ", " + o.boQuaDoc + " file cũ chưa rõ loại không cần đọc" : "") + (boTen ? ", bỏ qua " + boTen + " file cũ theo tên" : "") + (thieu.length ? ", bỏ " + thieu.length + " file ABIC xuất thiếu: " + D(thieu.map(function(n) {
+        return n.file.name + " (" + n.n + " GCN)"
+      }).join(", ")) : "") + "). Đang xử lý…", "busy"), bn(!1))
     } else j("Thư mục không có file Excel nào.", "err")
   }
   var Z = "function" == typeof window.showDirectoryPicker;
@@ -3143,10 +3460,13 @@ function() {
     });
     return giu
   }
+  function locTM(hs) { // thư mục vừa phải thì lấy hết để xem nội dung; thư mục hàng trăm file cũ mới phải lọc trước theo tên
+    return hs.length <= 80 ? hs : vaLocHandle(hs)
+  }
   async function en(n, t) {
     var hs = await enH(n, t),
-      loc = vaLocHandle(hs);
-    return o.boQuaTen = (o.boQuaTen || 0) + hs.length - loc.length, j("Đã lọc theo tên: dùng " + loc.length + "/" + hs.length + " file, đang mở…", "busy"), Promise.all(loc.map(function(x) {
+      loc = locTM(hs);
+    return o.boQuaTen = (o.boQuaTen || 0) + hs.length - loc.length, j("Dùng " + loc.length + "/" + hs.length + " file, đang mở…", "busy"), Promise.all(loc.map(function(x) {
       return x.h.getFile()
     }))
   }
@@ -3179,7 +3499,7 @@ function() {
       if ("granted" !== await ds[k].queryPermission({
           mode: "read"
         })) return null;
-      var hs = vaLocHandle(await enH(ds[k], 2));
+      var hs = locTM(await enH(ds[k], 2));
       for (const x of hs) {
         if (/\.json$/i.test(x.name)) {
           "all" === k && "cau_hinh.json" === x.name && (ch = x.h);
@@ -3335,7 +3655,7 @@ function() {
         return !n || t.date > n ? t.date : n
       }, null),
       r = c.every(function(n) {
-        return "tên file" === n.dateSrc
+        return "ngày sửa file" !== n.dateSrc
       }),
       l = t.toDate(a("#ngay").value) || (hn(o.files.cuoi) || {}).date,
       u = (hn(o.files.dau) || {}).date,
@@ -3352,11 +3672,14 @@ function() {
         return d(!0, "Kỳ cuối");
       case "dau":
         return d(!l || i < l, i >= l ? "Không trước kỳ cuối" : "Kỳ đầu");
-      case "theCuoi":
       case "batdCuoi":
+      case "batdDau": // ngày trong file ABIC là ngày cấp GCN gần nhất, thường sớm hơn ngày số liệu vài ngày
+        var mB = "batdCuoi" === n ? l : u,
+          lB = mB ? (mB - i) / 864e5 : 0;
+        return d(!mB || lB > -8 && lB < 8, "GCN mới nhất cấp ngày " + t.fmtDate(i) + (mB && !(lB > -8 && lB < 8) ? ", cách xa kỳ " + t.fmtDate(mB) : ""));
+      case "theCuoi":
         return d(dn(i, l), dn(i, l) ? "Khớp kỳ cuối" : "Khác ngày kỳ cuối " + t.fmtDate(l));
       case "theDau":
-      case "batdDau":
         return d(!u || dn(i, u), !u || dn(i, u) ? "Khớp kỳ đầu" : "Khác ngày kỳ đầu " + t.fmtDate(u));
       case "lnpd01":
         var s = dn(i, l) || dn(i, h);
@@ -3382,7 +3705,7 @@ function() {
       r = e.TYPES.filter(function(n) {
         return n.req && !P(n.k)
       }),
-      l = '<h2>Nạp dữ liệu</h2><div class="row" style="margin-top:0"><label class="btn">📁 Chọn thư mục chung<input type="file" id="dirInput2" webkitdirectory directory multiple></label><label class="btn ghost">＋ Thêm thư mục<input type="file" id="dirAdd" webkitdirectory directory multiple></label>' + (Z ? '<button class="btn ghost" id="remAll">💾 Nhớ thư mục chung</button><button class="btn ghost" id="reload2">↻ Nạp lại thư mục đã nhớ</button>' : "") + '<button class="btn" id="btnRun">Xử lý</button></div><div class="note">Cách chọn file: (1) nhận loại file theo <b>tên</b> (sk, lnaq11cd, cdis11, dbca03, mis81, glcb06 790002…) và tiêu đề cột; (2) lấy file có <b>năm-tháng-ngày trong tên</b> mới nhất (tên có khoảng ngày thì lấy ngày cuối); (3) cùng ngày hoặc tên không có ngày thì lấy file <b>tạo/sửa sau cùng</b> trong thư mục. Loại file nằm ở thư mục khác: dùng nút "📁 Thư mục riêng" ở dòng của loại đó. ' + (Z ? '"💾 Nhớ" giúp lần sau chỉ bấm "↻ Thư mục đã nhớ" trên thanh menu, không phải chọn lại.' : "(Trình duyệt này không hỗ trợ nhớ thư mục – dùng Chrome hoặc Edge.)") + '</div><div id="remList"></div>';
+      l = '<h2>Nạp dữ liệu</h2><div class="row" style="margin-top:0"><label class="btn">📁 Chọn thư mục chung<input type="file" id="dirInput2" webkitdirectory directory multiple></label><label class="btn ghost">＋ Thêm thư mục<input type="file" id="dirAdd" webkitdirectory directory multiple></label>' + (Z ? '<button class="btn ghost" id="remAll">💾 Nhớ thư mục chung</button><button class="btn ghost" id="reload2">↻ Nạp lại thư mục đã nhớ</button>' : "") + '<button class="btn" id="btnRun">Xử lý</button></div><div class="note">Cách chọn file: (1) nhận loại file theo <b>nội dung</b> (tiêu đề cột), không cần đúng tên; (2) lấy file có <b>ngày số liệu trong nội dung</b> mới nhất; loại nào bên trong không ghi ngày (GLCB41, cơ cấu, lnaq49, lnlr20, lnwc02, cdis11, mis81) thì theo ngày trong tên, không có nữa thì theo ngày sửa file; (3) cùng ngày thì lấy file <b>sửa sau cùng</b>. File ABIC mới mà ít hơn 70% số GCN của file cũ cùng năm là file xuất thiếu, tự bỏ qua. Chỉ đọc nội dung 60 file sửa gần nhất, file cũ hơn nhận theo tên. Loại file nằm ở thư mục khác: dùng nút "📁 Thư mục riêng" ở dòng của loại đó. ' + (Z ? '"💾 Nhớ" giúp lần sau chỉ bấm "↻ Thư mục đã nhớ" trên thanh menu, không phải chọn lại.' : "(Trình duyệt này không hỗ trợ nhớ thư mục – dùng Chrome hoặc Edge.)") + '</div><div id="remList"></div>';
     r.length ? l += '<div class="err2"><b>Thiếu ' + r.length + " file bắt buộc</b> (nhóm tối thiểu: sao kê dư nợ kỳ đầu, kỳ cuối, nợ thẻ kỳ đầu, kỳ cuối): " + r.map(function(n) {
       return '<button class="linkb" data-guide="' + n.k + '">' + D(n.ten) + "</button>"
     }).join(", ") + '. Bổ sung rồi bấm Xử lý, hoặc <button class="linkb" id="forceRun">vẫn xử lý với dữ liệu hiện có</button>.</div>' : l += '<div class="okbox">Đủ 4 file bắt buộc.</div>', l += '<table class="ftab"><thead><tr><th></th><th>Loại dữ liệu</th><th>File đang dùng</th><th>Ngày</th><th>Chọn file khác</th><th></th></tr></thead><tbody>', e.TYPES.forEach(function(n) {
@@ -3463,6 +3786,10 @@ function() {
             date: a || new Date(n.lastModified),
             dateSrc: a ? "tên file" : "ngày sửa file",
             name: n.name
+          });
+          var it = o.pool[o.pool.length - 1];
+          ND.cua(n).then(function(x) {
+            x.ngay && x.loai === it.type && (it.date = x.ngay, it.dateSrc = "nội dung", fn())
           })
         }), o.files[t] = a.multi ? Array.prototype.slice.call(n.files) : n.files[0], fn(), pn(), tlChon(t)
       })
@@ -3561,7 +3888,7 @@ function() {
           theC: m,
           theD: await S("theDau", "NoThe_KyDau"),
           p: d,
-          coCau: Object.assign({}, d.coCau),
+          coCau: u.coCau ? {} : Object.assign({}, d.coCau), // có file cơ cấu thì dùng đúng file, không cộng danh sách cũ
           batdC: null,
           batdD: null,
           lnaq49: {},
@@ -3570,7 +3897,7 @@ function() {
         };
       // VÁ 04/10: (qua-han-du-thu L2) cơ cấu theo KHÁCH; thiếu file cơ cấu thì chưa tính dự thu > 6 tháng [QĐ 04/10]
       p.coCauKH = null;
-      var ccKH = Object.assign({}, d.coCauKH || {});
+      var ccKH = u.coCau ? {} : Object.assign({}, d.coCauKH || {});
       if (u.coCau) {
         var bRows = await Q(u.coCau),
           b = e.loadCoCau(bRows);
@@ -3620,7 +3947,7 @@ function() {
         }, h.push("XLRR: " + Math.max(0, p.xlIn.lr.length - 1) + " món, " + (p.xlIn.goc.length - 1) + " bút toán gốc, " + Math.max(0, p.xlIn.lai.length - 1) + " bút toán lãi")
       }
       var ndl = t.ngayDuLieu(f), // VÁ 18/12: ngày dữ liệu tự nhận từ nội dung sao kê kỳ cuối
-        ntf = hn(u.cuoi) && "tên file" === hn(u.cuoi).dateSrc ? hn(u.cuoi).date : null;
+        ntf = hn(u.cuoi) && "ngày sửa file" !== hn(u.cuoi).dateSrc ? hn(u.cuoi).date : null;
       if (o.raw = p, !a("#ngay").value) {
         var C = ntf || ndl || m[0] && m[0].ngay || new Date;
         a("#ngay").value = A(C)
@@ -4519,7 +4846,7 @@ function() {
           TLP.forEach(function(p) {
             "number" == typeof y[p[0]] && isFinite(y[p[0]]) && (tay || null == C.luong[p[0]] && !((C.dauPhu || {})["luong|" + p[0]])) && dat(p[0], y[p[0]])
           }), kq.push("tham số")
-        } else if (/glcb41/i.test(f.name.replace(/[\s_\-.]/g, "")) || "glcb41" === loai) {
+        } else if ("glcb41" === (await ND.cua(f)).loai || /glcb41/i.test(f.name.replace(/[\s_\-.]/g, "")) || "glcb41" === loai) {
           if (cu = C.luongSL.GL, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified && 5 === cu.v)) continue;
           y = {
             v: 5, // bản 2: thêm tài khoản nhóm dịch vụ, ký quỹ; bản 5: thêm 749005, 849005, 631101
@@ -4676,6 +5003,7 @@ function() {
       ["I. TÀI CHÍNH"],
       ["1", "Thu trừ chi chưa lương trước trích lập DPRR", "tỷ đồng", p("KH_TC"), g ? ty(b8 + no("882") - co("790001")) : null, 1, "TK 7 - TK 8 + TK 8511 + (TK 882 - TK 790001)"],
       ["2", "Thu trừ chi chưa lương sau trích lập DPRR", "tỷ đồng", tru(p("KH_TC"), p("KH_DPRR")), ty(b8), 1, "Chỉ tiêu 1 trừ trích lập DPRR; đây là chỉ tiêu xét hoàn thành và thi đua"],
+      ["", "Trong đó: hoàn nhập dự phòng (đã tính)", "tỷ đồng", null, g ? ty(co("790001")) : null, 0, "Dư có TK 790001, nằm sẵn trong TK 7. Chỉ tiêu 1 không tính khoản này theo văn bản 333"],
       ["3", "Trích lập DPRR", "tỷ đồng", p("KH_DPRR"), g ? ty(no("882")) : null, 2, "Dư nợ TK 882, chưa trừ hoàn nhập TK 790001"],
       ["", "Trích lập trừ hoàn nhập", "tỷ đồng", null, g ? ty(no("882") - co("790001")) : null, 0, "TK 882 - TK 790001"],
       ["II. NGUỒN VỐN"],
@@ -4732,6 +5060,7 @@ function() {
     return [
       ["A. CHÊNH LỆCH THU CHI ĐỂ TÍNH LƯƠNG"],
       d(1, "Tổng thu nhập", G0(R.co("7")), "Dư có TK 7"),
+      d("", "Trong đó: hoàn nhập dự phòng (đã tính)", G0(R.co("790001")), "Dư có TK 790001, nằm sẵn trong TK 7 nên không cộng thêm"),
       d(2, "Tổng chi phí", G0(R.no("8")), "Dư nợ TK 8"),
       d(3, "Cộng lại V2 đã chi", G0(R.no("851102")), "Dư nợ TK 851102, gồm cả năng suất đã tạm ứng"),
       d(4, "Trừ dự thu trên 6 tháng", G0(R.duThu), R.dtNguon ? "Nguồn: " + R.dtNguon : "CHƯA TRỪ: chưa nạp sao kê và file cơ cấu, cũng chưa gõ tay"),
