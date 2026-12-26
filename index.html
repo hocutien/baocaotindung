@@ -4743,7 +4743,8 @@ function() {
       ["TL_DLBH", "Phỏng đoán: phí đại lý bảo hiểm được cộng / TK 711098", "p", "%"],
       ["TL_DC1", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức thấp)", "p", "%"],
       ["TL_DC2", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức cao)", "p", "%"],
-      ["KHAO_T12", "Phỏng đoán: khấu hao tài sản trích trong tháng 12 năm trước", "d", "đồng"],
+      ["KHAO_THANG12", "Phỏng đoán: khấu hao tài sản trích trong tháng 12 năm trước", "d", "đồng"],
+      ["CHI_THANG12", "Phỏng đoán: chi khác dồn vào tháng 12 năm trước, phần vượt bình quân tháng", "d", "đồng"],
       ["KH_TC", "Kế hoạch tài chính trước trích lập DPRR", "s", "tỷ đồng"],
       ["KH_DPRR", "Kế hoạch trích lập DPRR (tối đa)", "s", "tỷ đồng"],
       ["KH_NV", "Kế hoạch tổng nguồn vốn", "s", "tỷ đồng"],
@@ -5056,11 +5057,11 @@ function() {
     ];
     // 3. vốn nội bộ
     var von = (no("802010") - co("702010")) / 11;
-    U.PD_VON = [12 === ngGL.getMonth() + 1 && conGL > 0 ? [von, 0] : null, "Thận trọng: coi như vốn tháng 12 chưa hạch toán, lấy (TK 802010 - TK 702010) / 11 tháng. Khả quan: coi như đã hạch toán đủ"];
+    U.PD_VON = [12 === ngGL.getMonth() + 1 && conGL > 0 ? hai(von) : null, "Lấy (TK 802010 - TK 702010) / 11 tháng. Năm 2025 đến sáng 31/12 vẫn chưa hạch toán vốn tháng 12, nên cả hai mức đều trừ. Đã hạch toán rồi thì gõ 0"];
     U.PD_QL = [hai((no("86") + no("87") - no("871")) / Math.max(1, 365 - conGL) * conGL), dc];
-    U.PD_KH = [null == p("KHAO_T12") ? null : [p("KHAO_T12"), 0], "Thận trọng: thêm một khoản như tháng 12 năm trước (thẻ Tham số). Khả quan: tháng 12 đã trích đủ, không trích bổ sung. Từ đầu năm đã trích " + tlTy(no("871"))];
+    U.PD_KH = [null == p("KHAO_THANG12") ? null : [p("KHAO_THANG12"), 0], "Thận trọng: thêm một khoản như tháng 12 năm trước (thẻ Tham số). Khả quan: tháng 12 đã trích đủ, không trích bổ sung. Từ đầu năm đã trích " + tlTy(no("871"))];
     U.CN_THU = [null, "Không ước tính. Ví dụ thu dịch vụ, thu nợ XLRR những ngày cuối năm"];
-    U.CN_CHI = [null, "Không ước tính. Ví dụ quyết toán chi phí cuối năm, phân bổ, đóng góp theo lương"];
+    U.CN_CHI = [null == p("CHI_THANG12") ? null : [p("CHI_THANG12"), 0], "Thận trọng: thêm phần chi dồn tháng 12 như năm trước (thẻ Tham số): trang phục, sửa chữa, công cụ, chi hộ phí dịch vụ. Khả quan: không phát sinh thêm"];
     U.PD_DP = [null, "Không ước tính. Dự phòng làm giảm tài chính sau trích lập và số tháng lương"];
     U.PD_V1 = [hai(Math.max(0, R.v1 - no("851101"))), "V1 kế hoạch năm trừ V1 đã chi (TK 851101). Chỉ ảnh hưởng số tháng lương. Lương V2 tháng 12 chưa chi không làm đổi số tháng vì V2 được cộng lại"];
     // dự thu loại trừ nếu đến 31/12 khách vẫn chưa trả lãi
