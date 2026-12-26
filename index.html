@@ -5105,20 +5105,28 @@ function() {
     R.pd.dong.forEach(function(r) {
       X[r.k[0]] = r.x
     });
-    (!X.PD_DT || !X.PD_DC) && (thieu = !0, W.push("Thiếu lãi dự thu hoặc lãi dự chi nên chưa cộng cả hai khoản này vào phỏng đoán."));
+    (!X.PD_DT || !X.PD_DC) && (thieu = !0, W.push("Thiếu lãi dự thu hoặc lãi dự chi nên chưa tính được phần có dự thu, dự chi 31/12."));
     conGL || W.push("Cân đối đã là ngày 31/12.");
     no("394") || no("899002") || W.push("Cân đối không thấy bút toán loại lãi dự thu năm trước (TK 899002). Hỏi kế toán trước khi dùng số phỏng đoán.");
     R.pd.canh = W, R.pd.thieu = thieu, R.pd.conGL = conGL, R.pd.nam = nam;
     R.pd.mocTrieu = 1e9 * p("DON_GIA") / 1e3 / R.bq; // 1 tỷ chênh lệch = bao nhiêu tháng theo đơn giá
-    R.pd.kq = [0, 1].map(function(i) {
+    // kq: theo cân đối (cách chính); kq2: thêm lãi dự thu, dự chi hạch toán ngày 31/12
+    var ketQua = function(coLai, i) {
       var x = function(k) {
           return X[k] ? X[k][i] : 0
         },
-        lai = thieu ? 0 : x("PD_DT") - no("394") - (x("PD_DC") - co("491")), // trừ phần đã nằm trên cân đối
-        them = lai - x("PD_VON") - x("PD_QL") + x("CN_THU") - x("CN_CHI") - x("PD_KH"),
+        lai = !coLai || thieu ? 0 : x("PD_DT") - no("394") - (x("PD_DC") - co("491")), // trừ phần đã nằm trên cân đối
+        chi = x("PD_VON") + x("PD_QL") + x("CN_CHI") + x("PD_KH"),
+        them = lai + x("CN_THU") - chi,
         b8 = co("7") - no("8") + no("8511"),
         y = tinh(co("7") - no("8") + no("851102") + them - x("PD_DP") - x("PD_V1") - x("PD_LOAI") + R.loaiCong + x("PD_DLBH"));
-      return y.lai = lai, y.them = them, y.truoc = b8 + no("882") - co("790001") + them, y.sau = b8 + them - x("PD_DP"), y
+      return y.lai = lai, y.chi = chi, y.them = them, y.truoc = b8 + no("882") - co("790001") + them, y.sau = b8 + them - x("PD_DP"), y
+    };
+    R.pd.kq = [0, 1].map(function(i) {
+      return ketQua(!1, i)
+    });
+    R.pd.kq2 = thieu ? null : [0, 1].map(function(i) {
+      return ketQua(!0, i)
     })
   }
 
@@ -5585,9 +5593,10 @@ function() {
         return null == x ? "" : 2 === k || 4 === k ? tlLe(x, 2) : 3 === k ? tlLe(x, 0) : N(Math.round(x))
       },
       kh = [ct[1][3], ct[2][3]],
-      khoang = function(f, k) { // "15,9 đến 17,7"
-        var x = tlLe(f(K.kq[0]), k),
-          y = tlLe(f(K.kq[1]), k);
+      khoang = function(f, k, ds) { // "15,9 đến 17,7"
+        ds = ds || K.kq;
+        var x = tlLe(f(ds[0]), k),
+          y = tlLe(f(ds[1]), k);
         return x === y ? x : x + " đến " + y
       },
       mo = function(h, l) {
@@ -5651,25 +5660,34 @@ function() {
         r[0] && (/^(Đạt|Trong mức)$/.test(r[9]) ? dem[0]++ : /^(Chưa đạt|Vượt mức)$/.test(r[9]) && dem[1]++)
       });
       R.gl && (h += '<div class="tlnhom"><h3>Số thực tế theo cân đối</h3><div class="kcards">' + the("Tài chính sau trích lập", tlLe(ct[2][4], 2) + " tỷ", null != ct[2][7] ? L(ct[2][7], 1) + " kế hoạch " + tlLe(kh[1], 2) + " tỷ" : "", null == ct[2][7] ? "" : ct[2][7] >= 1 ? "good" : "bad") + (R.cot ? the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng", "Chênh lệch " + tlTy(R.cot.cl)) + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", "Còn được chi tiếp " + tlLe(R.cot.con, 2) + " tháng", "good") : "") + the("Chỉ tiêu chi nhánh", dem[0] + " đạt / " + (dem[0] + dem[1]), '<button class="linkb" data-go="ctcn">Xem từng chỉ tiêu</button>') + "</div></div>");
-      K && (h += '<div class="tlnhom tldoan"><h3>Phỏng đoán đến 31/12 <span class="muted">(ước tính, từ mức thận trọng đến mức khả quan)</span></h3>' + thePD() + canhPD() + '<p class="muted" style="margin:0">' + (R.no("394") ? "" : "Cân đối hiện chưa ghi lãi dự thu cho vay và lãi dự chi huy động, hai khoản này chỉ hạch toán ngày cuối kỳ. ") + '<button class="linkb" data-go="pd">Xem cách tính và gõ số của kế toán</button></p></div>');
+      K && (h += '<div class="tlnhom tldoan"><h3>Phỏng đoán đến 31/12, theo cân đối <span class="muted">(ước tính, từ mức thận trọng đến mức khả quan)</span></h3>' + thePD() + canhPD() + '<p class="muted" style="margin:0">Lấy số trên cân đối, trừ dự thu trên 6 tháng bị loại và các khoản chi dự kiến. Chưa gồm lãi dự thu, dự chi hạch toán ngày 31/12. ' + '<button class="linkb" data-go="pd">Xem cách tính và gõ số của kế toán</button></p></div>');
       R.pdLoi && (h += '<div class="warn">' + R.pdLoi + "</div>");
       h += "<h3>Kết quả tài chính theo cân đối</h3>" + bangCT(ct.slice(1, 6))
     } else if ("pd" === qn) {
       h += '<p style="margin:8px 0">Đây là số ước tính, không phải số kế toán. Các thẻ khác vẫn chỉ dùng số thực tế trên cân đối. Khoản nào kế toán đã có số thì gõ vào cột <b>Số chính thức</b>; để trống thì dùng số ước tính. Khoản ghi “chưa có số” đang tính bằng 0.</p>';
       if (R.pdLoi) h += '<div class="warn">' + R.pdLoi + "</div>";
       if (K) {
-        h += canhPD() + '<div class="tlnhom tldoan">' + thePD() + "</div><h3>1. Các khoản còn hạch toán từ nay đến 31/12</h3>";
+        h += canhPD() + '<div class="tlnhom tldoan"><h3>Theo cân đối</h3>' + thePD() + '<p class="muted" style="margin:0">Lấy số trên cân đối, chỉ trừ dự thu trên 6 tháng bị loại và các khoản chi dự kiến ở mục 1.</p></div><h3>1. Các khoản chi dự kiến và khoản loại trừ đến 31/12</h3>';
         var o1 = function(r, i) {
           return r.x ? N(Math.round(r.x[i])) : '<span class="muted">chưa có số</span>'
         };
-        h += mo(["STT", "Khoản", "Thận trọng", "Khả quan", "Số chính thức (đồng)", "Cách ước tính"], K.dong.map(function(r, i) {
+        var laLai = function(r) {
+            return "PD_DT" === r.k[0] || "PD_DC" === r.k[0]
+          },
+          bangKhoan = function(ds) {
+            return mo(["STT", "Khoản", "Thận trọng", "Khả quan", "Số chính thức (đồng)", "Cách ước tính"], ds.map(function(r, i) {
           return '<tr><td style="text-align:center">' + (i + 1) + "</td><td>" + D(r.k[1]) + '</td><td class="num">' + o1(r, 0) + '</td><td class="num">' + o1(r, 1) + "</td><td>" + nhapO(r.k, 130) + '</td><td class="wrap muted">' + (null != r.tay ? "<b>Đang dùng số gõ tay.</b> " : "") + D(r.cach) + "</td></tr>"
-        }).join(""));
-        var kq = function(t0, th, f, k, b) {
-          return "<tr" + (b ? ' class="tong"' : "") + "><td>" + t0 + '</td><td class="num">' + (null == th ? "" : so(th, k)) + '</td><td class="num">' + so(f(K.kq[0]), k) + '</td><td class="num">' + so(f(K.kq[1]), k) + "</td></tr>"
+            }).join(""))
+          };
+        h += bangKhoan(K.dong.filter(function(r) {
+          return !laLai(r)
+        }));
+        var kq = function(t0, th, f, k, b, ds) {
+          ds = ds || K.kq;
+          return "<tr" + (b ? ' class="tong"' : "") + "><td>" + t0 + '</td><td class="num">' + (null == th ? "" : so(th, k)) + '</td><td class="num">' + so(f(ds[0]), k) + '</td><td class="num">' + so(f(ds[1]), k) + "</td></tr>"
         };
-        h += "<h3>2. Kết quả phỏng đoán</h3>" + mo(["Nội dung", "Thực tế trên cân đối", "Thận trọng", "Khả quan"], kq("Lãi dự thu trừ lãi dự chi còn hạch toán", null, function(x) {
-          return x.lai
+        h += "<h3>2. Kết quả theo cân đối</h3>" + mo(["Nội dung", "Thực tế trên cân đối", "Thận trọng", "Khả quan"], kq("Các khoản chi dự kiến (chưa gồm dự phòng, lương V1)", null, function(x) {
+          return x.chi
         }) + kq("Tổng thu chi thêm (chưa lương, chưa dự phòng)", null, function(x) {
           return x.them
         }) + kq("Tài chính trước trích lập DPRR", 1e9 * ct[1][4], function(x) {
@@ -5689,7 +5707,21 @@ function() {
           return '<tr><td class="num">' + tlLe(x.th, 0) + '</td><td class="num">' + N(Math.round(x.can)) + "</td>" + x.thieu.map(function(y) {
             return '<td class="num">' + (y > 0 ? '<span class="bad">' + N(Math.round(y)) + "</span>" : '<span class="good">Đạt</span>') + "</td>"
           }).join("") + "</tr>"
-        }).join(""))
+        }).join(""));
+        h += '<h3>4. Để tham khảo: nếu tính thêm lãi dự thu, dự chi hạch toán ngày 31/12</h3><p class="muted">Khác phần theo cân đối ở đúng hai khoản dưới đây.' + (R.no("394") || R.co("491") ? "" : " Trên cân đối đang nạp, TK 394 (lãi dự thu) và TK 491 (lãi dự chi) đều bằng 0 vì hai khoản này chỉ hạch toán ngày cuối kỳ.") + "</p>" + bangKhoan(K.dong.filter(laLai));
+        K.kq2 && (h += mo(["Nội dung", "Theo cân đối", "Thận trọng", "Khả quan"], kq("Lãi dự thu trừ lãi dự chi còn hạch toán", null, function(x) {
+          return x.lai
+        }, 0, 0, K.kq2) + [
+          ["Tài chính sau trích lập DPRR", "sau", 0],
+          ["Số tháng theo đơn giá", "th", 2],
+          ["Số tháng được chi", "duoc", 2],
+          ["Số tháng còn được chi tiếp", "con", 2]
+        ].map(function(r) {
+          var f = function(x) {
+            return x[r[1]]
+          };
+          return kq(r[0], null, f, r[2], "con" !== r[1], K.kq2).replace('<td class="num"></td>', '<td class="num">' + (r[2] ? khoang(f, 2) : N(Math.round(f(K.kq[0]))) + " đến " + N(Math.round(f(K.kq[1])))) + "</td>")
+        }).join("")))
       }
     } else if ("ln" === qn) {
       R.cot && (h += '<div class="kcards">' + the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Từng món dự thu bị loại xem ở thẻ <button class="linkb" data-go="dt6">Dự thu trên 6 tháng</button>. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính"], dl.map(function(r) {
@@ -5730,7 +5762,7 @@ function() {
         return [r.k[1], r.x ? r.x[0] : "chưa có số", r.x ? r.x[1] : "chưa có số", r.tay, r.cach]
       }), [
         [],
-        ["Kết quả", "Thận trọng", "Khả quan", "Thực tế trên cân đối"]
+        ["Kết quả theo cân đối", "Thận trọng", "Khả quan", "Thực tế trên cân đối", "Thận trọng, có dự thu dự chi 31/12", "Khả quan, có dự thu dự chi 31/12"]
       ], [
         ["Tài chính trước trích lập DPRR", "truoc", 1e9 * ct[1][4]],
         ["Tài chính sau trích lập DPRR", "sau", 1e9 * ct[2][4]],
@@ -5739,7 +5771,7 @@ function() {
         ["Số tháng được chi", "duoc", R.cot.duoc],
         ["Số tháng còn được chi tiếp", "con", R.cot.con]
       ].map(function(r) {
-        return [r[0], K.kq[0][r[1]], K.kq[1][r[1]], r[2]]
+        return [r[0], K.kq[0][r[1]], K.kq[1][r[1]], r[2], K.kq2 && K.kq2[0][r[1]], K.kq2 && K.kq2[1][r[1]]]
       })));
       XLSX.writeFile(w, "tai_chinh_chi_nhanh_" + R.gl.ngay.replace(/-/g, "") + ".xlsx")
     });
