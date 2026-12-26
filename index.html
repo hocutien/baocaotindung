@@ -551,6 +551,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           nhomTxt: String(n.aqccdfin || ""),
           ls: c(n.sprd),
           duThu: c(n.acramt),
+          duThuThang: "" === String(null == n.lceqa ? "" : n.lceqa).trim() ? null : c(n.lceqa), // lãi dự thu tính sẵn đến hết tháng của sao kê
           loaiVay: String(n.lntpcd || "").trim(),
           xa: String(n.commmn || "").trim(),
           hanGoc: i(n.nxtrpmtschddt),
@@ -4741,8 +4742,8 @@ function() {
       ["LOAI_TRUOC", "Dự thu trên 6 tháng đã loại khi quyết toán năm trước", "d", "đồng"],
       ["DT_GTCG", "Dự thu cầm cố sổ tiết kiệm, giấy tờ có giá do Agribank phát hành (không bị loại)", "d", "đồng"],
       ["TL_DLBH", "Phỏng đoán: phí đại lý bảo hiểm được cộng / TK 711098", "p", "%"],
-      ["TL_DC1", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức thấp)", "p", "%"],
-      ["TL_DC2", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức cao)", "p", "%"],
+      ["TL_DCHI1", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức thấp)", "p", "%"],
+      ["TL_DCHI2", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức cao)", "p", "%"],
       ["KHAO_THANG12", "Phỏng đoán: khấu hao tài sản trích trong tháng 12 năm trước", "d", "đồng"],
       ["CHI_THANG12", "Phỏng đoán: chi khác dồn vào tháng 12 năm trước, phần vượt bình quân tháng", "d", "đồng"],
       ["KH_TC", "Kế hoạch tài chính trước trích lập DPRR", "s", "tỷ đồng"],
@@ -4804,6 +4805,15 @@ function() {
     },
     TLBDS = "240101 240106 240108 240109 240110 240111 240112 240113 240114 240115 240116 240117 240118 240119 240120 240121".split(" ");
   TLK = TLK.concat(TLCKH, TLNH.TN, TLNH.KH, TLNH.THE, TLNH.EB);
+
+  // Lãi dự thu của một món đến 31/12: lấy cột LCEQA (sao kê tính sẵn đến hết tháng), sao kê trước tháng 12 thì cộng lãi các tháng sau đó
+  function tlDuThuCuoiNam(x, ngay) {
+    var nam = ngay.getFullYear(),
+      coCot = null != x.duThuThang,
+      tu = coCot ? new Date(nam, ngay.getMonth() + 1, 0) : new Date(nam, ngay.getMonth(), ngay.getDate()),
+      con = Math.max(0, Math.round((new Date(nam, 11, 31) - tu) / 864e5));
+    return (coCot ? x.duThuThang : x.duThu) + x.bal * x.ls / 100 * con / 365
+  }
 
   function tlSo(x) {
     return "number" == typeof x ? x : parseFloat(String(null == x ? "" : x).replace(/,/g, "")) || 0
@@ -5040,20 +5050,23 @@ function() {
       thuNgay = 0;
     if (sk) {
       sk.cuoi.forEach(function(x) {
-        x.bal > 0 && 1 === x.nhom && (dtNay += x.duThu, dtThem += x.bal * x.ls / 100 * conSK / 365)
+        if (x.bal > 0 && 1 === x.nhom) {
+          var g = null != x.duThuThang ? x.duThuThang : x.duThu;
+          dtNay += g, dtThem += tlDuThuCuoiNam(x, sk.ngay) - g
+        }
       });
       conSK > conGL && !no("394") && co("PS702") - no("PS702") > 0 && (thuNgay = co("PS702") - no("PS702")); // đã thu sau ngày sao kê thì không còn là dự thu
-      U.PD_DT = [hai(dtNay + dtThem - thuNgay), "Sao kê " + t.fmtDate(sk.ngay) + ": lãi dự thu nợ nhóm 1 " + tlTy(dtNay) + " + lãi chạy thêm " + conSK + " ngày " + tlTy(dtThem) + (thuNgay ? " - lãi đã thu trong ngày cân đối " + tlTy(thuNgay) : "")]
+      U.PD_DT = [hai(dtNay + dtThem - thuNgay), "Sao kê " + t.fmtDate(sk.ngay) + ": cột LCEQA (lãi dự thu đến hết tháng) nợ nhóm 1 " + tlTy(dtNay) + (dtThem >= 1 ? " + lãi chạy thêm đến 31/12 " + tlTy(dtThem) : "") + (thuNgay ? " - lãi đã thu trong ngày cân đối " + tlTy(thuNgay) : "")]
     } else U.PD_DT = [null, "Cần nạp sao kê cùng năm với cân đối để ước tính"];
     // 2. lãi dự chi huy động
     var ckh = TLCKH.reduce(function(s, k) {
         return s + co(k)
       }, 0),
-      t1 = p("TL_DC1"),
-      t2 = p("TL_DC2");
+      t1 = p("TL_DCHI1"),
+      t2 = p("TL_DCHI2");
     null == t2 && (t2 = t1), null == t1 && (t1 = t2);
     U.PD_DC = null == t1 ? [null, "Cần tỷ lệ lãi dự chi / tiền gửi có kỳ hạn ở thẻ Tham số, hoặc gõ số của kế toán"] : [
-      [ckh * Math.max(t1, t2), ckh * Math.min(t1, t2)], "Tiền gửi có kỳ hạn " + tlTy(ckh) + " x " + L(Math.max(t1, t2)) + " (thận trọng) hoặc " + L(Math.min(t1, t2)) + " (khả quan). Tỷ lệ này suy từ các kỳ trước, là khoản sai số lớn nhất"
+      [ckh * Math.max(t1, t2), ckh * Math.min(t1, t2)], "Tiền gửi có kỳ hạn " + tlTy(ckh) + " x " + L(Math.max(t1, t2)) + " (thận trọng) hoặc " + L(Math.min(t1, t2)) + " (khả quan). Tỷ lệ tính từ sao kê tiền gửi (từng sổ, lãi suất, ngày gửi), gồm cả lãi trả từ nay đến 31/12. Sao kê chỉ có Hội sở, phần còn lại suy theo cùng tỷ lệ, nên gõ số của kế toán khi có"
     ];
     // 3. vốn nội bộ
     var von = (no("802010") - co("702010")) / 11;
@@ -5069,7 +5082,7 @@ function() {
       mon = 0,
       gc = "Bằng số đang loại trừ hiện tại";
     sk && null == p("DU_THU") && R.dtNguon && (loai = sk.dd.reduce(function(s, x) {
-      return 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + conSK >= 186 ? (mon++, s + x.duThu + x.bal * x.ls / 100 * conSK / 365) : s
+      return 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + conSK >= 186 ? (mon++, s + tlDuThuCuoiNam(x, sk.ngay)) : s
     }, 0), gc = mon + " món sẽ quá 6 tháng tại 31/12 nếu khách chưa trả lãi. Hiện đang loại " + tlTy(R.duThu));
     U.PD_LOAI = [hai(loai), gc];
     U.PD_LOAI[1] += ". Kết quả đã cộng lại " + tlTy(R.loaiCong) + " loại từ năm trước hoặc không bị loại";
@@ -5354,7 +5367,7 @@ function() {
       }).map(function(x) {
         var g = x.ngayLai || x.ngayGN;
         return Object.assign({}, x, {
-          cuoiNam: x.duThu + x.bal * x.ls / 100 * con / 365,
+          cuoiNam: tlDuThuCuoiNam(x, sk.ngay),
           tuNgay: g,
           ngay186: g ? new Date(g.getFullYear(), g.getMonth(), g.getDate() + 186) : null
         })
