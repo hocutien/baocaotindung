@@ -251,7 +251,7 @@ details.note.fold{padding:3px 10px}details.note.fold summary{cursor:pointer;colo
 .grid thead th .fbtn{margin-left:4px;border:0;background:transparent;color:#cfe0f2;cursor:pointer;font-size:11px;line-height:1.4;padding:0 4px;border-radius:3px}
 .grid thead th .fbtn:hover{background:rgba(255,255,255,.25);color:#fff}
 .grid thead th.fon .fbtn{background:#ffd34d;color:#123}
-.grid tfoot td{position:sticky;bottom:0;background:#fff3cd;font-weight:700;border-top:2px solid var(--pri);z-index:1}
+.grid tfoot td{position:sticky;bottom:0;background:#fff3cd;font-weight:700;border-top:2px solid var(--pri);z-index:1}.snap .grid tfoot td{position:static!important}
 .fpop{position:fixed;z-index:1000;background:#fff;border:1px solid #9fb0c3;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:8px;width:270px;font-size:13px}
 .fpop .ft{font-weight:600;margin-bottom:6px}
 .fpop .fq{width:100%;box-sizing:border-box;margin-bottom:4px}
@@ -2262,22 +2262,438 @@ function() {
     })
   }
 
-  function M(n) {
-    var t = XLSX.utils.aoa_to_sheet(n),
-      e = [];
-    return n.forEach(function(n) {
-      n.forEach(function(n, t) {
-        var a = null == n ? "" : "number" == typeof n ? Math.round(n).toLocaleString("vi-VN") : String(n),
-          c = Math.min(60, Math.max.apply(null, a.split("\n").map(function(n) {
-            return n.length
-          })));
-        (!e[t] || c > e[t]) && (e[t] = c)
+  // VÁ 28/12: tự ghi file .xlsx có định dạng (thư viện SheetJS bản miễn phí không ghi được màu, khung, cố định tiêu đề).
+  //  sheet = {ten, tieuDe, phu: [dòng nhỏ], the: [{t, v, k, ghi}], bang: [{tieu, cot: [{t, nhom, k, rong}], dong: [[ô]], loai: ["tong" | "nhom" | ""], mau: [[{bg, c, b}]]}], tron}
+  //  kiểu cột k: t chữ, w chữ dài xuống dòng, c chữ giữa, n số nguyên, m1 / m2 / m3 số lẻ, p1 / p2 tỷ lệ, g số để nguyên, d ngày. Ô có thể là {v, k, bg, c, b}.
+  //  tron = chỉ có tiêu đề cột ở dòng 1 (file còn nhập lại vào web).
+  var XLK = {
+    n: '#,##0_)',
+    m1: '#,##0.0_)',
+    m2: '#,##0.00_)',
+    m3: '#,##0.000_)',
+    p1: '0.0%_)',
+    p2: '0.00%_)',
+    d: 'dd/mm/yyyy'
+  };
+
+  function xlXml(s) {
+    return D(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "")
+  }
+
+  function xlCot(i) { // 0 -> A, 26 -> AA
+    for (var s = "", n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s;
+    return s
+  }
+
+  function xlTen(s) { // tên khách -> phần tên file không dấu: NGUYEN_VAN_A
+    return t.boDau(String(s || "")).toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60)
+  }
+
+  function xlTao(cacSheet) { // -> Uint8Array của file .xlsx
+    var fonts = [],
+      fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'],
+      nums = [],
+      xfs = [],
+      chuoi = [],
+      chuoiMap = {};
+
+    function them(ds, x) {
+      var i = ds.indexOf(x);
+      return i < 0 ? ds.push(x) - 1 : i
+    }
+
+    function kieu(s) {
+      var f = them(fonts, "<font>" + (s.b ? "<b/>" : "") + (s.i ? "<i/>" : "") + '<sz val="' + (s.sz || 10) + '"/><color rgb="FF' + (s.c || "1D2733") + '"/><name val="Arial"/><family val="2"/></font>'),
+        l = s.bg ? them(fills, '<fill><patternFill patternType="solid"><fgColor rgb="FF' + s.bg + '"/><bgColor indexed="64"/></patternFill></fill>') : 0,
+        m = s.nf ? 164 + them(nums, s.nf) : 0;
+      return them(xfs, '<xf numFmtId="' + m + '" fontId="' + f + '" fillId="' + l + '" borderId="' + (s.kh || 0) + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="' + (s.h || "left") + '" vertical="' + (s.v || "center") + '"' + (s.w ? ' wrapText="1"' : "") + (s.le ? ' indent="1"' : "") + "/></xf>")
+    }
+    kieu({});
+
+    function o1(r, col, x, s) {
+      var ref = xlCot(col) + r,
+        id = kieu(s);
+      if (null == x || "" === x || "number" == typeof x && !isFinite(x)) return '<c r="' + ref + '" s="' + id + '"/>';
+      if ("number" == typeof x) return '<c r="' + ref + '" s="' + id + '"><v>' + x + "</v></c>";
+      x = String(x);
+      null == chuoiMap["$" + x] && (chuoiMap["$" + x] = chuoi.push(x) - 1);
+      return '<c r="' + ref + '" s="' + id + '" t="s"><v>' + chuoiMap["$" + x] + "</v></c>"
+    }
+    var tenDN = "",
+      ws = cacSheet.map(function(sh, iS) {
+        var soCot = Math.max.apply(null, sh.bang.map(function(b) {
+            return b.cot.length
+          })),
+          rong = [],
+          dong = [],
+          gop = [],
+          r = 0,
+          dauBang = 0,
+          cuoiBang = 0;
+
+        function ghi(cells, cao) {
+          r++;
+          dong.push('<row r="' + r + '"' + (cao ? ' ht="' + cao + '" customHeight="1"' : "") + ">" + cells + "</row>")
+        }
+
+        function oCua(x, k) { // {v, k} của một ô, ngày đổi sang số của Excel
+          var y = null != x && "object" == typeof x && !(x instanceof Date) ? x : {
+              v: x
+            },
+            v1 = y.v,
+            k1 = y.k || k || "t";
+          v1 instanceof Date && (v1 = isNaN(v1) ? "" : Math.round((Date.UTC(v1.getFullYear(), v1.getMonth(), v1.getDate()) - Date.UTC(1899, 11, 30)) / 864e5), k1 = "d");
+          return {
+            v: v1,
+            k: k1,
+            bg: y.bg,
+            c: y.c,
+            b: y.b
+          }
+        }
+
+        function dai(x) { // số ký tự khi hiện
+          if (null == x.v || "" === x.v) return 0;
+          if ("number" != typeof x.v) return Math.max.apply(null, String(x.v).split("\n").map(function(s) {
+            return s.length
+          }));
+          if ("d" === x.k) return 10;
+          if (/^p/.test(x.k)) return (100 * x.v).toFixed(+x.k[1]).length + 1;
+          if ("g" === x.k) return String(x.v).length;
+          return Math.round(x.v).toLocaleString("vi-VN").length + (/^m/.test(x.k) ? 1 + +x.k[1] : 0)
+        }
+
+        function soDong(s, w) {
+          return String(null == s ? "" : s).split("\n").reduce(function(n, x) {
+            return n + Math.max(1, Math.ceil(x.length / (w - 2)))
+          }, 0)
+        }
+        sh.bang.forEach(function(b) {
+          b.o = b.dong.map(function(d) {
+            return b.cot.map(function(c1, i) {
+              return oCua(d[i], c1.k)
+            })
+          });
+          b.cot.forEach(function(c1, i) {
+            var tu = Math.max.apply(null, String(c1.t).split(/\s+/).map(function(s) {
+                return s.length
+              })),
+              m = Math.max(tu + 3, Math.min(16, String(c1.t).length / 2 + 3));
+            b.o.forEach(function(d, j) {
+              "nhom" === (b.loai || [])[j] && 0 === i || (m = Math.max(m, dai(d[i]) * ((b.loai || [])[j] ? 1.12 : 1) + 4))
+            });
+            rong[i] = Math.max(rong[i] || 0, c1.rong || Math.min(m, "w" === c1.k ? 60 : 44))
+          })
+        });
+        var tongRong = rong.reduce(function(x, y) {
+          return x + y
+        }, 0);
+
+        function ngang(chu, s, cao) { // một dòng chữ trải hết bề ngang bảng
+          ghi(o1(r + 1, 0, chu, s), cao);
+          soCot > 1 && gop.push("A" + r + ":" + xlCot(soCot - 1) + r)
+        }
+        if (!sh.tron) {
+          var phu = (sh.phu || []).filter(Boolean),
+            wPhu = Math.max(40, tongRong);
+          ngang(sh.tieuDe, {
+            b: 1,
+            sz: 15,
+            c: "1F4E79"
+          }, 20 * soDong(sh.tieuDe, wPhu / 1.6) + 6);
+          phu.concat("Chi nhánh 7410 · design by 7410-Mạnh Lắm").forEach(function(x) {
+            ngang(x, {
+              c: "556070",
+              sz: 9,
+              w: 1
+            }, 13 * soDong(x, wPhu) + 2)
+          });
+          ghi("", 6);
+          if (sh.the && sh.the.length) { // ô số tổng hợp: mỗi ô chiếm vài cột cho đủ rộng
+            var tu = 0,
+              hang = ["", "", ""],
+              khoi = [];
+            sh.the.forEach(function(x) {
+              for (var den = tu, w = 0; den < soCot && (w += rong[den], w < 27); den++);
+              den >= soCot && (den = soCot - 1);
+              tu < soCot && w >= 18 && khoi.push([x, tu, den]);
+              tu = den + 1
+            });
+            if (khoi.length === sh.the.length) {
+              khoi.forEach(function(q) {
+                [
+                  [q[0].t, {
+                    c: "556070",
+                    sz: 9
+                  }],
+                  [q[0].v, {
+                    b: 1,
+                    sz: 13,
+                    c: "1F4E79",
+                    nf: XLK[q[0].k]
+                  }],
+                  [q[0].ghi || "", {
+                    c: "556070",
+                    sz: 8,
+                    w: 1,
+                    v: "top"
+                  }]
+                ].forEach(function(z, i) {
+                  z[1].bg = "EEF4FA", z[1].le = 1;
+                  for (var j = q[1]; j <= q[2]; j++) z[1].kh = 2 + (j === q[1] ? 1 : 0), hang[i] += o1(r + 1 + i, j, j === q[1] ? z[0] : "", z[1]);
+                  q[2] > q[1] && gop.push(xlCot(q[1]) + (r + 1 + i) + ":" + xlCot(q[2]) + (r + 1 + i))
+                })
+              });
+              ghi(hang[0], 15), ghi(hang[1], 21), ghi(hang[2], 25), ghi("", 6)
+            } else {
+              sh.the.forEach(function(x) {
+                ghi(o1(r + 1, 0, x.t, {
+                  c: "556070"
+                }) + o1(r + 1, 1, x.v, {
+                  b: 1,
+                  c: "1F4E79",
+                  nf: XLK[x.k]
+                }) + (soCot > 2 ? o1(r + 1, 2, x.ghi || "", {
+                  c: "556070",
+                  sz: 9
+                }) : ""), 16)
+              });
+              ghi("", 6)
+            }
+          }
+        }
+        sh.bang.forEach(function(b, iB) {
+          var nh = b.cot.some(function(x) {
+              return x.nhom
+            }),
+            dau = {
+              b: 1,
+              c: "FFFFFF",
+              bg: "1F4E79",
+              h: "center",
+              w: 1,
+              kh: 1
+            },
+            soKe = 0;
+          iB && ghi("", 12);
+          b.tieu && ngang(b.tieu, {
+            b: 1,
+            sz: 12,
+            c: "1F4E79"
+          }, 20);
+          iB || (dauBang = r + 1);
+          if (nh) {
+            for (var i = 0, s = "", nhDau = Object.assign({}, dau, {
+                bg: "163A5B"
+              }); i < b.cot.length;) {
+              for (var k = i; k + 1 < b.cot.length && (b.cot[k + 1].nhom || "") === (b.cot[i].nhom || "");) k++;
+              for (var z = i; z <= k; z++) s += o1(r + 1, z, z === i ? b.cot[i].nhom || "" : "", nhDau);
+              k > i && gop.push(xlCot(i) + (r + 1) + ":" + xlCot(k) + (r + 1));
+              i = k + 1
+            }
+            ghi(s, 18)
+          }
+          ghi(b.cot.map(function(x, i) {
+            return o1(r + 1, i, x.t, dau)
+          }).join(""), Math.min(80, 13 * Math.max.apply(null, b.cot.map(function(x, i) {
+            return soDong(x.t, rong[i] - 1)
+          })) + 9));
+          iB || (cuoiBang = r);
+          b.o.forEach(function(d, j) {
+            var lo = (b.loai || [])[j] || "",
+              mau = (b.mau || [])[j] || [],
+              nen = "tong" === lo ? "BDD7EE" : "nhom" === lo ? "DEEBF7" : soKe++ % 2 ? "F6F9FC" : "",
+              cao = 1;
+            "nhom" === lo && 1 === b.dong[j].length && b.cot.length > 1 && gop.push("A" + (r + 1) + ":" + xlCot(b.cot.length - 1) + (r + 1));
+            var don = "nhom" === lo && 1 === b.dong[j].length, // dòng tên nhóm trải cả bảng
+              s = d.map(function(x, i) {
+              var so = "number" == typeof x.v,
+                y = Object.assign({}, mau[i]);
+              x.bg && (y.bg = x.bg), x.c && (y.c = x.c), x.b && (y.b = 1);
+              don || so || !x.v || (cao = Math.max(cao, soDong(x.v, rong[i])));
+              return o1(r + 1, i, x.v, {
+                b: lo || y.b,
+                c: y.c,
+                bg: y.bg || nen,
+                nf: so ? XLK[x.k] || "General_)" : "",
+                h: don ? "left" : "c" === x.k || "d" === x.k ? "center" : so ? "right" : "left",
+                le: don || !so && "c" !== x.k && "d" !== x.k, // số cách lề phải bằng _) trong định dạng
+                w: !don && !so && soDong(x.v, rong[i]) > 1,
+                kh: "tong" === lo ? 4 : 1
+              })
+            }).join("");
+            ghi(s, Math.min(400, Math.max(17, 13 * cao + 4)))
+          });
+          if (!iB && 1 === sh.bang.length && b.o.length && !b.dong.some(function(d) {
+              return 1 === d.length && b.cot.length > 1 // có dòng tên nhóm gộp ô thì không đặt bộ lọc
+            })) {
+            var cuoi = r;
+            for (var q = b.o.length; q > 0 && "tong" === (b.loai || [])[q - 1]; q--) cuoi--;
+            cuoi > cuoiBang && (sh.loc = "A" + cuoiBang + ":" + xlCot(b.cot.length - 1) + cuoi)
+          }
+        });
+        var ten = "'" + sh.ten.replace(/'/g, "''") + "'!",
+          tuyet = function(x) {
+            return x.replace(/([A-Z]+)(\d+)/g, "$$$1$$$2")
+          },
+          trang = Math.max(1, Math.round(tongRong / 240)), // số trang in theo bề ngang
+          co = 0,
+          w2 = 0;
+        for (var i2 = 0; i2 < Math.min(sh.co || 0, soCot - 1) && (w2 += rong[i2], w2 <= 60); i2++) co++; // số cột đứng yên khi kéo ngang
+        sh.loc && (tenDN += '<definedName name="_xlnm._FilterDatabase" localSheetId="' + iS + '" hidden="1">' + D(ten + tuyet(sh.loc)) + "</definedName>");
+        1 === sh.bang.length && (tenDN += '<definedName name="_xlnm.Print_Titles" localSheetId="' + iS + '">' + D((co && trang > 1 ? ten + "$A:$" + xlCot(co - 1) + "," : "") + ten + "$" + dauBang + ":$" + cuoiBang) + "</definedName>");
+        var gio = 1 === sh.bang.length ? '<pane ' + (co ? 'xSplit="' + co + '" ' : "") + 'ySplit="' + cuoiBang + '" topLeftCell="' + xlCot(co) + (cuoiBang + 1) + '" activePane="' + (co ? "bottomRight" : "bottomLeft") + '" state="frozen"/>' : "";
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><tabColor rgb="FF' + ["1F4E79", "0A7A3A", "C9A227"][iS % 3] + '"/><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0"' + (iS ? "" : ' tabSelected="1"') + ' workbookViewId="0">' + gio + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>' + rong.map(function(w, i) {
+          return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (Math.round(10 * w) / 10) + '" customWidth="1"/>'
+        }).join("") + "</cols><sheetData>" + dong.join("") + "</sheetData>" + (sh.loc ? '<autoFilter ref="' + sh.loc + '"/>' : "") + (gop.length ? '<mergeCells count="' + gop.length + '">' + gop.map(function(x) {
+          return '<mergeCell ref="' + x + '"/>'
+        }).join("") + "</mergeCells>" : "") + '<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.45" bottom="0.55" header="0.25" footer="0.25"/><pageSetup paperSize="9" orientation="' + (tongRong > 95 ? "landscape" : "portrait") + '" fitToWidth="' + trang + '" fitToHeight="0"/><headerFooter><oddFooter>&amp;L&amp;8design by 7410-Mạnh Lắm&amp;R&amp;8Trang &amp;P/&amp;N</oddFooter></headerFooter><ignoredErrors><ignoredError sqref="A1:' + xlCot(soCot - 1) + r + '" numberStoredAsText="1"/></ignoredErrors></worksheet>'
+      }),
+      canh = function(m) {
+        return "<border>" + ["left", "right", "top", "bottom"].map(function(k) {
+          return m[k] ? "<" + k + ' style="' + m[k][0] + '"><color rgb="FF' + m[k][1] + '"/></' + k + ">" : "<" + k + "/>"
+        }).join("") + "<diagonal/></border>"
+      },
+      nhe = ["thin", "D0D7E0"],
+      dam = ["medium", "1F4E79"],
+      vien = [canh({}), canh({
+        left: nhe,
+        right: nhe,
+        top: nhe,
+        bottom: nhe
+      }), canh({}), canh({
+        left: ["thick", "2E6DA4"]
+      }), canh({
+        left: nhe,
+        right: nhe,
+        top: dam,
+        bottom: nhe
+      })],
+      ns = "http://schemas.openxmlformats.org/",
+      dauXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',
+      tep = {
+        "[Content_Types].xml": '<Types xmlns="' + ns + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>' + ws.map(function(x, i) {
+          return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        }).join("") + "</Types>",
+        "_rels/.rels": '<Relationships xmlns="' + ns + 'package/2006/relationships"><Relationship Id="rId1" Type="' + ns + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+        "xl/workbook.xml": '<workbook xmlns="' + ns + 'spreadsheetml/2006/main" xmlns:r="' + ns + 'officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>' + cacSheet.map(function(x, i) {
+          return '<sheet name="' + xlXml(x.ten) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'
+        }).join("") + "</sheets>" + (tenDN ? "<definedNames>" + tenDN + "</definedNames>" : "") + "</workbook>",
+        "xl/_rels/workbook.xml.rels": '<Relationships xmlns="' + ns + 'package/2006/relationships">' + ws.map(function(x, i) {
+          return '<Relationship Id="rId' + (i + 1) + '" Type="' + ns + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'
+        }).join("") + '<Relationship Id="rId' + (ws.length + 1) + '" Type="' + ns + 'officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId' + (ws.length + 2) + '" Type="' + ns + 'officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+        "xl/styles.xml": '<styleSheet xmlns="' + ns + 'spreadsheetml/2006/main">' + (nums.length ? '<numFmts count="' + nums.length + '">' + nums.map(function(x, i) {
+          return '<numFmt numFmtId="' + (164 + i) + '" formatCode="' + D(x) + '"/>'
+        }).join("") + "</numFmts>" : "") + '<fonts count="' + fonts.length + '">' + fonts.join("") + '</fonts><fills count="' + fills.length + '">' + fills.join("") + '</fills><borders count="' + vien.length + '">' + vien.join("") + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + xfs.length + '">' + xfs.join("") + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+        "xl/sharedStrings.xml": '<sst xmlns="' + ns + 'spreadsheetml/2006/main" uniqueCount="' + chuoi.length + '">' + chuoi.map(function(x) {
+          return '<si><t xml:space="preserve">' + xlXml(x) + "</t></si>"
+        }).join("") + "</sst>"
+      };
+    ws.forEach(function(x, i) {
+      tep["xl/worksheets/sheet" + (i + 1) + ".xml"] = x.replace(dauXml, "")
+    });
+    var zip = XLSX.CFB.utils.cfb_new(),
+      ma = new TextEncoder;
+    Object.keys(tep).forEach(function(k) {
+      XLSX.CFB.utils.cfb_add(zip, "/" + k, ma.encode(dauXml + tep[k]))
+    });
+    return new Uint8Array(XLSX.CFB.write(zip, {
+      fileType: "zip",
+      type: "array",
+      compression: !0
+    }))
+  }
+
+  function xlLuu(cacSheet, ten) {
+    try {
+      Et(new Blob([xlTao(cacSheet)], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      }), ten);
+      j("Đã tải file Excel " + D(ten) + ".", "ok")
+    } catch (x) {
+      j("Lỗi xuất Excel: " + D(x.message || x), "err")
+    }
+  }
+
+  function xlTong(b, cot, ds) { // dòng Tổng cuối bảng, làm tròn như trên web
+    var p = Math.pow(10, C()),
+      giu = cot.filter(function(n) {
+        return "html" !== n.type || n.exp
+      }),
+      nhan = -1;
+    giu.some(function(n, k) {
+      return (!n.type || "text" === n.type || "html" === n.type) && (nhan = k, !0)
+    });
+    return giu.map(function(n, k) {
+      return "money" === n.type ? Math.round(ds.reduce(function(s, d) {
+        return s + (+("function" == typeof n.get ? n.get(d) : d[n.key]) || 0)
+      }, 0) / o.unit * p) / p : k === nhan ? "Tổng (" + ds.length + " dòng)" : ""
+    })
+  }
+
+  function xlNgay(d) { // ddmmyyyy cho tên file
+    return t.fmtDate(d).replace(/\//g, "")
+  }
+
+  function xlPhu() { // dòng nhỏ dưới tiêu đề, giống phần đầu ảnh chụp
+    return o.data ? "Số liệu đến hết ngày " + Nn(o.data.ngay) + " · Quá hạn tính đến " + Nn(o.data.ngQH) + " · Đơn vị tiền: " + x() + (o.sel.length ? " · Cán bộ: " + o.sel.map(q).join(", ") : o.filterPGD ? " · " + o.filterPGD : "") : ""
+  }
+
+  // Bảng trên web -> bảng Excel: cot = cột đang hiện, ds = các dòng, trs = dòng <tr> tương ứng để lấy màu xếp hạng, nhóm nợ, dòng cộng
+  function xlTuBang(cot, ds, trs) {
+    var giu = cot.filter(function(n) {
+        return "html" !== n.type || n.exp
+      }),
+      nho = {},
+      le = C(),
+      hex = function(s) {
+        var m = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(s);
+        return !m || "0" === m[4] ? "" : m.slice(1, 4).map(function(x) {
+          return ("0" + (+x).toString(16)).slice(-2)
+        }).join("").toUpperCase()
+      },
+      B1 = {
+        cot: giu.map(function(n) {
+          return {
+            t: n.label,
+            nhom: n.group || "",
+            k: "money" === n.type ? le ? "m" + le : "n" : "pct" === n.type ? "p2" : "int" === n.type ? "n" : "date" === n.type ? "d" : "g"
+          }
+        }),
+        dong: ds.map(function(d) {
+          return giu.map(function(n) {
+            var x1 = "function" == typeof n.get ? n.get(d) : d[n.key];
+            if ("date" === n.type && x1 instanceof Date) return x1;
+            x1 = w(n, d);
+            return "html" === n.type && "number" == typeof x1 ? {
+              v: x1,
+              k: /tỷ lệ|%/i.test(n.label) ? "p1" : "g"
+            } : x1
+          })
+        }),
+        loai: [],
+        mau: []
+      };
+    trs && trs.forEach(function(tr, i) {
+      var lop = tr.className;
+      B1.loai[i] = /\btong\b/.test(lop) ? "tong" : /\b(nhom|chung)\b/.test(lop) ? "nhom" : "";
+      B1.mau[i] = giu.map(function(n) {
+        var td = tr.cells[cot.indexOf(n)];
+        if (!td || !/(^| )([gr][1-3]|n[2-5]|good|bad)( |$)/.test(td.className)) return null;
+        var id = lop + "|" + td.className;
+        if (!nho[id]) {
+          var s = getComputedStyle(td),
+            bg = hex(s.backgroundColor);
+          nho[id] = {
+            bg: "FFFFFF" === bg || B1.loai[i] && !/(^| )([gr][1-3]|n[2-5])( |$)/.test(td.className) ? "" : bg,
+            c: hex(s.color),
+            b: +s.fontWeight >= 600
+          }
+        }
+        return nho[id]
       })
-    }), t["!cols"] = e.map(function(n) {
-      return {
-        wch: Math.max(6, (n || 0) + 2)
-      }
-    }), t
+    });
+    return B1
   }
 
   function pgdR(p) { // VÁ 13/10: thứ hạng PGD theo danh sách đã xếp (Hội sở đầu), không rõ thì cuối
@@ -2527,24 +2943,19 @@ function() {
       })
     });
     a(".exp", n).addEventListener("click", function() {
-      var n = [l.map(function(n) {
-        return (n.group ? n.group + " - " : "") + n.label
-      })];
-      flVis.forEach(function(t) {
-        n.push(l.map(function(n) {
-          return w(n, t)
-        }))
-      });
-      flTot && n.push(l.map(function(col, k) { // VÁ 13/10
-        if ("money" === col.type) {
-          var p = Math.pow(10, C());
-          return Math.round(flSum(col, flVis) / o.unit * p) / p
-        }
-        return k === flLab ? "Tổng (" + flVis.length + " dòng)" : ""
-      }));
-      var e = M(n),
-        a = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(a, e, (r.sheet || "KetQua").slice(0, 31)), XLSX.writeFile(a, (r.file || "ket_qua") + "_" + t.fmtDate(o.data.ngay).replace(/\//g, "") + ".xlsx")
+      var b = xlTuBang(l, flVis, flRows.filter(function(tr) {
+          return "none" !== tr.style.display
+        })),
+        h = n.previousElementSibling,
+        ten = O() + (h && /^H[23]$/.test(h.tagName) ? " – " + h.textContent : "");
+      flTot && (b.dong.push(xlTong(b, l, flVis)), b.loai[b.dong.length - 1] = "tong");
+      xlLuu([{
+        ten: (r.sheet || (r.file || "KetQua").replace(/_/g, " ")).slice(0, 31),
+        tieuDe: ten,
+        phu: [xlPhu(), flVis.length < i.length ? "Đang lọc: " + flVis.length + "/" + i.length + " dòng" : ""],
+        co: 2,
+        bang: [b]
+      }], (r.file || "ket_qua") + "_" + xlNgay(o.data.ngay) + ".xlsx")
     }), a(".img", n).addEventListener("click", function() {
       n.closest(".pane");
       var t = n.previousElementSibling;
@@ -2612,13 +3023,14 @@ function() {
         if (En[n].items[t][0] === qn) return En[n].items[t][1];
     return "Báo cáo"
   }
-  async function G(n, e, a) {
+  async function G(n, e, a, them) { // them (thẻ Tài chính): {ngay, phu}
     if (window.html2canvas) {
       j("Đang tạo ảnh…", "busy");
       var i = document.createElement("div");
       i.className = "snap";
       var r = o.data ? "Số liệu đến hết ngày " + Nn(o.data.ngay) + " · Quá hạn tính đến " + Nn(o.data.ngQH) + " · Đơn vị: " + x() : "",
         l = o.sel.length ? " · Cán bộ: " + o.sel.map(q).join(", ") : o.filterPGD ? " · " + o.filterPGD : "";
+      them && them.phu && (r = them.phu, l = "");
       i.innerHTML = '<div class="snaph"><div><b>' + D(e) + "</b><div>" + D(r + l) + '</div></div><div class="snapb">Chi nhánh 7410<br><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span></div></div>';
       var u = n.cloneNode(!0);
       c(".tbar,.tbar2 input,.colp,.chips,button,input[type=file]", u).forEach(function(n) {
@@ -2627,7 +3039,18 @@ function() {
         var t = document.createElement("span"),
           e = n.options[n.selectedIndex];
         t.textContent = e && e.value ? e.textContent : "", n.replaceWith(t)
-      }), i.appendChild(u), document.body.appendChild(i);
+      }), them && (c("h2,.ngayhd,label.btn,details", u).forEach(function(n) {
+        n.matches(".ngayhd") && !them.phu || n.remove()
+      }), c("input", u).forEach(function(n) { // ô gõ số: chỉ in số
+        var t = document.createElement("b");
+        t.textContent = n.value, n.replaceWith(t)
+      })), i.appendChild(u), document.body.appendChild(i);
+      if (them) { // rộng theo bảng lớn nhất, không để đoạn chữ dài kéo ảnh ra
+        i.style.width = "900px";
+        i.style.width = c("table", u).reduce(function(m, b) {
+          return Math.max(m, b.offsetWidth + 70)
+        }, 900) + "px"
+      }
       try {
         var h = Math.max(i.scrollWidth, 600);
         i.style.width = h + "px";
@@ -2644,7 +3067,7 @@ function() {
           g = await new Promise(function(n) {
             f.toBlob(n, "image/png")
           }),
-          m = (a || "bao_cao") + "_" + (o.data ? t.fmtDate(o.data.ngay).replace(/\//g, "") : "") + ".png";
+          m = (a || "bao_cao") + "_" + (them ? xlNgay(them.ngay) : o.data ? xlNgay(o.data.ngay) : "") + ".png";
         Et(g, m);
         var p = !1;
         try {
@@ -4557,7 +4980,7 @@ function() {
     t.hidden ? (t.hidden = !1, t.style.top = e.bottom + 6 + "px", t.style.left = Math.max(8, Math.min(window.innerWidth - t.offsetWidth - 8, e.left)) + "px", o.data || (a("#cbList").innerHTML = '<div class="muted" style="padding:6px">Nạp dữ liệu để hiện danh sách</div>')) : t.hidden = !0
   }), a("#imgBtn").addEventListener("click", function() {
     var n = a("#p-" + qn);
-    o.data || "cd" === qn || TLTAB.indexOf(qn) >= 0 ? G(n, O(), qn) : j("Chưa có dữ liệu để xuất ảnh.", "err")
+    TLTAB.indexOf(qn) >= 0 ? tlAnh() : o.data || "cd" === qn ? G(n, O(), qn) : j("Chưa có dữ liệu để xuất ảnh.", "err")
   }), a("#cbClose").addEventListener("click", function() {
     a("#cbPop").hidden = !0
   }), document.addEventListener("click", function(n) {
@@ -5473,6 +5896,22 @@ function() {
   }
 
   // Từng món dự thu trên 6 tháng, cùng điều kiện với sheet SapXepSaoKe của VBA và với số dùng để tính lương
+  function tlAnh() { // chụp cả thẻ Tài chính đang mở
+    var gl = "dt6" === qn ? null : tlTinh().gl,
+      ng = gl ? t.toDate(gl.ngay) : o.data && o.data.ngay;
+    G(a("#p-" + qn), O(), "tai_chinh_" + {
+      tct: "tong_quan",
+      pd: "phong_doan",
+      ctcn: "chi_tieu_chi_nhanh",
+      ln: "tinh_luong",
+      dt6: "du_thu_tren_6_thang",
+      tsl: "tham_so"
+    } [qn], {
+      ngay: ng,
+      phu: gl ? "Cân đối GLCB41 ngày " + t.fmtDate(ng) + (o.data ? " · Sao kê ngày " + t.fmtDate(o.data.ngay) : "") : null
+    })
+  }
+
   function tlVe6T() {
     var n = a("#p-dt6"),
       sk = o.data,
@@ -5560,7 +5999,8 @@ function() {
     h += '<div class="kcards">' + the("Dự thu trên 6 tháng, toàn chi nhánh", T(cong(nay, "duThu")), nay.length + " món", "bad") + (tam ? the("Bị loại thêm khi tính lương", "Chưa tính", "Cần file cơ cấu") : the("Bị loại thêm khi tính lương", T(K6.duThu - (K6.loaiCong || 0)), K6.loaiCong ? "Sau khi trừ " + T(K6.loaiCong) + " đã loại năm trước hoặc không bị loại" : "Chưa có số đã loại năm trước ở thẻ Tham số")) + the("Ước đến 31/12 nếu khách chưa trả lãi", T(cong(tat, "cuoiNam")), tat.length + " món, gồm lãi chạy thêm " + con + " ngày") + "</div>";
     !tam && null != K6.p("DU_THU") && Math.abs(K6.p("DU_THU") - cong(nay, "duThu")) >= 1 && (h += '<div class="warn">Phần tính lương đang dùng số gõ tay ' + T(K6.p("DU_THU")) + " ở thẻ Tham số, khác tổng của bảng này.</div>");
     h += (o.sel.length ? '<p class="muted">Bảng dưới chỉ có ' + o.sel.length + " cán bộ đang chọn.</p>" : "") + '<div id="d6c"></div><h3>Theo cán bộ</h3><div id="d6cb"></div><h3>Từng món vay</h3><div id="d6T"></div>';
-    n.innerHTML = h, gan();
+    n.innerHTML = h.replace("</h2>", '</h2><div class="tbar"><button class="btn sm" id="tlAnh">📷 Ảnh cả trang</button></div>'), gan();
+    a("#tlAnh", n).addEventListener("click", tlAnh);
     K(a("#d6c"), chip, tl6Chon, function(x) {
       tl6Chon = x, l("dt6Pick", x), tlVe6T()
     });
@@ -5772,7 +6212,7 @@ function() {
       })[0][1])
     }).join(", ") + ". Chọn file tham_so_luong hoặc báo cáo lương kế hoạch, hay gõ tay ở thẻ Tham số.</div>");
     R.cot && !R.dtNguon && "ctcn" !== qn && "tsl" !== qn && (h += '<div class="warn"><b>Chưa trừ dự thu trên 6 tháng</b> nên số tháng đang cao hơn thực tế. Nạp sao kê và file cơ cấu, hoặc gõ số của kế toán ở thẻ Tham số.</div>');
-    h += '<div class="tbar">' + (o.admin ? nut : "") + '<button class="btn sm ghost" id="tlXls"' + (R.gl ? "" : " disabled") + ">Tải Excel</button></div>";
+    h += '<div class="tbar">' + (o.admin ? nut : "") + '<button class="btn sm" id="tlXls"' + (R.gl ? "" : " disabled") + '>Xuất Excel</button><button class="btn sm" id="tlAnh">📷 Ảnh</button></div>';
     var fx = function(x, u, r) {
         return null == x ? "" : "%" === u ? L(x) : "thẻ" === u ? N(x) : tlLe(x, r[0] ? 2 : 3)
       },
@@ -5879,40 +6319,108 @@ function() {
         j((k.kq.length ? "Đã đọc: " + D(k.kq.join(", ")) + ". " : "") + (k.loi.length ? "Không đọc được " + k.loi.join("; ") : ""), k.loi.length ? "err" : "ok")
       }
     });
+    a("#tlAnh", n).addEventListener("click", tlAnh);
     a("#tlXls", n).addEventListener("click", function() {
-      var w = XLSX.utils.book_new(),
-        them = function(ten, A) {
-          XLSX.utils.book_append_sheet(w, XLSX.utils.aoa_to_sheet(A), ten)
-        };
-      them("CHI TIEU CN", [
-        ["STT", "Chỉ tiêu", "ĐVT", "Năm trước", "Kế hoạch năm", "Thực hiện", "% kế hoạch", "Chênh lệch", "Đánh giá", "Cách tính, nguồn số", "Căn cứ"]
-      ].concat(ct.map(function(r) {
-        return 1 === r.length ? r : [r[0], r[1], r[2], r[10], r[3], r[4], r[7], r[8], r[9], r[6], tlCC(r[1])[1]]
-      })));
-      dl.length && them("TINH LUONG", [
-        ["STT", "Nội dung", "Số thực tế", "Cách tính", "Căn cứ"]
-      ].concat(dl.map(function(r) {
-        return 1 === r.length ? r : r.slice(0, 4).concat(tlCC(r[1])[1])
-      })));
-      K && them("PHONG DOAN", [
-        ["Số ước tính đến 31/12, không phải số kế toán"],
-        ["Khoản", "Thận trọng", "Khả quan", "Số chính thức gõ tay", "Cách ước tính", "Căn cứ"]
-      ].concat(K.dong.map(function(r) {
-        return [r.k[1], r.x ? r.x[0] : "chưa có số", r.x ? r.x[1] : "chưa có số", r.tay, r.cach, tlCC(r.k[1])[1]]
-      }), [
-        [],
-        ["Kết quả theo cân đối", "Thận trọng", "Khả quan", "Thực tế trên cân đối", "Thận trọng, có dự thu dự chi 31/12", "Khả quan, có dự thu dự chi 31/12"]
-      ], [
-        ["Tài chính trước trích lập DPRR", "truoc", 1e9 * ct[1][4]],
-        ["Tài chính sau trích lập DPRR", "sau", 1e9 * ct[2][4]],
-        ["Chênh lệch để tính lương", "cl", R.cot.cl],
-        ["Số tháng theo đơn giá", "th", R.cot.th],
-        ["Số tháng được chi", "duoc", R.cot.duoc],
-        ["Số tháng còn được chi tiếp", "con", R.cot.con]
-      ].map(function(r) {
-        return [r[0], K.kq[0][r[1]], K.kq[1][r[1]], r[2], K.kq2 && K.kq2[0][r[1]], K.kq2 && K.kq2[1][r[1]]]
-      })));
-      XLSX.writeFile(w, "tai_chinh_chi_nhanh_" + R.gl.ngay.replace(/-/g, "") + ".xlsx")
+      var phu = ["Cân đối GLCB41 ngày " + t.fmtDate(t.toDate(R.gl.ngay)) + (o.data ? " · Sao kê ngày " + t.fmtDate(o.data.ngay) : "")],
+        cot = function(m) { // "Tên cột|kiểu|rộng"
+          return m.map(function(x) {
+            var k = x.split("|");
+            return {
+              t: k[0],
+              k: k[1] || "t",
+              rong: +k[2] || 0
+            }
+          })
+        },
+        o2 = function(x, k) {
+          return "number" == typeof x ? {
+            v: x,
+            k: k
+          } : x
+        },
+        cc = function(ten) { // căn cứ: xanh là đã có văn bản, đỏ là chưa
+          var x = tlCC(ten);
+          return {
+            v: x[1],
+            c: 3 === x[0] ? "C00000" : "0A7A3A"
+          }
+        },
+        lo = function(A) {
+          return A.map(function(r) {
+            return 1 === r.length ? "nhom" : ""
+          })
+        },
+        sheets = [{
+          ten: "CHI TIEU CN",
+          tieuDe: "Chỉ tiêu kế hoạch chi nhánh",
+          phu: phu,
+          co: 2,
+          bang: [{
+            cot: cot(["STT|c|6", "Chỉ tiêu|w|40", "ĐVT|c|9", "Năm trước|g|14", "Kế hoạch năm|g|14", "Thực hiện|g|14", "% kế hoạch|p1|11", "Chênh lệch|g|13", "Đánh giá|c|13", "Cách tính, nguồn số|w|55", "Căn cứ|w|55"]),
+            dong: ct.map(function(r) {
+              if (1 === r.length) return r;
+              var k = "%" === r[2] ? "p2" : "thẻ" === r[2] ? "n" : r[0] ? "m2" : "m3",
+                dg = r[9];
+              return [r[0], r[1], r[2], o2(r[10], k), o2(r[3], k), {
+                v: r[4],
+                k: k,
+                b: 1
+              }, r[7], o2(r[8], k), {
+                v: dg,
+                b: 1,
+                c: /^(Đạt|Trong mức)$/.test(dg) ? "0A7A3A" : /^(Chưa đạt|Vượt mức)$/.test(dg) ? "C00000" : ""
+              }, r[6], cc(r[1])]
+            }),
+            loai: lo(ct)
+          }]
+        }];
+      dl.length && sheets.push({
+        ten: "TINH LUONG",
+        tieuDe: "Tính lương theo số thực tế",
+        phu: phu,
+        co: 2,
+        bang: [{
+          cot: cot(["STT|c|6", "Nội dung|w|52", "Số thực tế|n|20", "Cách tính|w|60", "Căn cứ|w|55"]),
+          dong: dl.map(function(r) {
+            return 1 === r.length ? r : [r[0], r[1], o2(r[2], 2 === r[4] || 4 === r[4] ? "m2" : "n"), r[3], cc(r[1])]
+          }),
+          loai: dl.map(function(r) {
+            return 1 === r.length ? "nhom" : 2 === r[4] ? "tong" : ""
+          })
+        }]
+      });
+      if (K) {
+        var hai = K.kq2,
+          kq = [
+            ["Tài chính trước trích lập DPRR", "truoc", 1e9 * ct[1][4], "n"],
+            ["Tài chính sau trích lập DPRR", "sau", 1e9 * ct[2][4], "n"],
+            ["Chênh lệch để tính lương", "cl", R.cot.cl, "n"],
+            ["Số tháng theo đơn giá", "th", R.cot.th, "m2"],
+            ["Số tháng được chi", "duoc", R.cot.duoc, "m2"],
+            ["Số tháng còn được chi tiếp", "con", R.cot.con, "m2"]
+          ].map(function(r) {
+            return [r[0], K.kq[0][r[1]], K.kq[1][r[1]], r[2]].concat(hai ? [hai[0][r[1]], hai[1][r[1]]] : []).map(function(x) {
+              return o2(x, r[3])
+            })
+          });
+        sheets.push({
+          ten: "PHONG DOAN",
+          tieuDe: "Phỏng đoán tài chính đến 31/12",
+          phu: phu.concat("Số ước tính đến 31/12, không phải số kế toán. Đơn vị tiền: đồng"),
+          bang: [{
+            tieu: "1. Kết quả theo cân đối",
+            cot: cot(["Kết quả|w|46", "Thận trọng|n|20", "Khả quan|n|20", "Thực tế trên cân đối|n|20"].concat(hai ? ["Thận trọng, có dự thu dự chi 31/12|n|24", "Khả quan, có dự thu dự chi 31/12|n|24"] : [])),
+            dong: kq
+          }, {
+            tieu: "2. Các khoản dự kiến đến 31/12",
+            cot: cot(["Khoản|w|46", "Thận trọng|n|20", "Khả quan|n|20", "Số chính thức gõ tay|n|20", "Cách ước tính|w|55", "Căn cứ|w|55"]),
+            dong: K.dong.map(function(r) {
+              return [r.k[1], r.x ? r.x[0] : "chưa có số", r.x ? r.x[1] : "chưa có số", r.tay, r.cach, cc(r.k[1])]
+            })
+          }]
+        })
+      }
+      xlLuu(sheets, "tai_chinh_chi_nhanh_" + xlNgay(t.toDate(R.gl.ngay)) + ".xlsx")
     });
     c("input[data-tl]", n).forEach(function(q) {
       q.addEventListener("change", function() {
@@ -6434,37 +6942,76 @@ function() {
     var C = a("#kpiT .exp"),
       x = C.cloneNode(!0);
     C.replaceWith(x), x.addEventListener("click", function() {
-      var e = XLSX.utils.book_new(),
-        i = a("#kbd table"),
-        l = S(r, n, "kpi"),
-        u = [l.map(function(n) {
-          return (n.group ? n.group + " - " : "") + n.label
-        })].concat(n.map(function(n) {
-          return l.map(function(t) {
-            return w(t, n)
-          })
-        }));
-      if (XLSX.utils.book_append_sheet(e, M(u), "Chi tieu CB"), i) {
-        var h = c("tr", i).map(function(n, t) {
-          return c("th,td", n).map(function(n) {
-            return t ? function(n) {
-              var t = n.replace(/\s/g, "");
-              if (/^[+-]?[\d.]+(,\d+)?$/.test(t) && /\d/.test(t)) {
-                var e = +t.replace(/\./g, "").replace(",", ".");
-                if (isFinite(e)) return e
+      var i = a("#kbd table"),
+        phu = [xlPhu()],
+        sheets = [{
+          ten: "Chi tieu CB",
+          tieuDe: O(),
+          phu: phu,
+          co: 2,
+          bang: [xlTuBang(S(r, n, "kpi"), n, c("#kpiT tbody tr"))]
+        }];
+      if (i) {
+        var h = c("tr", i),
+          so = function(s) { // chữ số kiểu Việt trên web -> số
+            var z = s.replace(/\s/g, "");
+            return /^[+-]?\d{1,3}(\.\d{3})*(,\d+)?$|^[+-]?\d+(,\d+)?$/.test(z) ? +z.replace(/\./g, "").replace(",", ".") : s
+          },
+          dg = h.slice(1).map(function(tr) {
+            return c("th,td", tr).map(function(td) {
+              return so(td.textContent)
+            })
+          });
+        sheets.push({
+          ten: "Bien dong nhom no",
+          tieuDe: "Biến động nhóm nợ",
+          phu: phu,
+          co: 2,
+          bang: [{
+            cot: c("th,td", h[0]).map(function(td, k) {
+              return {
+                t: td.textContent,
+                k: dg.some(function(d) {
+                  return "number" == typeof d[k] && d[k] % 1
+                }) ? "m" + (C() || 2) : "n"
               }
-              return n
-            }(n.textContent) : n.textContent
-          })
-        });
-        XLSX.utils.book_append_sheet(e, M(h), "Bien dong nhom no")
+            }),
+            dong: dg,
+            loai: h.slice(1).map(function(tr) {
+              return /\btong\b/.test(tr.className) ? "tong" : /\bnhom\b/.test(tr.className) ? "nhom" : ""
+            })
+          }]
+        })
       }
       var d = Qn();
-      d.length && XLSX.utils.book_append_sheet(e, M([
-        ["Can bo QL", "Khach hang", "Ma KH", "So HD vay", "Phi", "Da nop", "Chua nop", "Ngay HT", "So ngay chua nop"]
-      ].concat(d.map(function(n) {
-        return [q(n.cb), n.ten, n.kh, n.hd, n.phi, n.nop, n.con, t.fmtDate(n.ngay), n.so]
-      }))), "ABIC chua nop phi"), XLSX.writeFile(e, "chi_tieu_can_bo_" + t.fmtDate(o.data.ngay).replace(/\//g, "") + ".xlsx")
+      d.length && sheets.push({
+        ten: "ABIC chua nop phi",
+        tieuDe: "ABIC chưa nộp phí",
+        phu: ["Số liệu đến hết ngày " + Nn(o.data.ngay) + " · Đơn vị tiền: đồng"],
+        co: 2,
+        bang: [{
+          cot: [
+            ["Cán bộ QL", "t"],
+            ["Khách hàng", "t"],
+            ["Mã KH", "t"],
+            ["Số HĐ vay", "t"],
+            ["Phí", "n"],
+            ["Đã nộp", "n"],
+            ["Chưa nộp", "n"],
+            ["Ngày HT", "d"],
+            ["Số ngày chưa nộp", "n"]
+          ].map(function(k) {
+            return {
+              t: k[0],
+              k: k[1]
+            }
+          }),
+          dong: d.map(function(n) {
+            return [q(n.cb), n.ten, n.kh, n.hd, n.phi, n.nop, n.con, n.ngay, n.so]
+          })
+        }]
+      });
+      xlLuu(sheets, "chi_tieu_can_bo_" + xlNgay(o.data.ngay) + ".xlsx")
     })
   }
 
@@ -8401,6 +8948,7 @@ function() {
   //  tỷ lệ có bảo đảm theo HẠN MỨC DUYỆT [QĐ 12/10] = Σ hạn mức LAV có bảo đảm / Σ hạn mức duyệt (cột secured, appramt của sao kê),
   //  xuất Excel 3 sheet, in / lưu PDF. Chỉ tính các LAV còn món dư nợ > 0 trong sao kê và trong bộ lọc PGD/cán bộ đang chọn.
   var tcSel = {},
+    tcTieuDe = "",
     tcHienTai = null;
 
   function tcLoai(m) {
@@ -8566,36 +9114,103 @@ function() {
     return h + "</div>"
   }
 
+  function tcTenFile(dau, ds) { // VÁ 28/12: tên file có tên khách: tra_cuu_khach_hang_NGUYEN_VAN_A_va_2_khach_khac_26122026
+    return dau + "_" + (xlTen(ds[0].ten) || ds[0].kh.replace(/\W/g, "")) + (ds.length > 1 ? "_va_" + (ds.length - 1) + "_khach_khac" : "") + "_" + xlNgay(o.data.ngay)
+  }
+
   function tcXuat() {
     var d = tcHienTai;
     if (d && d.chon.length) {
-      var pc = function(x) {
-          return null == x ? "" : Math.round(1e4 * x) / 100
+      var ds = d.chon,
+        T = tcTong(ds),
+        lai = "Lãi tạm tính đến " + t.fmtDate(d.ngay),
+        cot = function(m) { // "Tên cột|kiểu"
+          return m.map(function(x) {
+            var k = x.split("|");
+            return {
+              t: k[0],
+              k: k[1] || "t"
+            }
+          })
         },
-        ng = t.fmtDate,
-        T = tcTong(d.chon),
-        s1 = [
-          ["Mã KH", "Tên khách hàng", "Địa chỉ", "Cán bộ", "Số LAV", "Số LDS", "Hạn mức duyệt", "Hạn mức có bảo đảm", "Tỷ lệ có bảo đảm theo hạn mức (%)", "Dư nợ vay", "Dư nợ có bảo đảm", "Tỷ lệ có bảo đảm theo dư nợ (%)", "Nợ thẻ", "Lãi tạm tính đến " + ng(d.ngay), "Nhóm cao nhất", "Nguyên nhân quá hạn"]
-        ],
-        s2 = [
-          ["Mã KH", "Tên khách hàng", "LAV", "Loại", "Ngày duyệt", "Hạn mức đến", "Hạn mức duyệt", "Dư nợ", "Còn lại so với hạn mức", "Số LDS", "Bảo đảm (%)", "Hạn mức có bảo đảm", "Lãi tạm tính đến " + ng(d.ngay)]
-        ],
-        s3 = [
-          ["Mã KH", "Tên khách hàng", "LAV", "Món vay (LDS)", "Cán bộ", "Nhóm", "Loại vay", "Số tiền giải ngân", "Dư nợ", "Lãi suất (%/năm)", "Ngày vay", "Đáo hạn", "Hạn trả lãi", "Hạn trả gốc", "Lãi dự thu " + ng(o.data.ngay), "Lãi tạm tính đến " + ng(d.ngay), "Bảo đảm (%)", "Mục đích", "Chương trình"]
-        ];
-      d.chon.forEach(function(k) {
-        s1.push([k.kh, k.ten, k.dc, k.cb.join(", "), k.lav.length, k.soLds, k.hm, Math.round(k.hmBD), pc(k.tl), k.duNo, Math.round(k.duBD), pc(k.duNo > 0 ? k.duBD / k.duNo : null), k.noThe, k.lai, k.nhom || "", k.nn.join("; ")]);
+        nhom = function(n) { // màu nhóm nợ như trên web
+          return n ? {
+            v: n,
+            k: "c",
+            bg: ["", "", "FFFF99", "FFC864", "FF8C00", "FF3C3C"][n],
+            c: n > 3 ? "FFFFFF" : ""
+          } : ""
+        },
+        han = function(x) { // hạn đã qua thì tô đỏ
+          return x && t.daysBetween(d.ngay, x) < 0 ? {
+            v: x,
+            c: "C00000",
+            b: 1
+          } : x
+        },
+        s1 = [],
+        s2 = [],
+        s3 = [],
+        tong = [0, 0, 0, 0];
+      ds.forEach(function(k) {
+        s1.push([k.kh, k.ten, k.dc, k.cb.join(", "), k.lav.length, k.soLds, k.hm, Math.round(k.hmBD), k.tl, k.duNo, Math.round(k.duBD), k.duNo > 0 ? k.duBD / k.duNo : null, k.noThe || null, k.lai, nhom(k.nhom), k.nn.join("; ")]);
         k.lav.forEach(function(l) {
-          s2.push([k.kh, k.ten, l.lav, l.loai, ng(l.ngayDuyet), ng(l.den), null == l.hanMuc ? "" : l.hanMuc, l.duNo, null == l.hanMuc ? "" : l.hanMuc - l.duNo, l.lds.length, pc(l.tl), null == l.hanMuc || null == l.tl ? "" : Math.round(l.hanMuc * l.tl), l.lai]);
+          s2.push([k.kh, k.ten, l.lav || "Không có số LAV", l.loai, l.ngayDuyet, l.den, l.hanMuc, l.duNo, null == l.hanMuc ? null : l.hanMuc - l.duNo, l.lds.length, l.tl, null == l.hanMuc || null == l.tl ? null : Math.round(l.hanMuc * l.tl), l.lai]);
+          tong[0] += null == l.hanMuc ? 0 : l.hanMuc - l.duNo;
           l.lds.forEach(function(x) {
             var m = x.m;
-            s3.push([k.kh, k.ten, l.lav, m.mon, m.ofcnm, m.nhom, m.loaiVay, m.tienGN, m.bal, m.ls, ng(m.ngayGN), ng(m.daoHan), ng(m.hanLai), ng(m.hanGoc), m.duThu, x.lai, null == m.secured ? "" : m.secured, m.mucDich, m.ctcv])
+            tong[1] += +m.tienGN || 0, tong[2] += m.duThu, tong[3]++;
+            s3.push([k.kh, k.ten, l.lav, m.mon, m.ofcnm, nhom(m.nhom), m.loaiVay, m.tienGN, m.bal, m.ls, m.ngayGN, m.daoHan, han(m.hanLai), han(m.hanGoc), m.duThu, x.lai, null == m.secured || "" === m.secured ? null : +m.secured / 100, m.mucDich, m.ctcv])
           })
         })
       });
-      s1.push(["Tổng " + T.soKH + " khách", "", "", "", T.soLav, T.soLds, T.hm, Math.round(T.hmBD), pc(T.tl), T.duNo, Math.round(T.duBD), pc(T.tlDuNo), T.noThe, T.lai, T.nhom || "", ""]);
-      var wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, M(s1), "Khach hang"), XLSX.utils.book_append_sheet(wb, M(s2), "LAV"), XLSX.utils.book_append_sheet(wb, M(s3), "LDS"), XLSX.writeFile(wb, "tra_cuu_khach_hang_" + ng(o.data.ngay).replace(/\//g, "") + ".xlsx")
+      s1.push(["Tổng " + T.soKH + " khách", "", "", "", T.soLav, T.soLds, T.hm, Math.round(T.hmBD), T.tl, T.duNo, Math.round(T.duBD), T.tlDuNo, T.noThe || null, T.lai, T.nhom ? {
+        v: T.nhom,
+        k: "c"
+      } : "", ""]);
+      s2.push(["Tổng " + T.soLav + " LAV", "", "", "", "", "", T.hm, T.duNo, tong[0], T.soLds, T.tl, Math.round(T.hmBD), T.lai]);
+      s3.push(["Tổng " + tong[3] + " món", "", "", "", "", "", "", tong[1], T.duNo, "", "", "", "", "", tong[2], T.lai, "", "", ""]);
+      var ai = 1 === ds.length ? ds[0].ten + " (" + ds[0].kh + ")" : ds.length + " khách hàng",
+        phu = ["Số liệu sao kê ngày " + t.fmtDate(o.data.ngay) + " · " + lai + " (chỉ để tham khảo) · Đơn vị tiền: đồng"],
+        the = [{
+          t: "Hạn mức duyệt",
+          v: T.hm,
+          k: "n",
+          ghi: T.soLav + " LAV, " + T.soLds + " món vay"
+        }, {
+          t: "Tỷ lệ có bảo đảm theo hạn mức",
+          v: T.tl,
+          k: "p2",
+          ghi: "Có bảo đảm " + tcTien(T.hmBD)
+        }, {
+          t: "Dư nợ vay",
+          v: T.duNo,
+          k: "n",
+          ghi: "Có bảo đảm theo dư nợ: " + (null == T.tlDuNo ? "—" : L(T.tlDuNo))
+        }, {
+          t: lai,
+          v: T.lai,
+          k: "n",
+          ghi: "Nhóm nợ cao nhất: " + (T.nhom || "—")
+        }],
+        sheet = function(ten, td, c1, dong) {
+          return {
+            ten: ten,
+            tieuDe: td + ": " + ai,
+            phu: phu,
+            co: 2,
+            bang: [{
+              cot: cot(c1),
+              dong: dong,
+              loai: dong.map(function(x, i) {
+                return i === dong.length - 1 ? "tong" : ""
+              })
+            }]
+          }
+        },
+        dau = sheet("Khach hang", "Tra cứu khách hàng", ["Mã KH", "Tên khách hàng", "Địa chỉ", "Cán bộ", "Số LAV|n", "Số LDS|n", "Hạn mức duyệt|n", "Hạn mức có bảo đảm|n", "Tỷ lệ có bảo đảm theo hạn mức|p2", "Dư nợ vay|n", "Dư nợ có bảo đảm|n", "Tỷ lệ có bảo đảm theo dư nợ|p2", "Nợ thẻ|n", lai + "|n", "Nhóm cao nhất|c", "Nguyên nhân quá hạn|w"], s1);
+      dau.the = the;
+      xlLuu([dau, sheet("LAV", "Hợp đồng (LAV)", ["Mã KH", "Tên khách hàng", "LAV", "Loại", "Ngày duyệt|d", "Hạn mức đến|d", "Hạn mức duyệt|n", "Dư nợ|n", "Còn lại so với hạn mức|n", "Số LDS|n", "Bảo đảm|p2", "Hạn mức có bảo đảm|n", lai + "|n"], s2), sheet("LDS", "Món vay (LDS)", ["Mã KH", "Tên khách hàng", "LAV", "Món vay (LDS)", "Cán bộ", "Nhóm|c", "Loại vay", "Số tiền giải ngân|n", "Dư nợ|n", "Lãi suất (%/năm)|m2", "Ngày vay|d", "Đáo hạn|d", "Hạn trả lãi|d", "Hạn trả gốc|d", "Lãi dự thu " + t.fmtDate(o.data.ngay) + "|n", lai + "|n", "Bảo đảm|p2", "Mục đích|w", "Chương trình|w"], s3)], tcTenFile("tra_cuu_khach_hang", ds) + ".xlsx")
     }
   }
 
@@ -8643,7 +9258,7 @@ function() {
       return n < -1 ? "đã quá hạn " + (-n - 1) + " ngày" : n < 0 ? "quá hạn từ " + t.fmtDate(ngay) : 0 === n ? "hôm nay" : "còn " + n + " ngày" // VÁ 18/12: như IPCAS
     }
     var lich = tcLich(k, ngay),
-      h = '<div class="trang gkp" data-kh="' + D(k.kh) + '"><div class="gkh"><div><div class="gkt">Thông tin khoản vay</div><div class="gkn">' + D(k.ten) + '</div><div class="muted">Mã khách hàng ' + D(k.kh) + '</div></div><div class="gkd">Số liệu ngày ' + t.fmtDate(o.data.ngay) + "</div></div>";
+      h = '<div class="trang gkp" data-kh="' + D(k.kh) + '" data-ten="' + D(k.ten) + '"><div class="gkh"><div><div class="gkt">Thông tin khoản vay</div><div class="gkn">' + D(k.ten) + '</div><div class="muted">Mã khách hàng ' + D(k.kh) + '</div></div><div class="gkd">Số liệu ngày ' + t.fmtDate(o.data.ngay) + "</div></div>";
     if (lich.length) {
       var dau = lich.filter(function(x) {
           return x.id === lich[0].id
@@ -8718,7 +9333,7 @@ function() {
           anh = await new Promise(function(xong) {
             cv.toBlob(xong, "image/jpeg", .92)
           });
-        Et(anh, "khoan_vay_" + ds[i].getAttribute("data-kh").replace(/\W/g, "") + "_" + t.fmtDate(o.data.ngay).replace(/\//g, "") + ".jpg");
+        Et(anh, "khoan_vay_" + ds[i].getAttribute("data-kh").replace(/\W/g, "") + "_" + xlTen(ds[i].getAttribute("data-ten")) + "_" + t.fmtDate(o.data.ngay).replace(/\//g, "") + ".jpg");
         await new Promise(function(xong) {
           setTimeout(xong, 400)
         })
@@ -8736,7 +9351,7 @@ function() {
     if (d && d.chon.length) {
       var p = a("#tcprint");
       p || ((p = document.createElement("div")).id = "tcprint", document.body.appendChild(p), window.addEventListener("afterprint", function() {
-        document.body.classList.remove("intc")
+        document.body.classList.remove("intc"), tcTieuDe && (document.title = tcTieuDe, tcTieuDe = "")
       }));
       p.className = gk ? "guik" : "";
       var pg = a("#tcpg");
@@ -8747,6 +9362,7 @@ function() {
       }).join("") : "<h2>Tra cứu khách hàng</h2><p>Số liệu sao kê ngày <b>" + t.fmtDate(o.data.ngay) + "</b> · Lãi tạm tính đến <b>" + t.fmtDate(d.ngay) + "</b> · Tỷ lệ có bảo đảm tính theo hạn mức duyệt của các LAV còn dư nợ. Lãi tạm tính chỉ để tham khảo.</p>" + tcKhungChon(d.chon, d.ngay, 0, !0) + d.chon.map(function(k) {
         return tcThe(k, d.ngay, "", !0)
       }).join("");
+      tcTieuDe = tcTieuDe || document.title, document.title = tcTenFile(gk ? "khoan_vay" : "tra_cuu_khach_hang", d.chon); // tên file khi lưu PDF
       document.body.classList.add("intc"), window.print()
     }
   }
@@ -8993,8 +9609,20 @@ function() {
           };
         n.push([t, e.ten, e.pgd || "", a(e.dauNam), a(e.pnDauNam), a(e.keHoach), a(e.pnKH), null == e.ctN2 ? "" : e.ctN2, null == e.ctNX ? "" : e.ctNX, null == e.ctN5 ? "" : e.ctN5, a(e.ctBATD), a(e.ctXLRR), null == e.ctThe ? "" : e.ctThe, a(e.ctSoDep), e.an ? "X" : ""] /* VÁ 04/10: xuất triệu đồng */)
       });
-      var t = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(t, M(n), "CHI TIEU"), XLSX.writeFile(t, "CHI_TIEU_" + i.nam + ".xlsx")
+      xlLuu([{
+        ten: "CHI TIEU",
+        tron: 1, // tiêu đề phải ở dòng 1 để nút Nhập từ Excel và VBA đọc được
+        co: 2,
+        bang: [{
+          cot: n[0].map(function(x, k) {
+            return {
+              t: x,
+              k: k < 3 ? "t" : "g"
+            }
+          }),
+          dong: n.slice(1)
+        }]
+      }], "CHI_TIEU_" + i.nam + ".xlsx")
     }), a("#cfHtml").addEventListener("click", function() {
       if (!p()) return; // VÁ 04/10
       m();
