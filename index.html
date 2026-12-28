@@ -5173,7 +5173,7 @@ function() {
       ["DG_V1", "Mức lương tính V1", "d", "đồng"],
       ["DG_V2", "Mức thù lao tính V2", "d", "đồng"],
       ["NGUONG", "Số tháng năng suất được chi đủ 100%", "s", "tháng"],
-      ["TL_VUOT", "Tỷ lệ được chi của phần vượt", "p", "%"],
+      ["TL_VUOT_VB", "Tỷ lệ được chi của phần vượt số tháng trên (để trống = chi đủ 100%; chỉ gõ khi có văn bản hướng dẫn của năm nay)", "p", "%"],
       ["DU_THU", "Dự thu trên 6 tháng bị loại (chỉ dùng khi không có file GLST80; trống = tự tính từ sao kê)", "d", "đồng"],
       ["LOAI_TRUOC", "Dự thu trên 6 tháng đã loại khi quyết toán năm trước", "d", "đồng"],
       ["DT_GTCG", "Dự thu không bị loại: ân hạn dự án đầu tư, cầm cố sổ tiết kiệm, giấy tờ có giá do Agribank phát hành", "d", "đồng"],
@@ -5520,9 +5520,9 @@ function() {
       v2 = p("HS_V2") * p("DG_V2"),
       bq = (v1 + v2) / 12,
       ng = p("NGUONG"),
-      vu = p("TL_VUOT"),
+      vu = p("TL_VUOT_VB"), // mã cũ TL_VUOT (70%) bỏ từ 28/12/2026: chưa có văn bản hướng dẫn
       ung = Math.max(0, no("851102") - v2 / 12 * Math.min(12, Math.round(12 * no("851101") / v1))); // số tháng đã chi V1 làm tròn
-    R.v1 = v1, R.v2 = v2, R.bq = bq, R.ung = ung, R.thUng = ung / bq;
+    R.vuot = null != ng && null != vu, R.v1 = v1, R.v2 = v2, R.bq = bq, R.ung = ung, R.thUng = ung / bq;
     var tinh = function(cl) { // chênh lệch để tính lương -> số tháng
       var x = {
         cl: cl
@@ -5723,7 +5723,7 @@ function() {
     [1, ["quỹ v2 kế hoạch cả năm"], "Mẫu 01/QTKTC, phần B điểm 4"],
     [3, ["lương kế hoạch bình quân 1 tháng", "số tháng năng suất theo đơn giá", "số tháng theo đơn giá"], "Mẫu 01/QTKTC-HS mục I điểm 10 chỉ nêu tên \"số tháng lương năng suất (V1+V2) làm ra\". Chưa có văn bản ghi cách chia; theo file tính của chi nhánh"],
     [1, ["quỹ năng suất"], "Mẫu 01/QTKTC, phần B điểm 6 trừ điểm 4; phụ lục phê duyệt quyết toán 2024, mục II điểm 3"],
-    [3, ["số tháng được chi", "tiền năng suất được chi"], "Phụ lục phê duyệt quyết toán 2024, mục II điểm 3.1 (tối đa 12 tháng) và 3.2 (phần vượt 12 tháng). Chưa có văn bản cho năm 2026"],
+    [3, ["số tháng được chi", "tiền năng suất được chi"], "Chưa có văn bản hướng dẫn cho năm 2026 nên phần vượt 12 tháng tính đủ 100%. Phụ lục phê duyệt quyết toán 2024, mục II điểm 3.1, 3.2 có mức riêng cho phần vượt, chỉ áp dụng cho năm đó"],
     [3, ["năng suất đã tạm ứng (ước tính)", "tương đương số tháng đã tạm ứng", "số tháng còn được chi tiếp"], "Mẫu 01/QTKTC, phần B điểm 7 có tách V2 kế hoạch và lương năng suất đã chi, nhưng cân đối không tách. Số tạm ứng là ước tính, cần kế toán xác nhận"],
     [1, ["dự thu trên 6 tháng hiện nay"], "Mẫu 05b/QTKTC cột 4; từng món theo mẫu 05a/QTKTC, màn hình Glst80"],
     [1, ["không bị loại: ân hạn dự án đầu tư, cầm cố sổ, giấy tờ có giá"], "Mẫu 05b/QTKTC cột 5, 6, 7"],
@@ -5874,7 +5874,7 @@ function() {
       d(10, "Lương kế hoạch bình quân 1 tháng", R.bq, "(Dòng 8 + dòng 9) / 12"),
       d(11, "Quỹ năng suất", A.ns, "Dòng 7 - dòng 9"),
       d(12, "SỐ THÁNG NĂNG SUẤT THEO ĐƠN GIÁ", A.th, "Dòng 11 / dòng 10", 2),
-      d(13, "SỐ THÁNG ĐƯỢC CHI", A.duoc, null != R.p("NGUONG") && null != R.p("TL_VUOT") ? "Phần vượt " + tlLe(R.p("NGUONG"), 0) + " tháng chỉ tính " + L(R.p("TL_VUOT"), 0) + "; mức của năm nay chưa có văn bản xác nhận" : "Chưa có tỷ lệ chi phần vượt, đang tính 100%", 2),
+      d(13, "SỐ THÁNG ĐƯỢC CHI", A.duoc, R.vuot ? "Phần vượt " + tlLe(R.p("NGUONG"), 0) + " tháng chỉ tính " + L(R.p("TL_VUOT_VB"), 0) + ", theo tỷ lệ gõ ở thẻ Tham số" : "Bằng dòng 12. Chưa có văn bản hướng dẫn mức chi phần vượt nên tính đủ 100%", 2),
       d(14, "Tiền năng suất được chi", A.tien, "Dòng 13 x dòng 10"),
       d(15, "Năng suất đã tạm ứng (ước tính)", R.ung, "V2 đã chi trừ V2 kế hoạch của số tháng đã chi V1"),
       d(16, "Tương đương số tháng đã tạm ứng", R.thUng, "Dòng 15 / dòng 10", 4),
@@ -6301,9 +6301,9 @@ function() {
           return x.sau / 1e7 / kh[1]
         }, 0) + "%" : "") + the("Số tháng theo đơn giá", khoang(function(x) {
           return x.th
-        }, 1) + " tháng", "Thực tế hiện nay: " + tlLe(R.cot.th, 2)) + the("Số tháng được chi", khoang(function(x) {
+        }, 1) + " tháng", "Thực tế hiện nay: " + tlLe(R.cot.th, 2)) + (R.vuot ? the("Số tháng được chi", khoang(function(x) {
           return x.duoc
-        }, 1) + " tháng", "Thực tế hiện nay: " + tlLe(R.cot.duoc, 2)) + the("Còn được chi tiếp", khoang(function(x) {
+        }, 1) + " tháng", "Thực tế hiện nay: " + tlLe(R.cot.duoc, 2)) : "") + the("Còn được chi tiếp", khoang(function(x) {
           return x.con
         }, 1) + " tháng", "Sau khi trừ " + tlLe(R.thUng, 2) + " tháng đã tạm ứng") + "</div>"
       };
@@ -6337,7 +6337,7 @@ function() {
       ct.forEach(function(r) {
         r[0] && (/^(Đạt|Trong mức)$/.test(r[9]) ? dem[0]++ : /^(Chưa đạt|Vượt mức)$/.test(r[9]) && dem[1]++)
       });
-      R.gl && (h += '<div class="tlnhom"><h3>Số thực tế theo cân đối</h3><div class="kcards">' + the("Tài chính sau trích lập", tlLe(ct[2][4], 2) + " tỷ", null != ct[2][7] ? L(ct[2][7], 1) + " kế hoạch " + tlLe(kh[1], 2) + " tỷ" : "", null == ct[2][7] ? "" : ct[2][7] >= 1 ? "good" : "bad") + (R.cot ? the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng", "Chênh lệch " + tlTy(R.cot.cl)) + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", "Còn được chi tiếp " + tlLe(R.cot.con, 2) + " tháng", "good") : "") + the("Chỉ tiêu chi nhánh", dem[0] + " đạt / " + (dem[0] + dem[1]), '<button class="linkb" data-go="ctcn">Xem từng chỉ tiêu</button>') + "</div></div>");
+      R.gl && (h += '<div class="tlnhom"><h3>Số thực tế theo cân đối</h3><div class="kcards">' + the("Tài chính sau trích lập", tlLe(ct[2][4], 2) + " tỷ", null != ct[2][7] ? L(ct[2][7], 1) + " kế hoạch " + tlLe(kh[1], 2) + " tỷ" : "", null == ct[2][7] ? "" : ct[2][7] >= 1 ? "good" : "bad") + (R.cot ? the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng", "Chênh lệch " + tlTy(R.cot.cl)) + (R.vuot ? the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", "Còn được chi tiếp " + tlLe(R.cot.con, 2) + " tháng", "good") : the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng", "Sau khi trừ " + tlLe(R.thUng, 2) + " tháng đã tạm ứng", "good")) : "") + the("Chỉ tiêu chi nhánh", dem[0] + " đạt / " + (dem[0] + dem[1]), '<button class="linkb" data-go="ctcn">Xem từng chỉ tiêu</button>') + "</div></div>");
       K && (h += '<div class="tlnhom tldoan"><h3>Phỏng đoán đến 31/12, theo cân đối <span class="muted">(ước tính, từ mức thận trọng đến mức khả quan)</span></h3>' + thePD() + canhPD() + '<p class="muted" style="margin:0">Lấy số trên cân đối, trừ dự thu trên 6 tháng bị loại và các khoản chi dự kiến. ' + goiLai + coLai() + ' ' + '<button class="linkb" data-go="pd">Xem cách tính và gõ số của kế toán</button></p></div>');
       R.pdLoi && (h += '<div class="warn">' + R.pdLoi + "</div>");
       h += "<h3>Kết quả tài chính theo cân đối</h3>" + bangCT(ct.slice(1, 6))
@@ -6406,7 +6406,7 @@ function() {
         }).join("")))
       }
     } else if ("ln" === qn) {
-      R.cot && (h += '<div class="kcards">' + the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Từng món dự thu bị loại xem ở thẻ <button class="linkb" data-go="dt6">Dự thu trên 6 tháng</button>. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính và căn cứ"], dl.map(function(r) {
+      R.cot && (h += '<div class="kcards">' + (R.vuot ? the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") : the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good")) + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Từng món dự thu bị loại xem ở thẻ <button class="linkb" data-go="dt6">Dự thu trên 6 tháng</button>. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính và căn cứ"], dl.map(function(r) {
         return 1 === r.length ? '<tr class="nhom"><td colspan="4">' + D(r[0]) + "</td></tr>" : "<tr" + (2 === r[4] ? ' class="tong"' : "") + '><td class="num">' + r[0] + "</td><td>" + (1 === r[4] ? "<b>" + D(r[1]) + "</b>" : D(r[1])) + '</td><td class="num">' + so(r[2], r[4]) + '</td>' + tlOCC(r[1], D(r[3]), 690) + "</tr>"
       }).join("")))
     } else if ("ctcn" === qn) h += '<p class="muted"><b>Kế hoạch năm là số chi nhánh loại I giao riêng cho chi nhánh mình</b> (văn bản 229 và 333), không phải số Trụ sở chính giao cho chi nhánh loại I. Văn bản 1616 chỉ dùng cho cách tính, theo mục 5 văn bản 229.</p>' + bangCT(ct) + '<p class="muted">Tổng nguồn vốn, tổng dư nợ, dư nợ pháp nhân và cá nhân: % kế hoạch = (thực hiện - năm trước) / (kế hoạch - năm trước). Nhóm dịch vụ xếp theo tên tài khoản trên GLCB41.</p>';
