@@ -4749,10 +4749,13 @@ function() {
       ["TL_DUCHI1", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức thấp)", "p", "%"],
       ["TL_DUCHI2", "Phỏng đoán: tỷ lệ lãi dự chi / tiền gửi có kỳ hạn (mức cao)", "p", "%"],
       ["KHAO_THANG12", "Phỏng đoán: khấu hao tài sản trích trong tháng 12 năm trước", "d", "đồng"],
+      ["KHAO_DEN_T11", "Phỏng đoán: khấu hao tài sản lũy kế đến hết tháng 11 năm nay (TK 871)", "d", "đồng"],
       ["CHI_THANG12", "Phỏng đoán: chi khác dồn vào tháng 12 năm trước, phần vượt bình quân tháng", "d", "đồng"],
       ["LAI_NGAY", "Dự thu, dự chi thật: ngày cân đối đã hạch toán (năm tháng ngày, ví dụ 20261226)", "d", ""],
       ["LAI_DT", "Dự thu thật: tổng lãi cho vay cả năm, gồm dự thu (TK 702 - 702010 - 899002)", "d", "đồng"],
       ["LAI_DC", "Dự chi thật: tổng lãi huy động cả năm, gồm dự chi (TK 801 - 790003)", "d", "đồng"],
+      ["LAI_CPB", "Chi phí chờ phân bổ trừ doanh thu chờ phân bổ trên cân đối ngày đó (TK 388 - 488)", "d", "đồng"],
+      ["LAI_KH", "Khấu hao tài sản lũy kế trên cân đối ngày đó (TK 871)", "d", "đồng"],
       ["KH_TC", "Kế hoạch tài chính trước trích lập DPRR", "s", "tỷ đồng"],
       ["KH_DPRR", "Kế hoạch trích lập DPRR (tối đa)", "s", "tỷ đồng"],
       ["KH_NV", "Kế hoạch tổng nguồn vốn", "s", "tỷ đồng"],
@@ -4803,7 +4806,7 @@ function() {
     TLCKH = "421201 421202 421203 423201 423202 423203 423804 423805 425201".split(" "), // tiền gửi có kỳ hạn
     TLTAB = ["tct", "pd", "ctcn", "ln", "dt6", "tsl"], // các thẻ của nhóm Tài chính
     tl6Chon = r("dt6Pick", "NAY"),
-    TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "631101", "704", "427", "72", "82", "713", "394", "491", "790003", "899002", "702", "801", "702010", "802010", "86", "87", "871"],
+    TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "631101", "704", "427", "72", "82", "713", "394", "491", "790003", "899002", "702", "801", "388", "488", "702010", "802010", "86", "87", "871"],
     TLNH = { // nhóm dịch vụ -> tài khoản (xếp theo tên tài khoản trên GLCB41)
       TN: ["711001", "711035", "711042", "711044", "711098"],
       KH: ["711034"],
@@ -4898,6 +4901,8 @@ function() {
       ngay: +s.join(""),
       dt: r("702") - r("702010") + r("899002"),
       dc: -r("801") - r("790003"),
+      cpb: -r("388") - r("488"),
+      kh: -r("871"),
       co: 8 <= g.v && "12" === s[1] && r("394") < 0 && r("491") > 0
     }
   }
@@ -4930,19 +4935,19 @@ function() {
           if (!y) throw new Error("không có phần tham số lương");
           var laiCu = C.luong.LAI_NGAY || 0;
           TLP.concat(TLPD).forEach(function(p) {
-            "number" == typeof y[p[0]] && isFinite(y[p[0]]) && !(/^LAI_/.test(p[0]) && laiCu >= (y.LAI_NGAY || 0)) && (tay || null == C.luong[p[0]] && !((C.dauPhu || {})["luong|" + p[0]])) && dat(p[0], y[p[0]])
+            "number" == typeof y[p[0]] && isFinite(y[p[0]]) && !(/^LAI_/.test(p[0]) && null != C.luong[p[0]] && laiCu >= (y.LAI_NGAY || 0)) && (tay || null == C.luong[p[0]] && !((C.dauPhu || {})["luong|" + p[0]])) && dat(p[0], y[p[0]])
           }), kq.push("tham số")
         } else if ("glcb41" === (await ND.cua(f)).loai || /glcb41/i.test(f.name.replace(/[\s_\-.]/g, "")) || "glcb41" === loai) {
-          if (cu = C.luongSL.GL, !tay && cu && cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified && 8 === cu.v) continue;
+          if (cu = C.luongSL.GL, !tay && cu && cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified && 9 === cu.v) continue;
           y = {
-            v: 8, // bản 5: thêm 749005, 849005, 631101; bản 6: thêm lãi dự thu, dự chi, vốn, tiền gửi có kỳ hạn; bản 7: thêm khấu hao 871; bản 8: thêm 702, 801
+            v: 9, // bản 5: thêm 749005, 849005, 631101; bản 6: thêm lãi dự thu, dự chi, vốn, tiền gửi có kỳ hạn; bản 7: thêm khấu hao 871; bản 8: thêm 702, 801; bản 9: thêm 388, 488
             ngay: ngay,
             ten: f.name,
             mt: f.lastModified,
             tk: tlDocGL(await Y(f))
           };
           var lt = tlLaiNam(y); // cân đối tháng 12 đã hạch toán dự thu, dự chi thì nhớ lại cho phần phỏng đoán
-          lt.co && lt.ngay >= (C.luong.LAI_NGAY || 0) && (dat("LAI_NGAY", lt.ngay), dat("LAI_DT", lt.dt), dat("LAI_DC", lt.dc));
+          lt.co && lt.ngay >= (C.luong.LAI_NGAY || 0) && (dat("LAI_NGAY", lt.ngay), dat("LAI_DT", lt.dt), dat("LAI_DC", lt.dc), dat("LAI_CPB", lt.cpb), dat("LAI_KH", lt.kh));
           if (!tay && cu && cu.ngay > ngay) continue;
           C.luongSL.GL = y, ch = !0, kq.push("cân đối " + t.fmtDate(d))
         } else {
@@ -5109,8 +5114,14 @@ function() {
     var von = (no("802010") - co("702010")) / 11;
     U.PD_VON = [12 === ngGL.getMonth() + 1 && conGL > 0 ? hai(von) : null, "Lấy (TK 802010 - TK 702010) / 11 tháng. Năm 2025 đến sáng 31/12 vẫn chưa hạch toán vốn tháng 12, nên cả hai mức đều trừ. Đã hạch toán rồi thì gõ 0"];
     U.PD_QL = [hai((no("86") + no("87") - no("871")) / Math.max(1, 365 - conGL) * conGL), dc];
-    U.PD_KH = [null == p("KHAO_THANG12") ? null : [p("KHAO_THANG12"), 0], "Thận trọng: thêm một khoản như tháng 12 năm trước (thẻ Tham số). Khả quan: tháng 12 đã trích đủ, không trích bổ sung. Từ đầu năm đã trích " + tlTy(no("871"))];
-    U.CN_THU = [null, "Không ước tính. Ví dụ thu dịch vụ, thu nợ XLRR những ngày cuối năm"];
+    // khấu hao tháng 12 đã hạch toán thì không trừ lần nữa; cân đối cũ hơn ngày có số thật thì trừ phần đã biết
+    var khNay = no("871"),
+      khThem = that && 11 === ngGL.getMonth() ? Math.max(0, (p("LAI_KH") || 0) - khNay) : 0,
+      kh12 = null != p("KHAO_DEN_T11") && 11 === ngGL.getMonth() ? Math.max(0, khNay + khThem - p("KHAO_DEN_T11")) : 0;
+    U.PD_KH = [null == p("KHAO_THANG12") ? null : [khThem + Math.max(0, p("KHAO_THANG12") - kh12), khThem], "Tháng 12 năm nay kế toán đã trích " + tlTy(kh12) + (khThem ? ", cân đối đang nạp chưa có " + tlTy(khThem) : "") + ". Thận trọng: tháng 12 trích bằng năm trước (thẻ Tham số), trừ phần đã trích. Khả quan: không trích bổ sung. Từ đầu năm đã trích " + tlTy(khNay)];
+    // chi phí chờ phân bổ: cuối năm kế toán giảm chi (TK 388), hôm sau đảo lại
+    var cpb = that && 9 <= R.gl.v && null != p("LAI_CPB") ? Math.max(0, p("LAI_CPB") - (no("388") - co("488"))) : null;
+    U.CN_THU = [cpb ? hai(cpb) : null, cpb ? "Chi phí chờ phân bổ (TK 388 - 488) kế toán giảm chi ngày " + ngThat + " rồi đảo lại hôm sau, cuối năm ghi lại như 2024 và 2025. Thu dịch vụ, thu nợ XLRR những ngày cuối năm chưa ước tính. Gõ số chính thức thì gõ cả hai phần" : "Không ước tính. Ví dụ thu dịch vụ, thu nợ XLRR những ngày cuối năm"];
     U.CN_CHI = [null == p("CHI_THANG12") ? null : [p("CHI_THANG12"), 0], "Thận trọng: thêm phần chi dồn tháng 12 như năm trước (thẻ Tham số): trang phục, sửa chữa, công cụ, chi hộ phí dịch vụ. Khả quan: không phát sinh thêm"];
     U.PD_DP = [null, "Không ước tính. Dự phòng làm giảm tài chính sau trích lập và số tháng lương"];
     U.PD_V1 = [hai(Math.max(0, R.v1 - no("851101"))), "V1 kế hoạch năm trừ V1 đã chi (TK 851101). Chỉ ảnh hưởng số tháng lương. Lương V2 tháng 12 chưa chi không làm đổi số tháng vì V2 được cộng lại"];
