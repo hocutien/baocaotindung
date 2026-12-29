@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.45, 29/12/2026 08:29)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.46, 29/12/2026 08:32)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -279,7 +279,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.45 · 29/12/2026 08:29</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.46 · 29/12/2026 08:32</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -305,7 +305,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
   <div id="bkWarn" class="status" style="background:#fff3cd;border:1px solid #e0b100;color:#5a3d00" hidden></div>
   <div id="status" class="status" hidden></div>
   <div class="panel pane" id="p-data"></div><div class="panel pane" id="p-hd" hidden></div>
-  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-sdt" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-dt6" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
+  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-sdt" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-dt6" hidden></div><div class="panel pane" id="p-trl" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
   <div class="panel pane" id="p-thetd" hidden></div><div class="panel pane" id="p-sodep" hidden></div>
   <div class="panel pane" id="p-bd" hidden></div><div class="panel pane" id="p-nx" hidden></div><div class="panel pane" id="p-the" hidden></div>
   <div class="panel pane" id="p-dd" hidden></div><div class="panel pane" id="p-tc" hidden></div>
@@ -316,7 +316,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.45", "luc": "29/12/2026 08:29"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.46", "luc": "29/12/2026 08:32"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -3635,6 +3635,14 @@ function() {
             dateSrc: "ngày sửa file",
             name: s.name
           });
+          /trich_?lap/i.test(s.name) && r.push({
+            file: s,
+            type: "trichlap",
+            date: new Date(s.lastModified),
+            mt: s.lastModified,
+            dateSrc: "ngày sửa file",
+            name: s.name
+          });
           /cau_hinh/i.test(s.name) && r.push({
             file: s,
             type: "cfgshared",
@@ -3882,7 +3890,7 @@ function() {
             u.length && (o.files.param = u[0].file)
           }
         }(), fn(), pn();
-      var tlKq = await tlNap([($("tsluong")[0] || {}).file].concat($("glcb41").filter(function(x) { // VÁ 25/12; thêm cân đối 7 ngày gần nhất để tìm ngày có dự thu, dự chi thật
+      var tlKq = await tlNap([($("tsluong")[0] || {}).file, ($("trichlap")[0] || {}).file].concat($("glcb41").filter(function(x) { // VÁ 25/12; thêm cân đối 7 ngày gần nhất để tìm ngày có dự thu, dự chi thật
         return x.file !== o.files.glcb41 && hn(o.files.glcb41) && x.date < hn(o.files.glcb41).date && hn(o.files.glcb41).date - x.date < 8 * 864e5 && ngayNay(x.date).replace(/-/g, "") > ((o.cfg.luong || {}).LAI_NGAY || 0)
       }).map(function(x) {
         return x.file
@@ -5160,6 +5168,7 @@ function() {
       ["sdt", "Sơ đồ công thức"],
       ["ln", "Tính lương"],
       ["dt6", "Dự thu trên 6 tháng"],
+      ["trl", "Theo dõi trích lập dự phòng"],
       ["tsl", "Tham số & kế hoạch năm"]
     ]
   }, {
@@ -5335,7 +5344,7 @@ function() {
       ["PD_KH", "Khấu hao tài sản còn hạch toán (đã trích đủ thì gõ 0)", "d", "đồng"]
     ],
     TLCKH = "421201 421202 421203 423201 423202 423203 423804 423805 425201".split(" "), // tiền gửi có kỳ hạn
-    TLTAB = ["tct", "pd", "ctcn", "sdt", "ln", "dt6", "tsl"], // các thẻ của nhóm Tài chính
+    TLTAB = ["tct", "pd", "ctcn", "sdt", "ln", "dt6", "trl", "tsl"], // các thẻ của nhóm Tài chính
     tl6Chon = r("dt6Pick", "NAY"),
     TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "631101", "704", "427", "72", "82", "713", "394", "491", "790003", "899002", "702", "801", "388", "488", "702010", "802010", "86", "87", "871"],
     TLNH = { // nhóm dịch vụ -> tài khoản (xếp theo tên tài khoản trên GLCB41)
@@ -5511,7 +5520,19 @@ function() {
         cu, y;
       try {
         if (/\.json$/i.test(f.name)) {
-          y = JSON.parse(await f.text()).luong;
+          y = JSON.parse(await f.text());
+          if ("trich_lap" === y.loai) { // danh sách thông báo trích lập trong năm
+            if (cu = C.luongSL.TL, !tay && cu && cu.mt >= f.lastModified) continue;
+            C.luongSL.TL = {
+              ten: f.name,
+              mt: f.lastModified,
+              ds: (y.thongBao || []).filter(function(x) {
+                return x && x.so && /^\d{4}-\d\d-\d\d$/.test(x.ngay) && TRL[x.loai]
+              })
+            }, ch = !0, kq.push(C.luongSL.TL.ds.length + " thông báo trích lập");
+            continue
+          }
+          y = y.luong;
           if (!y) throw new Error("không có phần tham số lương");
           var laiCu = C.luong.LAI_NGAY || 0;
           TLP.concat(TLPD).forEach(function(p) {
@@ -6002,7 +6023,8 @@ function() {
         batd: "Bảo an tín dụng (ABIC)",
         glLai: "glcb06 thu lãi XLRR",
         cfgshared: "Cấu hình chung",
-        tsluong: "Tham số lương"
+        tsluong: "Tham số lương",
+        trichlap: "Thông báo trích lập dự phòng"
       };
     if (!nk) return '<p class="muted">Chưa nạp thư mục nào.</p>';
     e.TYPES.forEach(function(x) {
@@ -6014,7 +6036,7 @@ function() {
         return nk.ds.indexOf(x) < 0
       })).map(function(x) {
         var bo = "bo" === x.type || x.tenBo,
-          sd = dung.indexOf(x.file) >= 0 || "cfgshared" === x.type || "tsluong" === x.type,
+          sd = dung.indexOf(x.file) >= 0 || "cfgshared" === x.type || "tsluong" === x.type || "trichlap" === x.type,
           tt = nk.thieu.indexOf(x) >= 0 ? "Bỏ qua: ít hơn 70% số dòng của file trước, có thể xuất thiếu" : bo ? "Bỏ qua: loại này web không dùng" : !x.type ? x.loiDoc ? "Không đọc được file: " + x.loiDoc : "Bỏ qua: không nhận ra tiêu đề cột" : sd ? "Đang dùng" : "Không dùng: đã có file phù hợp hơn cùng loại";
         return {
           s: sd ? 0 : x.type && !bo ? 1 : 2,
@@ -6086,6 +6108,7 @@ function() {
       sdt: "so_do_cong_thuc",
       ln: "tinh_luong",
       dt6: "du_thu_tren_6_thang",
+      trl: "trich_lap_du_phong",
       tsl: "tham_so"
     } [qn], {
       ngay: ng,
@@ -6402,8 +6425,254 @@ function() {
     return h
   }
 
+  // ===== Theo dõi trích lập dự phòng theo từng thông báo =====
+  // Trang công khai: số liệu lấy từ file trich_lap*.json trong thư mục dữ liệu (luongSL.TL) và phần gõ tay (luongSL.TLT), không ghi vào mã nguồn.
+  // Tổng chi nhánh luôn theo cân đối: TK 882 - TK 790001. Thông báo chỉ để biết số đó từ đâu ra.
+  var TRL = {
+    910: "Quy chế 910",
+    CIC: "Bổ sung theo CIC",
+    156: "Nghị định 156",
+    XLRR: "Dùng dự phòng XLRR"
+  };
+
+  function trlTinh() {
+    var SL = o.cfg.luongSL || {},
+      g = SL.GL,
+      tay = (SL.TLT || {}).ds || [],
+      coTay = {},
+      khoa = function(x) {
+        return x.so + "|" + x.ngay + "|" + (x.maKH || "")
+      };
+    tay.forEach(function(x) {
+      coTay[khoa(x)] = 1
+    });
+    var ds = ((SL.TL || {}).ds || []).filter(function(x) {
+        return !coTay[khoa(x)]
+      }).concat(tay.map(function(x) {
+        return Object.assign({
+          tay: 1
+        }, x)
+      })).sort(function(x, y) {
+        return x.ngay < y.ngay ? -1 : x.ngay > y.ngay ? 1 : (+x.so || 0) - (+y.so || 0)
+      }),
+      nam = +(g ? g.ngay : ds.length ? ds[ds.length - 1].ky || ds[ds.length - 1].ngay : ngayNay(new Date)).slice(0, 4),
+      nguon = {}, // số dự phòng đang có theo thông báo gần nhất: Quy chế 910 (gồm CIC, trừ XLRR) và Nghị định 156
+      dong = [],
+      R = {
+        g: g,
+        nam: nam,
+        tb: 0,
+        trich: 0,
+        hoan: 0,
+        xl: [],
+        cuoi: null
+      },
+      them = function(x) {
+        var rong = (x.trich || 0) - (x.hoan || 0);
+        x.dem && (R.tb += rong, R.trich += x.trich || 0, R.hoan += x.hoan || 0);
+        x.luyKe = x.dem ? R.tb : null, dong.push(x)
+      };
+    ds.forEach(function(x) {
+      if ("XLRR" === x.loai) return nguon[910] = null == nguon[910] ? null : nguon[910] - (x.tien || 0), void(x.ngay.slice(0, 4) === String(nam) && (!g || x.ngay <= g.ngay) && R.xl.push(x));
+      var ky = x.ky || x.ngay,
+        // số liệu 31/12 thông báo sang tháng 1 năm sau vẫn hạch toán vào năm cũ
+        dem = ky.slice(0, 4) === String(nam) && (!g || x.ngay <= g.ngay || "12-31" === g.ngay.slice(5)),
+        k = "CIC" === x.loai ? 910 : x.loai;
+      if ("CIC" !== x.loai && null != x.nguon && null != nguon[k]) {
+        var lech = Math.round(x.nguon - nguon[k]); // nguồn đầu kỳ khác số cuối của thông báo trước: có thông báo chưa nạp
+        lech && them({
+          suy: 1,
+          loai: k,
+          trich: Math.max(lech, 0),
+          hoan: Math.max(-lech, 0),
+          dem: dem,
+          truoc: x.so
+        })
+      }
+      "CIC" === x.loai ? null != nguon[k] && (nguon[k] += (x.trich || 0) - (x.hoan || 0)) : null != x.phai && (nguon[k] = x.phai);
+      them(Object.assign({}, x, {
+        dem: dem
+      })), dem && (R.cuoi = x)
+    });
+    if (g) {
+      var q = function(k, i) {
+        return (g.tk[k] || [0, 0])[i]
+      };
+      R.no = q("882", 0) - q("882", 1), R.co = q("790001", 1) - q("790001", 0), R.cd = R.no - R.co, R.lech = Math.round(R.cd - R.tb)
+    }
+    return R.dong = dong, R.coSo = ds.length > 0, R
+  }
+
+  function tlVeTrich() {
+    var n = a("#p-trl"),
+      R = trlTinh(),
+      KH = (o.cfg.luong || {}).KH_DPRR,
+      ng = function(x) {
+        return x ? t.fmtDate(t.toDate(x)) : ""
+      },
+      so = function(x) {
+        return x ? N(Math.round(x)) : null == x ? "" : "0"
+      },
+      the = function(k, x, s, l) {
+        return '<div class="kcard ' + (l || "") + '"><div class="kt">' + k + '</div><div class="kv">' + x + '</div><div class="ks">' + (s || "") + "</div></div>"
+      },
+      bang = function(cot, than) {
+        return '<div class="twrap" style="max-height:none"><table class="grid"><thead><tr>' + cot.map(function(x) {
+          return "<th>" + x + "</th>"
+        }).join("") + "</tr></thead><tbody>" + than + "</tbody></table></div>"
+      },
+      ghi = function(x) {
+        return x.suy ? "Chưa có thông báo. Suy ra từ nguồn đầu kỳ ghi trên thông báo " + x.truoc : x.dem ? x.ghiChu || "" : (x.ky || x.ngay).slice(0, 4) < String(R.nam) ? "Đã tính vào năm " + (x.ky || x.ngay).slice(0, 4) : "Sau ngày cân đối, chưa cộng"
+      },
+      nhom = {},
+      h = "<h2>Theo dõi trích lập dự phòng năm " + R.nam + "</h2>";
+    h += R.g ? '<div class="ngayhd">Cân đối GLCB41 ngày <b>' + ng(R.g.ngay) + "</b> (" + D(R.g.ten) + ")</div>" : '<div class="warn"><b>Chưa có cân đối GLCB41.</b> Chưa so được với số hạch toán.</div>';
+    h += '<div class="tbar">' + (o.admin ? '<label class="btn sm">Chọn file trich_lap<input type="file" id="trlFile" accept=".json"></label>' : "") + '<button class="btn sm" id="trlXls"' + (R.coSo ? "" : " disabled") + '>Xuất Excel</button><button class="btn sm" id="trlAnh">📷 Ảnh</button></div>';
+    h += '<div class="kcards">' + (R.g ? the("Đã trích từ đầu năm, theo cân đối", tlTy(R.cd), "TK 882: " + tlTy(R.no) + " − hoàn nhập TK 790001: " + tlTy(R.co)) : "") + (R.coSo ? the("Cộng theo các thông báo", tlTy(R.tb), R.cuoi ? "Đến thông báo " + D(R.cuoi.so) + ", số liệu " + ng(R.cuoi.ky || R.cuoi.ngay) : "") : "") + (R.g && R.coSo ? the("Chưa có thông báo", tlTy(R.lech), R.lech ? "Cân đối trừ thông báo" : "Khớp cân đối", R.lech ? "bad" : "good") : "") + (R.g && KH ? the("So với kế hoạch trích lập", L(R.cd / 1e9 / KH, 1), "Kế hoạch tối đa " + tlLe(KH, 2) + " tỷ · còn " + tlLe(KH - R.cd / 1e9, 2) + " tỷ", R.cd / 1e9 <= KH ? "good" : "bad") : "") + "</div>";
+    if (!R.coSo) h += '<div class="warn"><b>Chưa có thông báo trích lập.</b> Để file trich_lap của năm vào thư mục số liệu rồi nạp lại' + (o.admin ? ", hoặc gõ từng thông báo ở dưới" : "") + ".</div>";
+    else {
+      h += "<h3>Từng thông báo</h3>" + bang(["Số TB", "Ngày TB", "Số liệu đến", "Loại", "Số phải trích", "Trích thêm", "Hoàn nhập", "Lũy kế trong năm", "Ghi chú"], R.dong.map(function(x) {
+        return "<tr" + (x.dem ? "" : ' class="muted"') + "><td>" + (x.suy ? "?" : D(x.so) + (x.tay && o.admin ? ' <button class="linkb" data-trlx="' + D(x.so + "|" + x.ngay) + '">xóa</button>' : "")) + "</td><td>" + ng(x.ngay) + "</td><td>" + ng(x.ky) + "</td><td>" + TRL[x.loai] + '</td><td class="num">' + so(x.phai) + '</td><td class="num">' + so(x.trich) + '</td><td class="num">' + so(x.hoan) + '</td><td class="num"><b>' + so(x.luyKe) + '</b></td><td' + (x.suy ? ' class="bad"' : "") + ">" + D(ghi(x)) + "</td></tr>"
+      }).join("") + '<tr class="tong"><td colspan="5"><b>Cộng theo thông báo</b></td><td class="num"><b>' + so(R.trich) + '</b></td><td class="num"><b>' + so(R.hoan) + '</b></td><td class="num"><b>' + so(R.tb) + "</b></td><td></td></tr>" + (R.g ? '<tr><td colspan="7">Trên cân đối nhưng chưa có thông báo</td><td class="num">' + so(R.lech) + '</td><td></td></tr><tr class="tong"><td colspan="7"><b>Theo cân đối ngày ' + ng(R.g.ngay) + '</b></td><td class="num"><b>' + so(R.cd) + "</b></td><td>TK 882 − TK 790001</td></tr>" : ""));
+      h += '<div class="note">“Số phải trích” là số dư dự phòng cần có tại ngày đó nên không cộng các kỳ lại. Cột “Trích thêm” và “Hoàn nhập” mới là số phát sinh, cộng dồn được. Kế toán ghi giảm TK 882 khi hoàn nhập trong năm, nên chỉ phần ròng so được với cân đối.</div>';
+      h += "<h3>Dự phòng đã dùng để xử lý rủi ro</h3>";
+      if (R.xl.length) {
+        var tong = 0;
+        R.xl.forEach(function(x) {
+          var d = x.donVi || "Chưa rõ đơn vị",
+            k = x.canBo || "Chưa rõ cán bộ";
+          nhom[d] = nhom[d] || {
+            t: 0,
+            cb: {}
+          }, nhom[d].t += x.tien, nhom[d].cb[k] = nhom[d].cb[k] || {
+            t: 0,
+            ds: []
+          }, nhom[d].cb[k].t += x.tien, nhom[d].cb[k].ds.push(x), tong += x.tien
+        });
+        h += bang(["Đơn vị, cán bộ", "Khách hàng", "Thông báo", "Số tiền"], Object.keys(nhom).map(function(d) {
+          return '<tr class="nhom"><td colspan="3">' + D(d) + '</td><td class="num">' + so(nhom[d].t) + "</td></tr>" + Object.keys(nhom[d].cb).map(function(k) {
+            return nhom[d].cb[k].ds.map(function(x) {
+              return "<tr><td>" + D(k) + "</td><td>" + D((x.tenKH || "") + (x.maKH ? " (" + x.maKH + ")" : "")) + "</td><td>" + D(x.so) + ", " + ng(x.ngay) + '</td><td class="num">' + so(x.tien) + "</td></tr>"
+            }).join("")
+          }).join("")
+        }).join("") + '<tr class="tong"><td colspan="3"><b>Cộng</b></td><td class="num"><b>' + so(tong) + "</b></td></tr>")
+      } else h += '<p class="muted">Chưa có thông báo XLRR trong năm.</p>';
+      h += '<div class="note">Dùng dự phòng để XLRR làm giảm nguồn dự phòng, không phải chi phí trích thêm. Thông báo trích lập chỉ ghi tổng chi nhánh, nên phần trích của từng cán bộ cần thêm danh sách trích theo mã khách hàng.</div>'
+    }
+    if (o.admin) {
+      var oN = function(id, ten, kieu) {
+        return '<label style="display:inline-block;margin:4px 10px 4px 0">' + ten + '<br><input id="trl_' + id + '" type="' + (kieu || "text") + '" style="width:150px"' + (kieu ? "" : ' inputmode="decimal"') + "></label>"
+      };
+      h += '<details><summary><b>Thêm thông báo mới</b></summary><div><label style="display:inline-block;margin:4px 10px 4px 0">Loại<br><select id="trl_loai">' + ["910", "CIC", "156", "XLRR"].map(function(k) {
+        return '<option value="' + k + '">' + TRL[k] + "</option>"
+      }).join("") + "</select></label>" + oN("so", "Số thông báo") + oN("ngay", "Ngày thông báo", "date") + '<span data-trlk="tl">' + oN("ky", "Số liệu đến ngày", "date") + oN("phai", "Số phải trích") + oN("nguon", "Nguồn hiện còn") + oN("trich", "Trích thêm") + oN("hoan", "Hoàn nhập") + '</span><span data-trlk="xl" hidden>' + oN("tien", "Số tiền XLRR") + oN("maKH", "Mã khách hàng") + oN("canBo", "Cán bộ") + oN("donVi", "Đơn vị") + '</span><button class="btn sm" id="trlThem">Lưu thông báo</button></div><p class="muted">Đơn vị tính: đồng. Nghị định 156: “Số phải trích” là cột dự phòng phải trích bổ sung. Số lưu trong cau_hinh.json của thư mục dữ liệu, không nằm trên trang web.</p></details>'
+    }
+    n.innerHTML = h;
+    a("#trlAnh", n).addEventListener("click", tlAnh);
+    a("#trlXls", n).addEventListener("click", function() {
+      var cot = function(m) {
+          return m.map(function(x) {
+            var k = x.split("|");
+            return {
+              t: k[0],
+              k: k[1] || "t",
+              rong: +k[2] || 0
+            }
+          })
+        },
+        phu = [R.g ? "Cân đối GLCB41 ngày " + ng(R.g.ngay) + ". Đơn vị: đồng" : "Đơn vị: đồng"],
+        dong = R.dong.map(function(x) {
+          return [x.suy ? "?" : x.so, ng(x.ngay), ng(x.ky), TRL[x.loai], x.phai, x.nguon, x.trich, x.hoan, x.luyKe, ghi(x)]
+        }).concat([
+          ["", "", "", "Cộng theo thông báo", null, null, R.trich, R.hoan, R.tb, ""]
+        ], R.g ? [
+          ["", "", "", "Chưa có thông báo", null, null, null, null, R.lech, ""],
+          ["", "", "", "Theo cân đối", null, null, null, null, R.cd, "TK 882 - TK 790001"]
+        ] : []);
+      xlLuu([{
+        ten: "TRICH LAP",
+        tieuDe: "Theo dõi trích lập dự phòng năm " + R.nam,
+        phu: phu,
+        bang: [{
+          cot: cot(["Số TB|c|9", "Ngày TB|c|13", "Số liệu đến|c|13", "Loại|t|24", "Số phải trích|n|19", "Nguồn hiện còn|n|19", "Trích thêm|n|18", "Hoàn nhập|n|18", "Lũy kế trong năm|n|19", "Ghi chú|w|46"]),
+          dong: dong,
+          loai: dong.map(function(x, i) {
+            return i === R.dong.length || i > R.dong.length + 1 ? "tong" : ""
+          })
+        }]
+      }, {
+        ten: "XLRR",
+        tieuDe: "Dự phòng đã dùng để xử lý rủi ro năm " + R.nam,
+        phu: phu,
+        bang: [{
+          cot: cot(["Đơn vị|t|16", "Cán bộ|t|26", "Mã khách hàng|c|18", "Khách hàng|t|28", "Số TB|c|9", "Ngày TB|c|13", "Số tiền|n|19"]),
+          dong: R.xl.map(function(x) {
+            return [x.donVi, x.canBo, x.maKH, x.tenKH, x.so, ng(x.ngay), x.tien]
+          })
+        }]
+      }], "trich_lap_du_phong_" + (R.g ? xlNgay(t.toDate(R.g.ngay)) : R.nam) + ".xlsx")
+    });
+    if (!o.admin) return;
+    var luu = function(ds) {
+      o.cfg.luongSL = o.cfg.luongSL || {}, o.cfg.luongSL.TLT = {
+        ds: ds
+      }, m(), Rn()
+    };
+    a("#trlFile", n).addEventListener("change", async function() {
+      if (!this.files.length) return;
+      var k = await tlNap([this.files[0]], !0);
+      j((k.kq.length ? "Đã đọc: " + D(k.kq.join(", ")) + ". " : "") + (k.loi.length ? "Không đọc được " + k.loi.join("; ") : ""), k.loi.length ? "err" : "ok")
+    });
+    a("#trl_loai", n).addEventListener("change", function() {
+      var xl = "XLRR" === this.value;
+      c("[data-trlk]", n).forEach(function(q) {
+        q.hidden = xl !== ("xl" === q.dataset.trlk)
+      })
+    });
+    c("[data-trlx]", n).forEach(function(q) {
+      q.addEventListener("click", function() {
+        luu(o.cfg.luongSL.TLT.ds.filter(function(x) {
+          return x.so + "|" + x.ngay !== q.dataset.trlx
+        })), j("Đã xóa thông báo gõ tay.", "ok")
+      })
+    });
+    a("#trlThem", n).addEventListener("click", function() {
+      var v = function(k) {
+          return a("#trl_" + k, n).value.trim()
+        },
+        x = {
+          loai: v("loai"),
+          so: v("so"),
+          ngay: v("ngay")
+        },
+        xl = "XLRR" === x.loai,
+        loi = "";
+      if (!x.so || !x.ngay) return j("Gõ số thông báo và ngày thông báo.", "err");
+      (xl ? ["tien"] : ["phai", "nguon", "trich", "hoan"]).forEach(function(k) {
+        var s = v(k).replace(/\s/g, ""),
+          y = "" === s ? null : TtSo(s, "n");
+        null !== y && !isFinite(y) ? loi = "Không hiểu số “" + D(s) + "”." : null !== y && (x[k] = y)
+      });
+      if (loi) return j(loi, "err");
+      if (xl) {
+        if (!x.tien) return j("Gõ số tiền XLRR.", "err");
+        ["maKH", "canBo", "donVi"].forEach(function(k) {
+          v(k) && (x[k] = v(k))
+        })
+      } else {
+        if (!(x.ky = v("ky"))) return j("Chọn ngày số liệu.", "err");
+        if (null == x.trich && null == x.hoan) return j("Gõ số trích thêm hoặc hoàn nhập, không có thì gõ 0.", "err");
+        x.trich = x.trich || 0, x.hoan = x.hoan || 0
+      }
+      luu((((o.cfg.luongSL || {}).TLT || {}).ds || []).filter(function(y) {
+        return y.so + "|" + y.ngay + "|" + (y.maKH || "") !== x.so + "|" + x.ngay + "|" + (x.maKH || "")
+      }).concat(x)), j("Đã lưu thông báo " + D(x.so) + ".", "ok")
+    })
+  }
+
   function tlVe() { // vẽ thẻ đang mở của nhóm Tài chính
     if ("dt6" === qn) return tlVe6T();
+    if ("trl" === qn) return tlVeTrich();
     var n = a("#p-" + qn),
       R = tlTinh(),
       P0 = o.cfg.luong || {},
