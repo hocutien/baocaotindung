@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.44, 28/12/2026 17:18)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.45, 29/12/2026 08:29)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -61,6 +61,12 @@ td.q1{background:#ffff99}td.q2{background:#ffc864}td.q3{background:#ff8c00;color
 .kcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0 12px}
 .kcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pri2);border-radius:8px;padding:10px 12px}
 .tlnhom{border:1px solid var(--line);border-radius:10px;padding:4px 14px 10px;margin:12px 0;background:#f7f9fb}.tlnhom .kcards{margin-bottom:6px}.tldoan{border:1px dashed #e0a000;background:#fffdf5}.tldoan .kcard{border-left-color:#e0a000}.kcard.good{border-left-color:var(--good)}.kcard.bad{border-left-color:var(--bad)}.kcard.warn{border-left-color:#e0a000}
+/* sơ đồ công thức tài chính */
+.sdb{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;margin:12px 0 0;align-items:start}.sdn{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sdt{font-weight:700;padding-top:3px}.sdh{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:6px 0}.sdo{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:128px;max-width:235px;flex:0 1 auto}
+.sdo .t{font-size:12.5px}.sdo .s{font-size:18px;font-weight:700;white-space:nowrap}.sdo .p{font-size:11.5px;color:var(--mut)}.sdo.kq{background:var(--sub);border-color:var(--pri2)}.sdo.cuoi{background:#e6f4ea;border:2px solid var(--good)}
+.sdc{display:flex;gap:6px;align-items:stretch}.sdd{align-self:center;font-size:20px;font-weight:700;color:var(--pri);min-width:14px;text-align:center}.sdg{font-size:12.5px;color:#46525f;margin:0 0 2px;max-width:900px}
+@media (max-width:700px){.sdb{display:block;position:relative}.sdn{position:absolute;left:0;top:0}.sdt{padding-left:36px;min-height:28px}.sdh,.sdc{flex-direction:column;gap:3px}.sdo{max-width:none;display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center}.sdo .p{grid-column:1/-1}.sdd{align-self:flex-start;padding-left:12px;line-height:1.1}}
 .kt{font-size:12px;color:var(--mut)}.kv{font-size:20px;font-weight:700;margin:2px 0}.ks{font-size:12px;color:var(--mut)}
 .tcbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tcbar #tcq{flex:1;min-width:240px;font-size:16px;padding:10px}
 .kh{background:#fff;border:1px solid var(--line);border-radius:10px;margin:10px 0;overflow:hidden}
@@ -273,7 +279,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.44 · 28/12/2026 17:18</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.45 · 29/12/2026 08:29</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -299,7 +305,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
   <div id="bkWarn" class="status" style="background:#fff3cd;border:1px solid #e0b100;color:#5a3d00" hidden></div>
   <div id="status" class="status" hidden></div>
   <div class="panel pane" id="p-data"></div><div class="panel pane" id="p-hd" hidden></div>
-  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-dt6" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
+  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-sdt" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-dt6" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
   <div class="panel pane" id="p-thetd" hidden></div><div class="panel pane" id="p-sodep" hidden></div>
   <div class="panel pane" id="p-bd" hidden></div><div class="panel pane" id="p-nx" hidden></div><div class="panel pane" id="p-the" hidden></div>
   <div class="panel pane" id="p-dd" hidden></div><div class="panel pane" id="p-tc" hidden></div>
@@ -310,7 +316,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.44", "luc": "28/12/2026 17:18"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.45", "luc": "29/12/2026 08:29"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -5151,6 +5157,7 @@ function() {
       ["tct", "Tổng quan tài chính"],
       ["pd", "Phỏng đoán đến 31/12"],
       ["ctcn", "Chỉ tiêu chi nhánh"],
+      ["sdt", "Sơ đồ công thức"],
       ["ln", "Tính lương"],
       ["dt6", "Dự thu trên 6 tháng"],
       ["tsl", "Tham số & kế hoạch năm"]
@@ -5328,7 +5335,7 @@ function() {
       ["PD_KH", "Khấu hao tài sản còn hạch toán (đã trích đủ thì gõ 0)", "d", "đồng"]
     ],
     TLCKH = "421201 421202 421203 423201 423202 423203 423804 423805 425201".split(" "), // tiền gửi có kỳ hạn
-    TLTAB = ["tct", "pd", "ctcn", "ln", "dt6", "tsl"], // các thẻ của nhóm Tài chính
+    TLTAB = ["tct", "pd", "ctcn", "sdt", "ln", "dt6", "tsl"], // các thẻ của nhóm Tài chính
     tl6Chon = r("dt6Pick", "NAY"),
     TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "631101", "704", "427", "72", "82", "713", "394", "491", "790003", "899002", "702", "801", "388", "488", "702010", "802010", "86", "87", "871"],
     TLNH = { // nhóm dịch vụ -> tài khoản (xếp theo tên tài khoản trên GLCB41)
@@ -6076,6 +6083,7 @@ function() {
       tct: "tong_quan",
       pd: "phong_doan",
       ctcn: "chi_tieu_chi_nhanh",
+      sdt: "so_do_cong_thuc",
       ln: "tinh_luong",
       dt6: "du_thu_tren_6_thang",
       tsl: "tham_so"
@@ -6338,6 +6346,62 @@ function() {
     })
   }
 
+  // SƠ ĐỒ CÔNG THỨC: từng bước có số thật, tên gọi theo mẫu 01/QTKTC và văn bản 333.
+  // Chỉ vẽ lại số của tlTinh và tlChiTieu, không tính cách riêng.
+  function tlSoDo(R, ct) {
+    var A = R.cot,
+      p = R.p,
+      nam = +String(R.gl.ngay).slice(0, 4),
+      tr = function(x) {
+        return N(Math.round(x / 1e6))
+      },
+      th = function(x) {
+        return tlLe(x, 2) + " tháng"
+      },
+      o1 = function(ten, so, phu, lop) {
+        return '<div class="sdo ' + (lop || "") + '"><div class="t">' + ten + '</div><div class="s">' + so + "</div>" + (phu ? '<div class="p">' + phu + "</div>" : "") + "</div>"
+      },
+      buoc = function(stt, ten, ds, giai) { // ds: ô và dấu xen nhau
+        return '<div class="sdb"><div class="sdn">' + stt + '</div><div><div class="sdt">' + ten + '</div><div class="sdh">' + ds.map(function(x, i) { // dấu đi liền với ô sau nó để không rớt dấu ở cuối dòng
+          return x.length < 3 ? "" : i ? '<div class="sdc"><div class="sdd">' + ds[i - 1] + "</div>" + x + "</div>" : x
+        }).join("") + '</div><p class="sdg">' + giai + "</p></div></div>"
+      },
+      kh = function(r) {
+        return null == r[3] ? "" : "Kế hoạch " + tr(1e9 * r[3]) + ", đạt " + L(r[4] / r[3], 1)
+      },
+      thu = R.co("7"),
+      chi = R.no("8"),
+      v1 = R.no("851101"),
+      v2 = R.no("851102"),
+      luong = R.no("8511"),
+      sau = 1e9 * ct[2][4],
+      truoc = 1e9 * ct[1][4],
+      trich = truoc - sau,
+      h = '<p style="margin:8px 0">Đơn vị: triệu đồng. Số lấy từ cân đối đang nạp nên nạp cân đối mới thì sơ đồ tự đổi. Hai phần dùng chung tổng thu và tổng chi, khác nhau ở khoản lương được cộng lại.</p>';
+    h += '<div class="tlnhom"><h3>I. Chỉ tiêu tài chính <span class="muted">(so với kế hoạch được giao)</span></h3>' + buoc(1, "Thu trừ chi chưa lương, sau trích lập dự phòng", [o1("Tổng thu nhập", tr(thu), "Dư có TK 7"), "−", o1("Tổng chi phí", tr(chi), "Dư nợ TK 8, đã có lương và trích lập"), "+", o1("Lương đã chi", tr(luong), "TK 8511 = V1 " + tr(v1) + " + V2 " + tr(v2)), "=", o1("Tài chính sau trích lập", tr(sau), kh(ct[2]), "kq")], "Kế hoạch tính “chưa lương”, nên phần lương đã nằm trong chi phí được cộng trả lại. Đây là số xét hoàn thành kế hoạch.") + buoc(2, "Thu trừ chi chưa lương, trước trích lập dự phòng", [o1("Tài chính sau trích lập", tr(sau), "Kết quả bước 1"), "+", o1("Thực trích dự phòng", tr(trich), "Trích " + tr(R.no("882")) + " (TK 882) − hoàn nhập " + tr(R.co("790001")) + " (TK 790001)"), "=", o1("Tài chính trước trích lập", tr(truoc), kh(ct[1]), "kq")], "Trích lập càng nhiều thì tài chính sau trích lập càng thấp, còn số trước trích lập không đổi.") + "</div>";
+    if (!A) return h;
+    var dg = p("DON_GIA"),
+      hoan = p("LOAI_TRUOC") || 0,
+      gtcg = p("DT_GTCG") || 0,
+      ln = thu - chi + v2,
+      v2kh = v2 - R.ung,
+      khongHoan = A.th - hoan * dg / 1e3 / R.bq,
+      hang = function(ten, a1, b1, dam) {
+        return "<tr" + (dam ? ' class="tong"' : "") + "><td>" + ten + '</td><td class="num">' + a1 + '</td><td class="num">' + b1 + "</td></tr>"
+      },
+      b3 = [o1("Lợi nhuận khoán nội bảng", tr(ln), "Kết quả bước 1"), "−", o1("Dự thu trên 6 tháng bị loại", tr(R.duThu), D(R.dtNguon || "chưa có số"))];
+    hoan && b3.push("+", o1("Hoàn dự thu đã loại năm " + (nam - 1), tr(hoan), "Mẫu 05b/QTKTC năm " + (nam - 1)));
+    gtcg && b3.push("+", o1("Dự thu không bị loại", tr(gtcg), "Cầm cố sổ, giấy tờ có giá, ân hạn"));
+    b3.push("=", o1("Chênh lệch khoán tài chính", tr(A.cl), "Mẫu 01/QTKTC, phần A", "kq"));
+    h += '<div class="tlnhom"><h3>II. Quyết toán lương năng suất <span class="muted">(ngoài 12 tháng lương V1 + V2 thường)</span></h3>' + buoc(1, "Lợi nhuận khoán tài chính nội bảng", [o1("Tổng thu nhập", tr(thu), "Dư có TK 7"), "−", o1("Tổng chi phí", tr(chi), "Dư nợ TK 8"), "+", o1("V2 đã chi", tr(v2), "TK 851102 = V2 thường " + tr(v2kh) + " + tạm ứng năng suất " + tr(R.ung)), "=", o1("Lợi nhuận khoán nội bảng", tr(ln), "Mẫu 01/QTKTC: TK 7 − (TK 8 − TK 851102)", "kq")], "Thu trừ chi trên cân đối là " + tr(thu - chi) + ", đã bị trừ V2 và tạm ứng. Cộng lại để ra lợi nhuận trước khi chia V2, không phải để được chi thêm.") + buoc(2, "Loại và hoàn dự thu trên 6 tháng", b3, hoan ? "Khoản hoàn " + tr(hoan) + " là lãi dự thu đã bị loại khi quyết toán năm " + (nam - 1) + ", nay cộng lại để không bị trừ hai lần. Khoản này còn chờ kế toán xác nhận; nếu không được hoàn thì còn <b>" + th(khongHoan) + "</b>." : "Lãi dự thu của món quá 6 tháng chưa thu được thì chưa được tính vào lương.") + buoc(3, "Quỹ thù lao V2 đạt được theo khoán", [o1("Chênh lệch khoán tài chính", tr(A.cl), "Kết quả bước 2"), "×", o1("Đơn giá", tlLe(dg, 0) + " / 1.000", "Đơn giá tiền lương được giao"), "=", o1("Quỹ thù lao V2 theo khoán", tr(A.quy), "Mẫu 01/QTKTC, phần B điểm 6", "kq")], "Cứ 1.000 đồng chênh lệch thì được " + tlLe(dg, 0) + " đồng tiền lương.") + buoc(4, "Quỹ lương năng suất", [o1("Quỹ thù lao V2 theo khoán", tr(A.quy), "Kết quả bước 3"), "−", o1("V2 kế hoạch cả năm", tr(R.v2), "Tiền V2 thường của 12 tháng"), "=", o1("Quỹ lương năng suất", tr(A.ns), "", "kq")], "Trừ đủ V2 của 12 tháng, dù tháng 12 đã chi hay chưa.") + buoc(5, "Đổi ra số tháng lương", [o1("Quỹ lương năng suất", tr(A.ns), "Kết quả bước 4"), "÷", o1("Lương kế hoạch 1 tháng", tr(R.bq), "(V1 " + tr(R.v1) + " + V2 " + tr(R.v2) + ") ÷ 12"), "=", o1("Số tháng năng suất", th(A.th), "Theo đơn giá", "kq")], R.vuot ? "Phần vượt " + tlLe(p("NGUONG"), 0) + " tháng chỉ được chi " + L(p("TL_VUOT_VB"), 0) + ", nên số tháng được chi là <b>" + th(A.duoc) + "</b>." : "Đây là tổng số tháng năng suất làm ra, gồm cả phần đã tạm ứng.") + buoc(6, "Trừ phần đã tạm ứng", [o1(R.vuot ? "Số tháng được chi" : "Số tháng năng suất", th(A.duoc), tr(A.tien)), "−", o1("Đã tạm ứng", th(R.thUng), tr(R.ung) + " (ước tính)"), "=", o1("Còn được chi tiếp", th(A.con), tr(A.tien - R.ung), "cuoi")], "Tạm ứng chỉ bị trừ một lần, ở bước này." + (R.pd ? " Đến 31/12 phỏng đoán số tháng theo đơn giá là <b>" + R.pd.kq.map(function(x) {
+      return tlLe(x.th, 1)
+    }).join(" đến ") + "</b>, còn được chi <b>" + R.pd.kq.map(function(x) {
+      return tlLe(x.con, 1)
+    }).join(" đến ") + "</b> tháng." : "")) + "</div>";
+    R.ung > 0 && (h += '<div class="tlnhom"><h3>III. Nếu không tạm ứng thì số có khác không?</h3><div class="twrap" style="max-height:none"><table class="grid"><thead><tr><th style="max-width:none">Triệu đồng</th><th>Có tạm ứng (thực tế)</th><th>Nếu không tạm ứng</th></tr></thead><tbody>' + hang("TK 851102, V2 đã chi", tr(v2), tr(v2kh)) + hang("Tổng chi phí TK 8", tr(chi), tr(chi - R.ung)) + hang("Thu trừ chi trên cân đối", tr(thu - chi), tr(thu - chi + R.ung)) + hang("Cộng lại TK 851102", tr(v2), tr(v2kh)) + hang("Lợi nhuận khoán nội bảng", tr(ln), tr(ln), 1) + hang("Số tháng năng suất", tlLe(A.th, 2), tlLe(A.th, 2), 1) + hang("Đã tạm ứng, tháng", tlLe(R.thUng, 2), tlLe(0, 2)) + hang("Còn được chi, tháng", tlLe(A.con, 2), tlLe(A.duoc, 2)) + "</tbody></table></div><p class=\"sdg\"><b>TK 851102</b> là chi phí lương V2 đã chi, gồm V2 hằng tháng và năng suất tạm ứng. Tạm ứng làm thu trừ chi trên cân đối giảm " + tr(R.ung) + ", nhưng TK 851102 cũng tăng đúng " + tr(R.ung) + ", nên cộng lại thì bằng nhau. Tổng số tháng làm ra không đổi, chỉ khác là đã nhận trước " + th(R.thUng) + ".</p></div>");
+    return h
+  }
+
   function tlVe() { // vẽ thẻ đang mở của nhóm Tài chính
     if ("dt6" === qn) return tlVe6T();
     var n = a("#p-" + qn),
@@ -6370,6 +6434,7 @@ function() {
         tct: "Tổng quan tài chính chi nhánh",
         pd: "Phỏng đoán tài chính đến 31/12",
         ctcn: "Chỉ tiêu kế hoạch chi nhánh",
+        sdt: "Sơ đồ công thức: chỉ tiêu tài chính và quyết toán lương năng suất",
         ln: "Tính lương theo số thực tế",
         dt6: "Chi tiết dự thu trên 6 tháng",
         tsl: "Tham số và kế hoạch năm"
@@ -6497,6 +6562,8 @@ function() {
           return kq(r[0], null, f, r[2], "con" !== r[1], K.kq2).replace('<td class="num"></td>', '<td class="num">' + (r[2] ? khoang(f, 2) : N(Math.round(f(K.kq[0]))) + " đến " + N(Math.round(f(K.kq[1])))) + "</td>")
         }).join("")))
       }
+    } else if ("sdt" === qn) {
+      R.gl && (h += tlSoDo(R, ct))
     } else if ("ln" === qn) {
       R.cot && (h += '<div class="kcards">' + (R.vuot ? the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") : the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good")) + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Từng món dự thu bị loại xem ở thẻ <button class="linkb" data-go="dt6">Dự thu trên 6 tháng</button>. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính và căn cứ"], dl.map(function(r) {
         return 1 === r.length ? '<tr class="nhom"><td colspan="4">' + D(r[0]) + "</td></tr>" : "<tr" + (2 === r[4] ? ' class="tong"' : "") + '><td class="num">' + r[0] + "</td><td>" + (1 === r[4] ? "<b>" + D(r[1]) + "</b>" : D(r[1])) + '</td><td class="num">' + so(r[2], r[4]) + '</td>' + tlOCC(r[1], D(r[3]), 690) + "</tr>"
@@ -6505,7 +6572,7 @@ function() {
     else h += '<div class="twrap" style="max-height:none"><table class="grid set2"><thead><tr><th style="max-width:none">Nội dung</th><th>Giá trị</th><th>Đơn vị</th></tr></thead><tbody>' + TLP.map(function(p) {
       return "<tr><td>" + D(p[1]) + "</td><td>" + nhapO(p, 140) + '</td><td class="muted">' + p[3] + "</td></tr>"
     }).join("") + '</tbody></table></div><p class="muted">Dấu phẩy là phần lẻ (ví dụ 4,5). Xóa trống ô nào thì bỏ số đó. Số lưu trong cau_hinh.json của thư mục dữ liệu, không nằm trên trang web.</p>';
-    "tsl" !== qn && (h += '<p class="muted">Căn cứ: chữ xanh là đã có văn bản hoặc báo cáo hệ thống, chữ đỏ là chưa có văn bản hoặc văn bản chưa ghi đủ cách tính. ' + D(TLVB) + "</p>");
+    "sdt" === qn ? h += '<p class="muted">' + D(TLVB) + "</p>" : "tsl" !== qn && (h += '<p class="muted">Căn cứ: chữ xanh là đã có văn bản hoặc báo cáo hệ thống, chữ đỏ là chưa có văn bản hoặc văn bản chưa ghi đủ cách tính. ' + D(TLVB) + "</p>");
     n.innerHTML = h;
     a("#tlFile", n) && a("#tlFile", n).addEventListener("change", async function() {
       var f = Array.prototype.slice.call(this.files);
