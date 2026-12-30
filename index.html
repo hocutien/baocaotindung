@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.50, 30/12/2026 11:43)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.51, 30/12/2026 12:26)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -61,6 +61,8 @@ td.q1{background:#ffff99}td.q2{background:#ffc864}td.q3{background:#ff8c00;color
 .kcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0 12px}
 .kcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--pri2);border-radius:8px;padding:10px 12px}
 .tlnhom{border:1px solid var(--line);border-radius:10px;padding:4px 14px 10px;margin:12px 0;background:#f7f9fb}.tlnhom .kcards{margin-bottom:6px}.tldoan{border:1px dashed #e0a000;background:#fffdf5}.tldoan .kcard{border-left-color:#e0a000}.kcard.good{border-left-color:var(--good)}.kcard.bad{border-left-color:var(--bad)}.kcard.warn{border-left-color:#e0a000}
+/* chọn nguồn dự thu trên 6 tháng */
+.dtch{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;margin:8px 0;max-width:900px}.dtch .h{font-size:12.5px;font-weight:700;margin-bottom:6px}.dtch .n{display:flex;flex-wrap:wrap;gap:6px}.dtch .chip{padding:7px 12px}.dtch .g{font-size:12.5px;color:#46525f;margin-top:7px}.dtch input{font-size:16px;padding:5px 8px;text-align:right}.snap .dtch{display:none}
 /* sơ đồ công thức tài chính */
 .sdb{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;margin:12px 0 0;align-items:start}.sdn{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
 .sdt{font-weight:700;padding-top:3px}.sdh{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:6px 0}.sdo{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:128px;max-width:235px;flex:0 1 auto}
@@ -279,7 +281,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.50 · 30/12/2026 11:43</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.51 · 30/12/2026 12:26</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -316,7 +318,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.50", "luc": "30/12/2026 11:43"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.51", "luc": "30/12/2026 12:26"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -5329,7 +5331,9 @@ function() {
       ["DG_V2", "Mức thù lao tính V2", "d", "đồng"],
       ["NGUONG", "Số tháng năng suất được chi đủ 100%", "s", "tháng"],
       ["TL_VUOT_VB", "Tỷ lệ được chi của phần vượt số tháng trên (để trống = chi đủ 100%; chỉ gõ khi có văn bản hướng dẫn của năm nay)", "p", "%"],
-      ["DU_THU", "Dự thu trên 6 tháng bị loại (chỉ dùng khi không có file GLST80; trống = tự tính từ sao kê)", "d", "đồng"],
+      ["DU_THU", "Dự thu trên 6 tháng bị loại, số tự gõ (dùng khi chọn cách Tự gõ, hoặc chưa chọn cách nào mà không có file GLST80)", "d", "đồng"],
+      ["DT_NGUON", "Cách lấy dự thu trên 6 tháng: 1 file GLST80, 2 tính từ sao kê, 3 tự gõ", "s", ""], // chọn bằng nút, không hiện ở thẻ Tham số
+      ["DT_NGAY", "Dự thu tính từ sao kê: loại món chưa đóng lãi từ bao nhiêu ngày trở lên (trống = 186)", "s", "ngày"],
       ["LOAI_TRUOC", "Dự thu trên 6 tháng đã loại khi quyết toán năm trước", "d", "đồng"],
       ["DT_GTCG", "Dự thu không bị loại: ân hạn dự án đầu tư, cầm cố sổ tiết kiệm, giấy tờ có giá do Agribank phát hành", "d", "đồng"],
       ["TL_DLBH", "Phỏng đoán: phí đại lý bảo hiểm được cộng / TK 711098", "p", "%"],
@@ -5540,8 +5544,52 @@ function() {
     throw new Error("không đúng mẫu 1A tổng hợp (thiếu cột chitieu, duno, dunotrichduphong, sophaitrich)")
   }
 
-  // GLST80 dùng được khi cùng tháng với số liệu đang xem (ngay dạng năm-tháng-ngày). Đây là căn cứ số 1, có thì không tính từ sao kê
+  // GLST80 dùng được khi cùng tháng với số liệu đang xem (ngay dạng năm-tháng-ngày). Đây là căn cứ số 1, trừ khi người dùng chọn tính từ sao kê
   function tlCo80(ngay) {
+    return 2 === (o.cfg.luong || {}).DT_NGUON ? null : tlFile80(ngay)
+  }
+
+  function tlNgay6() { // số ngày chưa đóng lãi thì loại dự thu, khi tính từ sao kê
+    var x = (o.cfg.luong || {}).DT_NGAY;
+    return x > 0 ? x : 186
+  }
+
+  // Khung chọn nguồn dự thu trên 6 tháng, dùng ở các thẻ Sơ đồ công thức, Tính lương, Dự thu trên 6 tháng
+  function tlChonDT(R) {
+    var tr = function(x) {
+        return null == x ? "chưa có" : tlLe(x / 1e6, 1) + " tr"
+      },
+      c = R.p("DT_NGUON") || R.dtKieu,
+      g = 1 === c ? 1 === R.dtKieu ? "Lấy đúng tổng của " + D(R.dtNguon) + "." : "<b>Chưa có file GLST80 cùng tháng với cân đối</b>, đang tạm tính từ sao kê." : 2 === c ? 'Loại món chưa đóng lãi từ <input data-dti="DT_NGAY" inputmode="numeric" style="width:64px" value="' + tlNgay6() + '"> ngày trở lên, tính từ lần đóng lãi gần nhất (hoặc ngày giải ngân), nợ nhóm 1, bỏ khách cơ cấu.' + (R.dtNguon ? "" : " <b>Chưa có file cơ cấu nên chưa tính được.</b>") : 'Số bị loại: <input data-dti="DU_THU" inputmode="numeric" style="width:170px" placeholder="gõ số tiền" value="' + (null == R.p("DU_THU") ? "" : N(R.p("DU_THU"))) + '"> đồng.' + (3 === R.dtKieu ? "" : " <b>Chưa gõ số</b>, đang tạm dùng " + D(R.dtNguon || "số 0") + ".");
+    return '<div class="dtch"><div class="h">Dự thu trên 6 tháng lấy theo cách nào?</div><div class="n">' + [
+      [1, "Theo GLST80"],
+      [2, "Tính từ sao kê"],
+      [3, "Tự gõ"]
+    ].map(function(x) {
+      return '<button type="button" class="chip' + (x[0] === c ? " on" : "") + '" data-dtn="' + x[0] + '">' + x[1] + " · <b>" + tr(R.dtSo[x[0]]) + "</b></button>"
+    }).join("") + '</div><div class="g">' + g + "</div></div>"
+  }
+
+  function tlGanChon(n) {
+    var luu = function(k, v, loi) {
+      o.cfg.luong = o.cfg.luong || {}, null == v ? delete o.cfg.luong[k] : o.cfg.luong[k] = v, o.data && tlGan80(o.data.dd, o.data.ngay), m(), Rn(), j(loi, "ok")
+    };
+    c("[data-dtn]", n).forEach(function(b) {
+      b.addEventListener("click", function() {
+        luu("DT_NGUON", +b.dataset.dtn, "Dự thu trên 6 tháng: " + ["", "lấy theo file GLST80", "tính từ sao kê", "dùng số tự gõ"][+b.dataset.dtn] + ".")
+      })
+    });
+    c("[data-dti]", n).forEach(function(q) {
+      q.addEventListener("change", function() {
+        var s = q.value.trim().replace(/[\s.]/g, ""),
+          ng = "DT_NGAY" === q.dataset.dti;
+        if (s && !/^\d+$/.test(s) || ng && s && !(+s >= 1 && +s <= 3650)) return j("Không hiểu số “" + D(q.value) + "”. Chỉ gõ chữ số, không gõ phần lẻ.", "err"), Rn();
+        luu(q.dataset.dti, s && !(ng && 186 === +s) ? +s : null, ng ? "Đã tính lại theo " + (s || 186) + " ngày." : s ? "Đã lưu số tự gõ." : "Đã xóa số tự gõ.")
+      })
+    })
+  }
+
+  function tlFile80(ngay) {
     var x = (o.cfg.luongSL || {}).DT80;
     return x && x.ds && ngay && x.ngay.slice(0, 7) === String(ngay).slice(0, 7) ? x : null
   }
@@ -5555,9 +5603,12 @@ function() {
 
   function tlGan80(dd, ngay) {
     var x = tlCo80(ngayNay(ngay)),
-      b = x && tlBo80(x);
+      b = x && tlBo80(x),
+      n6 = tlNgay6();
     dd.forEach(function(m) {
-      void 0 === m.dt6SK && (m.dt6SK = m.duThu6T), m.duThu6T = b ? b.hasOwnProperty(m.mon) : m.dt6SK
+      void 0 === m.dt6Goc && (m.dt6Goc = m.duThu6T);
+      m.dt6SK = null == m.dt6Goc ? m.dt6Goc : null != m.soNgayLai && m.soNgayLai >= n6 && m.duThu > 0 && 1 === m.nhom && !m.coCau;
+      m.duThu6T = b ? b.hasOwnProperty(m.mon) : m.dt6SK
     })
   }
 
@@ -5755,20 +5806,29 @@ function() {
         return null == P0[k] ? null : P0[k]
       };
     R.no = no, R.co = co, R.p = p;
-    // dự thu trên 6 tháng: file GLST80 > gõ tay > tính từ sao kê đang nạp
-    R.dtNguon = null, R.dt80 = tlCo80(G0 ? G0.ngay : o.data ? ngayNay(o.data.ngay) : "");
-    if (R.dt80) R.duThu = R.dt80.ds.reduce(function(s, x) {
+    // dự thu trên 6 tháng: theo cách đang chọn (DT_NGUON); chưa chọn thì file GLST80 > gõ tay > tính từ sao kê đang nạp
+    var ng80 = G0 ? G0.ngay : o.data ? ngayNay(o.data.ngay) : "",
+      f80 = tlFile80(ng80),
+      khac80 = (o.cfg.luongSL || {}).DT80,
+      ngayVN = function(x) {
+        return x.ngay.split("-").reverse().join("/")
+      },
+      sk6 = o.data ? o.data.dd.filter(function(x) {
+        return void 0 === x.dt6SK ? x.duThu6T : x.dt6SK
+      }) : [],
+      chua = !o.data || o.data.dd.some(function(x) { // thiếu file cơ cấu thì chưa tính được từ sao kê
+        return null == (void 0 === x.dt6SK ? x.duThu6T : x.dt6SK)
+      }),
+      chon = p("DT_NGUON");
+    R.dt80 = tlCo80(ng80); // danh sách từng món vẫn theo GLST80 khi tự gõ tổng
+    R.dtSo = [null, f80 ? f80.ds.reduce(function(s, x) {
       return s + x[1]
-    }, 0), R.dtNguon = "file GLST80 ngày " + R.dt80.ngay.split("-").reverse().join("/") + ", " + R.dt80.ds.length + " món";
-    else if (null != p("DU_THU")) R.duThu = p("DU_THU"), R.dtNguon = "gõ tay";
-    else if (o.data) {
-      var chua = !1,
-        mon = 0;
-      R.duThu = o.data.dd.reduce(function(s, x) {
-        var la = void 0 === x.dt6SK ? x.duThu6T : x.dt6SK;
-        return null == la && (chua = !0), la ? (mon++, s + x.duThu) : s
-      }, 0), R.dtNguon = chua ? null : "sao kê " + t.fmtDate(o.data.ngay) + ", " + mon + " món" + ((o.cfg.luongSL || {}).DT80 ? " (file GLST80 đã có là ngày " + o.cfg.luongSL.DT80.ngay.split("-").reverse().join("/") + ", khác tháng với cân đối nên không dùng)" : ""), chua && (R.duThu = 0)
-    } else R.duThu = 0;
+    }, 0) : null, chua ? null : sk6.reduce(function(s, x) {
+      return s + x.duThu
+    }, 0), p("DU_THU")];
+    R.dtKieu = 3 === chon && null != R.dtSo[3] ? 3 : 2 !== chon && f80 ? 1 : null == chon && null != R.dtSo[3] ? 3 : 2;
+    R.duThu = R.dtSo[R.dtKieu] || 0;
+    R.dtNguon = 1 === R.dtKieu ? "file GLST80 ngày " + ngayVN(f80) + ", " + f80.ds.length + " món" : 3 === R.dtKieu ? "số tự gõ" : chua ? null : "sao kê " + t.fmtDate(o.data.ngay) + ", " + sk6.length + " món" + (186 === tlNgay6() ? "" : ", từ " + tlNgay6() + " ngày") + (khac80 && !f80 ? " (file GLST80 đã có là ngày " + ngayVN(khac80) + ", khác tháng với cân đối nên không dùng)" : "");
     if (!G0 || R.thieu.length) return R;
     var v1 = p("HS_V1") * p("DG_V1"),
       v2 = p("HS_V2") * p("DG_V2"),
@@ -5877,11 +5937,11 @@ function() {
     var loai = R.duThu,
       mon = 0,
       gc = "Bằng số đang loại trừ hiện tại";
-    sk && !R.dt80 && null == p("DU_THU") && R.dtNguon && (loai = sk.dd.reduce(function(s, x) {
-      return 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + conSK >= 186 ? (mon++, s + tlDuThuCuoiNam(x, sk.ngay)) : s
+    sk && 2 === R.dtKieu && R.dtNguon && (loai = sk.dd.reduce(function(s, x) {
+      return 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + conSK >= tlNgay6() ? (mon++, s + tlDuThuCuoiNam(x, sk.ngay)) : s
     }, 0), gc = mon + " món sẽ quá 6 tháng tại 31/12 nếu khách chưa trả lãi. Hiện nay là " + tlTy(R.duThu));
     U.PD_LOAI = [hai(loai), gc];
-    if (R.dt80) {
+    if (1 === R.dtKieu) {
       var th = sk ? tlThem80(sk, R.dt80) : [],
         tt = th.reduce(function(s, x) {
           return s + tlDuThuCuoiNam(x, sk.ngay)
@@ -6125,7 +6185,7 @@ function() {
       d("", "Trong đó: hoàn nhập dự phòng (đã tính)", R.co("790001"), "Dư có TK 790001, nằm sẵn trong TK 7 nên không cộng thêm"),
       d(2, "Tổng chi phí", R.no("8"), "Dư nợ TK 8"),
       d(3, "Cộng lại V2 đã chi", R.no("851102"), "Dư nợ TK 851102, gồm cả năng suất đã tạm ứng"),
-      d(4, "Trừ dự thu trên 6 tháng bị loại năm nay", R.duThu - R.loaiCong, R.dtNguon ? "Tính ở mục C. Số âm nghĩa là được cộng lại" : "CHƯA TRỪ: chưa có file GLST80, chưa nạp sao kê và file cơ cấu, cũng chưa gõ tay"),
+      d(4, "Trừ dự thu trên 6 tháng bị loại năm nay", R.duThu - R.loaiCong, R.dtNguon ? "Tính ở mục C. Số âm nghĩa là được cộng lại" : "CHƯA TRỪ: chưa có file GLST80, chưa nạp sao kê và file cơ cấu, cũng chưa tự gõ"),
       d(5, "Chênh lệch để tính lương", A.cl, "Dòng 1 - 2 + 3 - 4", 1),
       ["B. SỐ THÁNG LƯƠNG NĂNG SUẤT (ngoài 12 tháng V1 + V2 kế hoạch)"],
       d(6, "Đơn giá tỉnh giao (trên 1.000 đồng)", R.p("DON_GIA"), "Tham số", 3),
@@ -6280,7 +6340,7 @@ function() {
     var nam = sk.ngay.getFullYear(),
       con = Math.max(0, Math.round((new Date(nam, 11, 31) - new Date(nam, sk.ngay.getMonth(), sk.ngay.getDate())) / 864e5)),
       dang = function(x) {
-        return th80 ? !!x.la80 : tam ? 1 === x.nhom && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai >= 186 : x.duThu6T
+        return th80 ? !!x.la80 : tam ? 1 === x.nhom && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai >= tlNgay6() : x.duThu6T
       },
       goc = th80 ? th80.ds.map(function(d) {
         var x = sk.dd.filter(function(m) {
@@ -6298,13 +6358,13 @@ function() {
         })
       }).concat(tlThem80(sk, th80)) : null,
       tat = (goc || sk.dd.filter(function(x) { // đang quá 6 tháng, hoặc sẽ quá vào 31/12 nếu khách chưa trả lãi
-        return dang(x) || 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + con >= 186
+        return dang(x) || 1 === x.nhom && !x.coCau && x.duThu > 0 && null != x.soNgayLai && x.soNgayLai + con >= tlNgay6()
       })).map(function(x) {
         var g = x.ngayLai || x.ngayGN;
         return Object.assign({}, x, {
           cuoiNam: x.la80 ? x.duThu : tlDuThuCuoiNam(x, sk.ngay), // GLST80 đã tính lãi đến cuối kỳ
           tuNgay: g,
-          ngay186: g ? th80 ? new Date(g.getFullYear(), g.getMonth() + 6, g.getDate()) : new Date(g.getFullYear(), g.getMonth(), g.getDate() + 186) : null
+          ngay186: g ? th80 ? new Date(g.getFullYear(), g.getMonth() + 6, g.getDate()) : new Date(g.getFullYear(), g.getMonth(), g.getDate() + tlNgay6()) : null
         })
       }),
       loc = {
@@ -6357,17 +6417,17 @@ function() {
         cuoiNam: 0
       }, cb[k].so++, cb[k].bal += x.bal, cb[k].duThu += x.duThu, cb[k].cuoiNam += x.cuoiNam
     });
-    h += th80 ? '<div class="ngayhd">Lấy theo <b>' + D(K6.dtNguon) + "</b> (" + D(th80.ten) + "), không tính từ sao kê. Cán bộ, dư nợ, hạn trả lấy từ sao kê " + t.fmtDate(sk.ngay) + ". " + (tam ? "" : (function() {
+    h += tlChonDT(K6);
+    h += th80 ? '<div class="ngayhd">Danh sách lấy theo <b>' + "file GLST80 ngày " + th80.ngay.split("-").reverse().join("/") + ", " + th80.ds.length + " món</b> (" + D(th80.ten) + "), không tính từ sao kê. Cán bộ, dư nợ, hạn trả lấy từ sao kê " + t.fmtDate(sk.ngay) + ". " + (tam ? "" : (function() {
       var c = sk.dd.filter(function(x) {
         return x.dt6SK
       });
       return "Để so sánh, cách tính cũ từ sao kê ra " + T(cong(c, "duThu")) + " đồng, " + c.length + " món."
-    })()) + "</div>" : '<div class="ngayhd">Sao kê đến hết ngày <b>' + t.fmtDate(sk.ngay) + "</b>. Điều kiện: nợ nhóm 1, còn lãi dự thu, từ lần thu lãi gần nhất (hoặc ngày giải ngân) đủ 186 ngày, không phải món cơ cấu.</div>";
+    })()) + "</div>" : '<div class="ngayhd">Sao kê đến hết ngày <b>' + t.fmtDate(sk.ngay) + "</b>. Điều kiện: nợ nhóm 1, còn lãi dự thu, từ lần thu lãi gần nhất (hoặc ngày giải ngân) đủ " + tlNgay6() + " ngày, không phải món cơ cấu.</div>";
     h += '<div class="kcards">' + the("Dự thu trên 6 tháng, toàn chi nhánh", T(cong(nay, "duThu")), nay.length + " món", "bad") + (tam && !th80 ? the("Bị loại thêm khi tính lương", "Chưa tính", "Cần file cơ cấu") : the("Bị loại thêm khi tính lương", T(K6.duThu - (K6.loaiCong || 0)), K6.loaiCong ? "Sau khi trừ " + T(K6.loaiCong) + " đã loại năm trước hoặc không bị loại" : "Chưa có số đã loại năm trước ở thẻ Tham số")) + the("Ước đến 31/12 nếu khách chưa trả lãi", T(cong(tat, "cuoiNam")), tat.length + " món" + (th80 ? ", gồm " + (tat.length - nay.length) + " món sẽ đủ 6 tháng" : ", gồm lãi chạy thêm " + con + " ngày")) + "</div>";
-    th80 && null != K6.p("DU_THU") && (h += '<div class="warn">Số gõ tay ' + T(K6.p("DU_THU")) + " ở thẻ Tham số không dùng nữa vì đã có file GLST80.</div>");
-    !tam && !th80 && null != K6.p("DU_THU") && Math.abs(K6.p("DU_THU") - cong(nay, "duThu")) >= 1 && (h += '<div class="warn">Phần tính lương đang dùng số gõ tay ' + T(K6.p("DU_THU")) + " ở thẻ Tham số, khác tổng của bảng này.</div>");
+    3 === K6.dtKieu && Math.abs(K6.duThu - cong(nay, "duThu")) >= 1 && (h += '<div class="warn">Phần tính lương đang dùng số tự gõ ' + T(K6.duThu) + ", khác tổng của danh sách từng món dưới đây.</div>");
     h += (o.sel.length ? '<p class="muted">Bảng dưới chỉ có ' + o.sel.length + " cán bộ đang chọn.</p>" : "") + '<div id="d6c"></div><h3>Theo cán bộ</h3><div id="d6cb"></div><h3>Từng món vay</h3><div id="d6T"></div>';
-    n.innerHTML = h.replace("</h2>", '</h2><div class="tbar"><button class="btn sm" id="tlAnh">📷 Ảnh cả trang</button></div>'), gan();
+    n.innerHTML = h.replace("</h2>", '</h2><div class="tbar"><button class="btn sm" id="tlAnh">📷 Ảnh cả trang</button></div>'), gan(), tlGanChon(n);
     a("#tlAnh", n).addEventListener("click", tlAnh);
     K(a("#d6c"), chip, tl6Chon, function(x) {
       tl6Chon = x, l("dt6Pick", x), tlVe6T()
@@ -6444,7 +6504,7 @@ function() {
       type: "date"
     }, {
       key: "ngay186",
-      label: th80 ? "Ngày đủ 6 tháng" : "Ngày đủ 186 ngày",
+      label: th80 ? "Ngày đủ 6 tháng" : "Ngày đủ " + tlNgay6() + " ngày",
       type: "date"
     }, {
       key: "cuoiNam",
@@ -6528,7 +6588,7 @@ function() {
       buoc = function(stt, ten, ds, giai) { // ds: ô và dấu xen nhau
         return '<div class="sdb"><div class="sdn">' + stt + '</div><div><div class="sdt">' + ten + '</div><div class="sdh">' + ds.map(function(x, i) { // dấu đi liền với ô sau nó để không rớt dấu ở cuối dòng
           return x.length < 3 ? "" : i ? '<div class="sdc"><div class="sdd">' + ds[i - 1] + "</div>" + x + "</div>" : x
-        }).join("") + '</div><p class="sdg">' + giai + "</p></div></div>"
+        }).join("") + '</div><div class="sdg">' + giai + "</div></div></div>"
       },
       kh = function(r) {
         return null == r[3] ? "" : "Kế hoạch " + tr(1e9 * r[3]) + ", đạt " + L(r[4] / r[3], 1)
@@ -6557,7 +6617,7 @@ function() {
     hoan && b3.push("+", o1("Hoàn dự thu đã loại năm " + (nam - 1), tr(hoan), "Mẫu 05b/QTKTC năm " + (nam - 1)));
     gtcg && b3.push("+", o1("Dự thu không bị loại", tr(gtcg), "Cầm cố sổ, giấy tờ có giá, ân hạn"));
     b3.push("=", o1("Chênh lệch khoán tài chính", tr(A.cl), "Mẫu 01/QTKTC, phần A", "kq"));
-    h += '<div class="tlnhom"><h3>II. Quyết toán lương năng suất <span class="muted">(ngoài 12 tháng lương V1 + V2 thường)</span></h3>' + buoc(1, "Lợi nhuận khoán tài chính nội bảng", [o1("Tổng thu nhập", tr(thu), "Dư có TK 7"), "−", o1("Tổng chi phí", tr(chi), "Dư nợ TK 8"), "+", o1("V2 đã chi", tr(v2), "TK 851102 = V2 thường " + tr(v2kh) + " + tạm ứng năng suất " + tr(R.ung)), "=", o1("Lợi nhuận khoán nội bảng", tr(ln), "Mẫu 01/QTKTC: TK 7 − (TK 8 − TK 851102)", "kq")], "Thu trừ chi trên cân đối là " + tr(thu - chi) + ", đã bị trừ V2 và tạm ứng. Cộng lại để ra lợi nhuận trước khi chia V2, không phải để được chi thêm.") + buoc(2, "Loại và hoàn dự thu trên 6 tháng", b3, hoan ? "Khoản hoàn " + tr(hoan) + " là lãi dự thu đã bị loại khi quyết toán năm " + (nam - 1) + ", nay cộng lại để không bị trừ hai lần. Khoản này còn chờ kế toán xác nhận; nếu không được hoàn thì còn <b>" + th(khongHoan) + "</b>." : "Lãi dự thu của món quá 6 tháng chưa thu được thì chưa được tính vào lương.") + buoc(3, "Quỹ thù lao V2 đạt được theo khoán", [o1("Chênh lệch khoán tài chính", tr(A.cl), "Kết quả bước 2"), "×", o1("Đơn giá", tlLe(dg, 0) + " / 1.000", "Đơn giá tiền lương được giao"), "=", o1("Quỹ thù lao V2 theo khoán", tr(A.quy), "Mẫu 01/QTKTC, phần B điểm 6", "kq")], "Cứ 1.000 đồng chênh lệch thì được " + tlLe(dg, 0) + " đồng tiền lương.") + buoc(4, "Quỹ lương năng suất", [o1("Quỹ thù lao V2 theo khoán", tr(A.quy), "Kết quả bước 3"), "−", o1("V2 kế hoạch cả năm", tr(R.v2), "Tiền V2 thường của 12 tháng"), "=", o1("Quỹ lương năng suất", tr(A.ns), "", "kq")], "Trừ đủ V2 của 12 tháng, dù tháng 12 đã chi hay chưa.") + buoc(5, "Đổi ra số tháng lương", [o1("Quỹ lương năng suất", tr(A.ns), "Kết quả bước 4"), "÷", o1("Lương kế hoạch 1 tháng", tr(R.bq), "(V1 " + tr(R.v1) + " + V2 " + tr(R.v2) + ") ÷ 12"), "=", o1("Số tháng năng suất", th(A.th), "Theo đơn giá", "kq")], R.vuot ? "Phần vượt " + tlLe(p("NGUONG"), 0) + " tháng chỉ được chi " + L(p("TL_VUOT_VB"), 0) + ", nên số tháng được chi là <b>" + th(A.duoc) + "</b>." : "Đây là tổng số tháng năng suất làm ra, gồm cả phần đã tạm ứng.") + buoc(6, "Trừ phần đã tạm ứng", [o1(R.vuot ? "Số tháng được chi" : "Số tháng năng suất", th(A.duoc), tr(A.tien)), "−", o1("Đã tạm ứng", th(R.thUng), tr(R.ung) + " (ước tính)"), "=", o1("Còn được chi tiếp", th(A.con), tr(A.tien - R.ung), "cuoi")], "Tạm ứng chỉ bị trừ một lần, ở bước này." + (R.pd ? " Đến 31/12 phỏng đoán số tháng theo đơn giá là <b>" + R.pd.kq.map(function(x) {
+    h += '<div class="tlnhom"><h3>II. Quyết toán lương năng suất <span class="muted">(ngoài 12 tháng lương V1 + V2 thường)</span></h3>' + buoc(1, "Lợi nhuận khoán tài chính nội bảng", [o1("Tổng thu nhập", tr(thu), "Dư có TK 7"), "−", o1("Tổng chi phí", tr(chi), "Dư nợ TK 8"), "+", o1("V2 đã chi", tr(v2), "TK 851102 = V2 thường " + tr(v2kh) + " + tạm ứng năng suất " + tr(R.ung)), "=", o1("Lợi nhuận khoán nội bảng", tr(ln), "Mẫu 01/QTKTC: TK 7 − (TK 8 − TK 851102)", "kq")], "Thu trừ chi trên cân đối là " + tr(thu - chi) + ", đã bị trừ V2 và tạm ứng. Cộng lại để ra lợi nhuận trước khi chia V2, không phải để được chi thêm.") + buoc(2, "Loại và hoàn dự thu trên 6 tháng", b3, tlChonDT(R) + (hoan ? "Khoản hoàn " + tr(hoan) + " là lãi dự thu đã bị loại khi quyết toán năm " + (nam - 1) + ", nay cộng lại để không bị trừ hai lần. Khoản này còn chờ kế toán xác nhận; nếu không được hoàn thì còn <b>" + th(khongHoan) + "</b>." : "Lãi dự thu của món quá 6 tháng chưa thu được thì chưa được tính vào lương.")) + buoc(3, "Quỹ thù lao V2 đạt được theo khoán", [o1("Chênh lệch khoán tài chính", tr(A.cl), "Kết quả bước 2"), "×", o1("Đơn giá", tlLe(dg, 0) + " / 1.000", "Đơn giá tiền lương được giao"), "=", o1("Quỹ thù lao V2 theo khoán", tr(A.quy), "Mẫu 01/QTKTC, phần B điểm 6", "kq")], "Cứ 1.000 đồng chênh lệch thì được " + tlLe(dg, 0) + " đồng tiền lương.") + buoc(4, "Quỹ lương năng suất", [o1("Quỹ thù lao V2 theo khoán", tr(A.quy), "Kết quả bước 3"), "−", o1("V2 kế hoạch cả năm", tr(R.v2), "Tiền V2 thường của 12 tháng"), "=", o1("Quỹ lương năng suất", tr(A.ns), "", "kq")], "Trừ đủ V2 của 12 tháng, dù tháng 12 đã chi hay chưa.") + buoc(5, "Đổi ra số tháng lương", [o1("Quỹ lương năng suất", tr(A.ns), "Kết quả bước 4"), "÷", o1("Lương kế hoạch 1 tháng", tr(R.bq), "(V1 " + tr(R.v1) + " + V2 " + tr(R.v2) + ") ÷ 12"), "=", o1("Số tháng năng suất", th(A.th), "Theo đơn giá", "kq")], R.vuot ? "Phần vượt " + tlLe(p("NGUONG"), 0) + " tháng chỉ được chi " + L(p("TL_VUOT_VB"), 0) + ", nên số tháng được chi là <b>" + th(A.duoc) + "</b>." : "Đây là tổng số tháng năng suất làm ra, gồm cả phần đã tạm ứng.") + buoc(6, "Trừ phần đã tạm ứng", [o1(R.vuot ? "Số tháng được chi" : "Số tháng năng suất", th(A.duoc), tr(A.tien)), "−", o1("Đã tạm ứng", th(R.thUng), tr(R.ung) + " (ước tính)"), "=", o1("Còn được chi tiếp", th(A.con), tr(A.tien - R.ung), "cuoi")], "Tạm ứng chỉ bị trừ một lần, ở bước này." + (R.pd ? " Đến 31/12 phỏng đoán số tháng theo đơn giá là <b>" + R.pd.kq.map(function(x) {
       return tlLe(x.th, 1)
     }).join(" đến ") + "</b>, còn được chi <b>" + R.pd.kq.map(function(x) {
       return tlLe(x.con, 1)
@@ -7262,7 +7322,7 @@ function() {
         return p[0] === k
       })[0][1])
     }).join(", ") + ". Chọn file tham_so_luong hoặc báo cáo lương kế hoạch, hay gõ tay ở thẻ Tham số.</div>");
-    R.cot && !R.dtNguon && "ctcn" !== qn && "tsl" !== qn && (h += '<div class="warn"><b>Chưa trừ dự thu trên 6 tháng</b> nên số tháng đang cao hơn thực tế. Nạp file GLST80, hoặc sao kê và file cơ cấu, hoặc gõ số của kế toán ở thẻ Tham số.</div>');
+    R.cot && !R.dtNguon && "ctcn" !== qn && "tsl" !== qn && (h += '<div class="warn"><b>Chưa trừ dự thu trên 6 tháng</b> nên số tháng đang cao hơn thực tế. Nạp file GLST80, hoặc sao kê và file cơ cấu, hoặc chọn Tự gõ ở thẻ Dự thu trên 6 tháng.</div>');
     h += '<div class="tbar">' + (o.admin ? nut : "") + '<button class="btn sm" id="tlXls"' + (R.gl ? "" : " disabled") + '>Xuất Excel</button><button class="btn sm" id="tlAnh">📷 Ảnh</button></div>';
     var fx = function(x, u, r) {
         return null == x ? "" : "%" === u ? L(x) : "thẻ" === u ? N(x) : tlLe(x, r[0] ? 2 : 3)
@@ -7355,11 +7415,13 @@ function() {
     } else if ("sdt" === qn) {
       R.gl && (h += tlSoDo(R, ct))
     } else if ("ln" === qn) {
-      R.cot && (h += '<div class="kcards">' + (R.vuot ? the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") : the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good")) + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Từng món dự thu bị loại xem ở thẻ <button class="linkb" data-go="dt6">Dự thu trên 6 tháng</button>. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính và căn cứ"], dl.map(function(r) {
+      h += tlChonDT(R), R.cot && (h += '<div class="kcards">' + (R.vuot ? the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng") + the("Số tháng được chi", tlLe(R.cot.duoc, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good") : the("Số tháng theo đơn giá", tlLe(R.cot.th, 2) + " tháng", N(Math.round(R.cot.tien)) + " đồng", "good")) + the("Đã tạm ứng (ước tính)", tlLe(R.thUng, 2) + " tháng", N(Math.round(R.ung)) + " đồng") + the("Còn được chi tiếp", tlLe(R.cot.con, 2) + " tháng") + '</div><div class="note">Bảng này chỉ dùng số đang có trên cân đối. Từng món dự thu bị loại xem ở thẻ <button class="linkb" data-go="dt6">Dự thu trên 6 tháng</button>. Số ước tính đến 31/12 nằm ở thẻ <button class="linkb" data-go="pd">Phỏng đoán đến 31/12</button>.</div>' + mo(["STT", "Nội dung", "Số thực tế", "Cách tính và căn cứ"], dl.map(function(r) {
         return 1 === r.length ? '<tr class="nhom"><td colspan="4">' + D(r[0]) + "</td></tr>" : "<tr" + (2 === r[4] ? ' class="tong"' : "") + '><td class="num">' + r[0] + "</td><td>" + (1 === r[4] ? "<b>" + D(r[1]) + "</b>" : D(r[1])) + '</td><td class="num">' + so(r[2], r[4]) + '</td>' + tlOCC(r[1], D(r[3]), 690) + "</tr>"
       }).join("")))
     } else if ("ctcn" === qn) h += '<p class="muted"><b>Kế hoạch năm là số chi nhánh loại I giao riêng cho chi nhánh mình</b> (văn bản 229 và 333), không phải số Trụ sở chính giao cho chi nhánh loại I. Văn bản 1616 chỉ dùng cho cách tính, theo mục 5 văn bản 229.</p>' + bangCT(ct) + '<p class="muted">Tổng nguồn vốn, tổng dư nợ, dư nợ pháp nhân và cá nhân: % kế hoạch = (thực hiện - năm trước) / (kế hoạch - năm trước). Nhóm dịch vụ xếp theo tên tài khoản trên GLCB41.</p>';
-    else h += '<div class="twrap" style="max-height:none"><table class="grid set2"><thead><tr><th style="max-width:none">Nội dung</th><th>Giá trị</th><th>Đơn vị</th></tr></thead><tbody>' + TLP.map(function(p) {
+    else h += '<div class="twrap" style="max-height:none"><table class="grid set2"><thead><tr><th style="max-width:none">Nội dung</th><th>Giá trị</th><th>Đơn vị</th></tr></thead><tbody>' + TLP.filter(function(p) {
+      return "DT_NGUON" !== p[0]
+    }).map(function(p) {
       return "<tr><td>" + D(p[1]) + "</td><td>" + nhapO(p, 140) + '</td><td class="muted">' + p[3] + "</td></tr>"
     }).join("") + '</tbody></table></div><p class="muted">Dấu phẩy là phần lẻ (ví dụ 4,5). Xóa trống ô nào thì bỏ số đó. Số lưu trong cau_hinh.json của thư mục dữ liệu, không nằm trên trang web.</p>';
     "sdt" === qn ? h += '<p class="muted">' + D(TLVB) + "</p>" : "tsl" !== qn && (h += '<p class="muted">Căn cứ: chữ xanh là đã có văn bản hoặc báo cáo hệ thống, chữ đỏ là chưa có văn bản hoặc văn bản chưa ghi đủ cách tính. ' + D(TLVB) + "</p>");
@@ -7372,7 +7434,7 @@ function() {
         j((k.kq.length ? "Đã đọc: " + D(k.kq.join(", ")) + ". " : "") + (k.loi.length ? "Không đọc được " + k.loi.join("; ") : ""), k.loi.length ? "err" : "ok")
       }
     });
-    a("#tlAnh", n).addEventListener("click", tlAnh);
+    tlGanChon(n), a("#tlAnh", n).addEventListener("click", tlAnh);
     a("#tlXls", n).addEventListener("click", function() {
       var phu = ["Cân đối GLCB41 ngày " + t.fmtDate(t.toDate(R.gl.ngay)) + (o.data ? " · Sao kê ngày " + t.fmtDate(o.data.ngay) : "")],
         cot = function(m) { // "Tên cột|kiểu|rộng"
@@ -7483,7 +7545,7 @@ function() {
           s = q.value.trim().replace(/\s/g, ""),
           x = "" === s ? null : TtSo(s, "p" === p[2] ? "p" : "d" === p[2] ? "n" : "s");
         if (null !== x && !isFinite(x)) return j("Không hiểu số “" + D(s) + "” ở ô " + D(p[1]) + ". Số nguyên gõ liền (1345), phần lẻ dùng dấu phẩy (4,5).", "err"), void(q.value = tlHien(p, P0[p[0]]));
-        o.cfg.luong = o.cfg.luong || {}, null === x ? delete o.cfg.luong[p[0]] : o.cfg.luong[p[0]] = "p" === p[2] ? x / 100 : x, m(), Rn(), j("Đã lưu " + D(p[1]) + ".", "ok")
+        o.cfg.luong = o.cfg.luong || {}, null === x ? delete o.cfg.luong[p[0]] : o.cfg.luong[p[0]] = "p" === p[2] ? x / 100 : x, o.data && tlGan80(o.data.dd, o.data.ngay), m(), Rn(), j("Đã lưu " + D(p[1]) + ".", "ok")
       })
     })
   }
