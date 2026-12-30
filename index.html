@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.48, 30/12/2026 10:24)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.49, 30/12/2026 10:55)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -279,7 +279,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.48 · 30/12/2026 10:24</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.49 · 30/12/2026 10:55</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -316,7 +316,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.48", "luc": "30/12/2026 10:24"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.49", "luc": "30/12/2026 10:55"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -2897,6 +2897,33 @@ function() {
       }, 0)
     }
 
+    // Dòng có _tong là dòng cộng của các dòng cùng _nhom ("" = cộng cả bảng): cộng lại theo phần đang lọc, hết dòng con thì ẩn
+    var flTongDong = i.filter(function(d) {
+        return null == d._tong
+      }).length,
+      flCoTong = flTongDong < i.length;
+
+    function flTinhTong(vis, dangLoc) {
+      flRows.forEach(function(tr) {
+        var d = i[+tr.dataset.r];
+        if (null == d._tong) return;
+        var con = vis.filter(function(x) {
+          return "" === d._tong || x._nhom === d._tong
+        });
+        tr.style.display = con.length ? "" : "none";
+        l.forEach(function(col) {
+          "money" !== col.type && "int" !== col.type || (d[col.key] = con.some(function(x) {
+            return null != x[col.key]
+          }) ? flSum(col, con) : null)
+        });
+        "" === d._tong && (d[d._cot] = dangLoc ? "CỘNG ĐANG LỌC" : d._ten);
+        l.forEach(function(col, k) {
+          var v = flRaw(col, d);
+          "money" === col.type ? tr.cells[k].textContent = null == v ? "" : T(v) : "int" === col.type ? tr.cells[k].textContent = null == v ? "" : N(v) : "pct" === col.type ? tr.cells[k].textContent = L(v) : col.key === d._cot && (tr.cells[k].textContent = d[d._cot])
+        })
+      })
+    }
+
     function flAct() {
       return l.map(function(col) {
         var ex = flSt[H(col)];
@@ -2909,6 +2936,7 @@ function() {
         nAct = act.filter(Boolean).length,
         vis = [];
       flRows.forEach(function(tr) {
+        if (null != i[+tr.dataset.r]._tong) return;
         var hide = !1;
         if (nAct)
           for (var k = 0; k < act.length; k++)
@@ -2920,10 +2948,13 @@ function() {
         hide || vis.push(i[+tr.dataset.r])
       });
       flVis = vis;
+      flCoTong && (flTinhTong(vis, nAct || flQ), flVis = i.filter(function(d, k) {
+        return "none" !== flRows[k].style.display
+      }));
       c("thead tr:last-child th", n).forEach(function(th, k) {
         th.classList.toggle("fon", !!act[k])
       });
-      a(".fcnt", n).textContent = vis.length === i.length ? i.length : vis.length + "/" + i.length;
+      a(".fcnt", n).textContent = vis.length === flTongDong ? flTongDong : vis.length + "/" + flTongDong;
       var clr = a(".fclr", n);
       clr.hidden = !nAct;
       clr.textContent = "✕ Bỏ lọc (" + nAct + " cột)";
@@ -2944,6 +2975,7 @@ function() {
         map = {},
         list = [];
       flRows.forEach(function(tr) {
+        if (null != i[+tr.dataset.r]._tong) return;
         for (var j = 0; j < act.length; j++)
           if (j !== k && act[j] && act[j][flVal(tr.cells[j])]) return;
         var v = flVal(tr.cells[k]),
@@ -3062,10 +3094,10 @@ function() {
       xlLuu([{
         ten: (r.sheet || (r.file || "KetQua").replace(/_/g, " ")).slice(0, 31),
         tieuDe: ten,
-        phu: [xlPhu(), flVis.length < i.length ? "Đang lọc: " + flVis.length + "/" + i.length + " dòng" : ""],
+        phu: [xlPhu(), a(".fcnt", n).textContent.indexOf("/") > 0 ? "Đang lọc: " + a(".fcnt", n).textContent + " dòng" : ""],
         co: 2,
         bang: [b]
-      }], (r.file || "ket_qua") + "_" + xlNgay(o.data.ngay) + ".xlsx")
+      }], (r.file || "ket_qua") + "_" + xlNgay(o.data ? o.data.ngay : new Date) + ".xlsx")
     }), a(".img", n).addEventListener("click", function() {
       n.closest(".pane");
       var t = n.previousElementSibling;
@@ -6556,6 +6588,24 @@ function() {
   }
 
   // Dự phòng đã dùng để XLRR: gom theo thông báo và theo đơn vị, cán bộ. Thu nợ sau XLRR lấy từ sổ glcb06 đã nạp (cùng số với thẻ Thu nợ XLRR)
+  function trlPGD(ten) { // tên đơn vị trên thông báo -> tên PGD đang dùng ở các báo cáo khác
+    return (o.data && o.data.pgds || []).filter(function(p) {
+      return t.keyNorm(p) === t.keyNorm(ten)
+    })[0] || ten
+  }
+
+  function trlHang(ten) { // Hội sở trước, rồi các PGD theo thứ tự chung
+    return /^hoi so/.test(t.keyNorm(ten)) ? -1 : pgdR(trlPGD(ten))
+  }
+
+  function trlChon(dv, cb) { // theo nút chọn cán bộ, PGD trên thanh menu
+    if (!o.data || !o.sel.length && !o.filterPGD) return !0;
+    var ma = Object.keys(o.data.cb).filter(function(k) {
+      return t.keyNorm(o.data.cb[k].ten || "") === t.keyNorm(cb)
+    })[0] || "";
+    return R(ma, trlPGD(dv))
+  }
+
   function trlGomXL(R) {
     var ct = o.data && o.data.xl ? o.data.xl.ct : null,
       tb = {},
@@ -6615,6 +6665,13 @@ function() {
         thu: null
       });
       x.thu = thu, x.mon = mon, T.ds.push(x), T.sau = x.nguonSau, T.kiem = x.kiem, them(T), them(V), them(V.map[c1]), them(G)
+    });
+    G.dv.sort(function(x, y) {
+      return trlHang(x.ten) - trlHang(y.ten) || x.ten.localeCompare(y.ten, "vi")
+    }).forEach(function(V) {
+      V.cb.sort(function(x, y) {
+        return x.ten.localeCompare(y.ten, "vi")
+      })
     });
     return G
   }
@@ -6724,50 +6781,115 @@ function() {
 
   function trlXLRR(R, bang, so, ng, the) {
     var G = trlGomXL(R),
-      coThu = null != G.thu,
-      rong = coThu ? 9 : 8, // số cột bảng chi tiết
-      ty = function(x) {
-        return L(G.tien ? x / G.tien : 0, 1)
-      },
       dem = function(z) {
         return z.kh + " khách hàng, " + z.mon + " món vay"
       },
-      dong = function(z, dau, dam) {
-        var b = function(x) {
-          return dam ? "<b>" + x + "</b>" : x
-        };
-        return "<td" + dau + ">" + b(D(z.ten)) + '</td><td class="num">' + b(z.kh) + '</td><td class="num">' + b(z.mon) + "</td>" + G.tb.map(function(T) {
-          return '<td class="num">' + b(so(z.theo ? z.theo[T.k] || 0 : T.tien)) + "</td>"
-        }).join("") + '<td class="num"><b>' + so(z.tien) + '</b></td><td class="num">' + b(ty(z.tien)) + "</td>" + (coThu ? '<td class="num">' + b(so(z.thu)) + "</td>" : "")
-      },
       h = '<div class="kcards">' + the("Đã dùng dự phòng trong năm", tlTy(G.tien), G.tb.length + " thông báo, " + dem(G)) + G.dv.map(function(V) {
-        return the(D(V.ten), tlTy(V.tien), ty(V.tien) + " · " + dem(V))
-      }).join("") + (coThu ? the("Đã thu lại sau XLRR", N(G.thu) + " đồng", G.den ? "Theo sổ glcb06 đến " + t.fmtDate(G.den) : "") : "") + "</div>";
-    h += "<h4>Tổng hợp theo đơn vị, cán bộ</h4>" + bang(["Đơn vị, cán bộ", "Khách hàng", "Món vay"].concat(G.tb.map(function(T) {
-      return "TB " + D(T.so) + "<br>" + ng(T.ngay)
-    }), "Cộng", "Tỷ trọng", coThu ? "Đã thu sau XLRR" : []), G.dv.map(function(V) {
-      return '<tr class="nhom">' + dong(V, "", 1) + "</tr>" + V.cb.map(function(z) {
-        return "<tr>" + dong(z, ' style="padding-left:22px"') + "</tr>"
-      }).join("")
-    }).join("") + '<tr class="tong">' + dong({
-      ten: "Toàn chi nhánh",
-      kh: G.kh,
-      mon: G.mon,
-      tien: G.tien,
-      thu: G.thu
-    }, "", 1) + "</tr>");
-    h += "<h4>Chi tiết từng thông báo</h4>" + bang(["Khách hàng", "Món vay", "Giải ngân", "Đến hạn", "Nợ gốc đã xử lý", "Lý do vào nhóm 5", "Cán bộ", "Đơn vị"].concat(coThu ? "Đã thu sau XLRR" : []), G.tb.map(function(T) {
-      return '<tr class="nhom"><td colspan="4">Thông báo ' + D(T.so) + ", ngày " + ng(T.ngay) + " · " + dem(T) + '</td><td class="num">' + so(T.tien) + '</td><td colspan="' + (coThu ? 4 : 3) + '">' + D(T.canCu || "") + "</td></tr>" + T.ds.map(function(x) {
-        var ks = x.khoan && x.khoan.length ? x.khoan : [{
-            tien: x.tien
-          }],
-          gop = ks.length > 1 ? ' rowspan="' + ks.length + '"' : "";
-        return ks.map(function(k, i) {
-          return "<tr>" + (i ? "" : "<td" + gop + ">" + D(x.tenKH || "") + (x.maKH ? '<br><small class="muted">' + D(x.maKH) + "</small>" : "") + "</td>") + "<td>" + D(k.ma || "") + (k.mucDich ? '<br><small class="muted">' + D(k.mucDich) + "</small>" : "") + "</td><td>" + ng(k.giaiNgan) + "</td><td>" + ng(k.denHan) + '</td><td class="num">' + so(k.tien) + "</td>" + (i ? "" : "<td" + gop + ">" + D(x.lyDo || "") + "</td><td" + gop + ">" + D(x.canBo || "") + "</td><td" + gop + ">" + D(x.donVi || "") + "</td>" + (coThu ? "<td" + gop + ' class="num">' + so(x.thu) + "</td>" : "")) + "</tr>"
-        }).join("") + (x.yeuCau ? '<tr><td colspan="' + rong + '" style="white-space:normal;padding-left:22px"><b>Yêu cầu của Hội đồng XLRR:</b> ' + D(x.yeuCau) + "</td></tr>" : "")
-      }).join("") + (null == T.truoc ? "" : '<tr><td colspan="' + rong + '" class="' + (T.kiem ? T.kiem.lech ? "bad" : "good" : "muted") + '">' + D(trlKiem(T)) + "</td></tr>")
-    }).join("") + '<tr class="tong"><td colspan="4"><b>Cộng ' + G.tb.length + " thông báo, " + dem(G) + '</b></td><td class="num"><b>' + so(G.tien) + '</b></td><td colspan="' + (coThu ? 4 : 3) + '"></td></tr>');
+        return the(D(V.ten), tlTy(V.tien), L(G.tien ? V.tien / G.tien : 0, 1) + " · " + dem(V))
+      }).join("") + (null != G.thu ? the("Đã thu lại sau XLRR", N(G.thu) + " đồng", G.den ? "Theo sổ glcb06 đến " + t.fmtDate(G.den) : "") : "") + "</div>";
+    o.data && (o.sel.length || o.filterPGD) && (h += '<p class="muted">Hai bảng dưới chỉ có cán bộ, PGD đang chọn ở nút 👤. Các thẻ số ở trên là toàn chi nhánh.</p>');
+    h += '<h3>XLRR: tổng hợp theo đơn vị, cán bộ</h3><div id="trlCB"></div><h3>XLRR: chi tiết từng món vay</h3><div id="trlCT"></div>';
+    h += "<h4>Căn cứ, nguồn dự phòng của từng thông báo</h4>" + bang(["Thông báo", "Số tiền", "Nội dung"], G.tb.map(function(T) {
+      var y = T.ds.filter(function(x) {
+        return x.yeuCau
+      });
+      return "<tr><td>" + D(T.so) + "<br>" + ng(T.ngay) + '</td><td class="num"><b>' + so(T.tien) + '</b></td><td style="white-space:normal;max-width:900px">' + [D(T.canCu || ""), null == T.truoc ? "" : '<span class="' + (T.kiem ? T.kiem.lech ? "bad" : "good" : "muted") + '">' + D(trlKiem(T)) + "</span>"].concat(y.map(function(x) {
+        return "<b>Yêu cầu của Hội đồng XLRR" + (x.tenKH ? " với " + D(x.tenKH) : "") + ":</b> " + D(x.yeuCau)
+      })).filter(Boolean).join("<br>") + "</td></tr>"
+    }).join(""));
     return h
+  }
+
+  // Hai bảng XLRR dùng bảng chung B nên có lọc từng cột, tìm, xuất Excel, ảnh như các báo cáo khác
+  function trlXLBang(R) {
+    if (!a("#trlCB")) return;
+    var G = trlGomXL(R),
+      A1 = [],
+      A2 = [],
+      loc = o.data && (o.sel.length || o.filterPGD),
+      ten = loc ? "CỘNG ĐANG CHỌN" : "TOÀN CHI NHÁNH",
+      coThu = null != G.thu,
+      tong = function(nhom, chu) {
+        return {
+          _tong: nhom,
+          _cot: "cb",
+          _ten: chu,
+          cb: chu
+        }
+      },
+      op = {
+        rowClass: function(d) {
+          return null == d._tong ? "" : "" === d._tong ? "tong" : "nhom"
+        }
+      };
+    G.dv.forEach(function(V) {
+      var co = V.cb.filter(function(z) {
+        return trlChon(V.ten, z.ten)
+      });
+      if (!co.length) return;
+      co.forEach(function(z) {
+        var d = {
+          _nhom: V.ten,
+          dv: V.ten,
+          cb: z.ten,
+          kh: z.kh,
+          mon: z.mon,
+          tien: z.tien,
+          thu: z.thu
+        };
+        G.tb.forEach(function(T, i) {
+          d["t" + i] = z.theo[T.k] || 0
+        }), A1.push(d);
+        G.tb.forEach(function(T) {
+          T.ds.forEach(function(x) {
+            (x.donVi || "Chưa rõ đơn vị") === V.ten && (x.canBo || "Chưa rõ cán bộ") === z.ten && (x.khoan && x.khoan.length ? x.khoan : [{
+              tien: x.tien
+            }]).forEach(function(k, i) {
+              A2.push({
+                _nhom: V.ten,
+                dv: V.ten,
+                cb: z.ten,
+                tb: T.so + " (" + t.fmtDate(t.toDate(T.ngay)) + ")",
+                ten: x.tenKH || "",
+                kh: x.maKH || "",
+                ma: k.ma || "",
+                md: k.mucDich || "",
+                gn: k.giaiNgan ? t.toDate(k.giaiNgan) : null,
+                dh: k.denHan ? t.toDate(k.denHan) : null,
+                tien: k.tien,
+                lyDo: x.lyDo || "",
+                thu: i ? null : x.thu // số thu theo khách hàng, chỉ ghi ở món đầu để không cộng hai lần
+              })
+            })
+          })
+        })
+      }), A1.push(tong(V.ten, "Tổng " + V.ten)), A2.push(tong(V.ten, "Tổng " + V.ten))
+    });
+    A1.length && (A1.push(tong("", ten)), A2.push(tong("", ten)));
+    var cot = function(k, n, y) {
+        return {
+          key: k,
+          label: n,
+          type: y
+        }
+      },
+      dau = [cot("dv", "Đơn vị"), cot("cb", "Cán bộ")],
+      thu = coThu ? cot("thu", "Đã thu sau XLRR", "money") : [];
+    B(a("#trlCB"), dau.concat(cot("kh", "Khách hàng", "int"), cot("mon", "Món vay", "int"), G.tb.map(function(T, i) {
+      return cot("t" + i, "TB " + T.so + " (" + t.fmtDate(t.toDate(T.ngay)) + ")", "money")
+    }), cot("tien", "Cộng", "money"), {
+      key: "ty",
+      label: "Tỷ trọng",
+      type: "pct",
+      get: function(d) {
+        return G.tien ? (d.tien || 0) / G.tien : 0
+      }
+    }, thu), A1, Object.assign({
+      file: "XLRR_theo_can_bo"
+    }, op));
+    B(a("#trlCT"), dau.concat(cot("tb", "Thông báo"), cot("ten", "Khách hàng"), cot("kh", "Mã KH"), cot("ma", "Món vay"), cot("tien", "Nợ gốc đã xử lý", "money"), cot("lyDo", "Lý do vào nhóm 5"), cot("md", "Mục đích vay"), cot("gn", "Giải ngân", "date"), cot("dh", "Đến hạn", "date"), thu), A2, Object.assign({
+      file: "XLRR_chi_tiet"
+    }, op))
   }
 
   function tlVeTrich() {
@@ -6817,6 +6939,7 @@ function() {
       }).join("") + "</select></label>" + oN("so", "Số thông báo") + oN("ngay", "Ngày thông báo", "date") + '<span data-trlk="tl">' + oN("ky", "Số liệu đến ngày", "date") + oN("phai", "Số phải trích") + oN("nguon", "Nguồn hiện còn") + oN("trich", "Trích thêm") + oN("hoan", "Hoàn nhập") + '</span><span data-trlk="xl" hidden>' + oN("tien", "Số tiền XLRR") + oN("maKH", "Mã khách hàng") + oN("canBo", "Cán bộ") + oN("donVi", "Đơn vị") + oN("tenKH", "Tên khách hàng") + oN("lyDo", "Lý do vào nhóm 5") + oN("yeuCau", "Yêu cầu của Hội đồng XLRR") + '</span><button class="btn sm" id="trlThem">Lưu thông báo</button></div><p class="muted">Đơn vị tính: đồng. Nghị định 156: “Số phải trích” là cột dự phòng phải trích bổ sung. Số lưu trong cau_hinh.json của thư mục dữ liệu, không nằm trên trang web.</p></details>'
     }
     n.innerHTML = h;
+    trlXLBang(R);
     a("#trlAnh", n).addEventListener("click", tlAnh);
     a("#trlXls", n).addEventListener("click", function() {
       var cot = function(m) {
