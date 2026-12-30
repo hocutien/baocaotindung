@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.49, 30/12/2026 10:55)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.50, 30/12/2026 11:43)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -279,7 +279,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.49 · 30/12/2026 10:55</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.50 · 30/12/2026 11:43</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -316,7 +316,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.49", "luc": "30/12/2026 10:55"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.50", "luc": "30/12/2026 11:43"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -1307,6 +1307,10 @@ function(n) {
       ten: "GLST80 – Dự thu trên 6 tháng bị loại",
       req: 0
     }, {
+      k: "gl749005",
+      ten: "glcb06 TK 749005 – Phí ủy thác đại lý ABIC",
+      req: 0
+    }, {
       k: "a1th",
       ten: "1A-TH – Phân loại nợ và trích lập (tổng hợp)",
       req: 0
@@ -1337,6 +1341,7 @@ function(n) {
       mis81: "MIS màn hình mis81 – Báo cáo tiền gửi, lọc loại TK số đẹp (có cột Account Number, Employee Number, Employee Name). Dùng để biết nhân viên ghi nhận từng số đẹp. Nên xuất đủ cả loại 236 và 238 để khớp hết dbca03.",
       glcb41: "IPCAS glcb41 – Cân đối tài khoản tại ngày cần tính (có cột Acctcd, afterbal_dr, afterbal_cr). Đặt tên có ngày, ví dụ glcb41 2026.12.25.XLS.",
       glst80: "IPCAS glst80 – Dự thu trên 6 tháng (có cột refno, adjamt, monthcnt). Có file cùng tháng với cân đối thì dùng số này trước, không tính từ sao kê. Đặt tên có ngày, ví dụ glst80 2026.12.26.XLS.",
+      gl749005: "IPCAS glcb06 – Sổ chi tiết TK 749005 (thu điều tiết nội bộ), khoảng ngày 01/01 → ngày cân đối. Công cụ lọc các dòng có chữ ABIC trong cột remark: hoa hồng và hỗ trợ bảo hiểm do chi nhánh loại I chuyển về.",
       a1th: "IPCAS 1A tổng hợp (có cột chitieu, duno, dunotrichduphong, sophaitrich). Trong file không có ngày nên đặt tên có ngày số liệu, ví dụ 1A-TH 2026.12.29.XLS.",
       luongKH: "Báo cáo lương kế hoạch của năm (sheet TONG HSL có tổng hệ số V1, V2 theo chi nhánh). Chỉ cần nạp lại khi có bản mới.",
       param: "File VBA_BAO_CAO (có sheet CHI TIEU). Chỉ cần nạp 1 lần để chép chỉ tiêu vào công cụ; sau đó sửa trực tiếp trong Cài đặt."
@@ -1361,6 +1366,7 @@ function(n) {
       mis81: "Gán số đẹp cho nhân viên/cán bộ",
       glcb41: "Tính số tháng lương, chỉ tiêu kế hoạch chi nhánh",
       glst80: "Số loại dự thu trên 6 tháng theo báo cáo hệ thống",
+      gl749005: "Tách phí ABIC từ thu điều tiết nội bộ sang dòng Ủy thác và đại lý",
       a1th: "Số dự phòng phải trích, còn lại, còn thiếu theo nhóm nợ",
       luongKH: "Tổng hệ số V1, V2 và mức lương để tính số tháng lương"
     },
@@ -1390,7 +1396,7 @@ function(n) {
         i = function(n) {
           return c.indexOf(n) >= 0
         };
-      return /^1ath/.test(a) || i("dunotrichduphong") && i("sophaitrich") ? "a1th" : /glst80/.test(a) || i("adjamt") && i("monthcnt") ? "glst80" : /glcb41/.test(a) || i("acctcd") && (i("afterbal_dr") || i("afterbal dr")) ? "glcb41" : /luongkehoach/.test(a) ? "luongKH" : /mis81|sodep/.test(a) || i("employee number") ? "mis81" : /dbca03|dpca03/.test(a) || i("newacctno") && i("net") ? "dbca03" : /cdis11/.test(a) || i("crdid") && i("custno") ? "cdis11" : /lnaq37/.test(a) ? "" : /790002/.test(a) ? "gl790002" : /79000[5-7]|glcb06lai|laixlrr|glcb06th/.test(a) ? "glLai" : /lnlr20/.test(a) ? "lnlr20" : /lnwc02/.test(a) ? "lnwc02" : /lnaq49/.test(a) || i("tl_cic") || i("bkcd") && i("cicno") ? "lnaq49" : /lnpd01/.test(a) || i("pstprcp") || i("psttpcd") ? "lnpd01" : i("hd_vay") && i("phi") || i("hd vay") && (i("tong phi") || i("phi")) || /batd|abic|baoan/.test(a) && !i("dsbsbal") ? "batd" : i("dsbsbal") && i("ofcno") ? "saoke" : i("custseq") && (i("bsccyconvamt") || i("refrno")) ? "the" : /cocau/.test(a) || i("dsbsno") && i("amt") && i("apprno") ? "coCau" : /nothe|duno?the|thetd/.test(a) ? "the" : /saoke|duno/.test(a) ? "saoke" : /\.xlsm$/i.test(n) || /vbabaocao/.test(a) ? "param" : ""
+      return /^1ath/.test(a) || i("dunotrichduphong") && i("sophaitrich") ? "a1th" : /749005/.test(a) ? "gl749005" : /glst80/.test(a) || i("adjamt") && i("monthcnt") ? "glst80" : /glcb41/.test(a) || i("acctcd") && (i("afterbal_dr") || i("afterbal dr")) ? "glcb41" : /luongkehoach/.test(a) ? "luongKH" : /mis81|sodep/.test(a) || i("employee number") ? "mis81" : /dbca03|dpca03/.test(a) || i("newacctno") && i("net") ? "dbca03" : /cdis11/.test(a) || i("crdid") && i("custno") ? "cdis11" : /lnaq37/.test(a) ? "" : /790002/.test(a) ? "gl790002" : /79000[5-7]|glcb06lai|laixlrr|glcb06th/.test(a) ? "glLai" : /lnlr20/.test(a) ? "lnlr20" : /lnwc02/.test(a) ? "lnwc02" : /lnaq49/.test(a) || i("tl_cic") || i("bkcd") && i("cicno") ? "lnaq49" : /lnpd01/.test(a) || i("pstprcp") || i("psttpcd") ? "lnpd01" : i("hd_vay") && i("phi") || i("hd vay") && (i("tong phi") || i("phi")) || /batd|abic|baoan/.test(a) && !i("dsbsbal") ? "batd" : i("dsbsbal") && i("ofcno") ? "saoke" : i("custseq") && (i("bsccyconvamt") || i("refrno")) ? "the" : /cocau/.test(a) || i("dsbsno") && i("amt") && i("apprno") ? "coCau" : /nothe|duno?the|thetd/.test(a) ? "the" : /saoke|duno/.test(a) ? "saoke" : /\.xlsm$/i.test(n) || /vbabaocao/.test(a) ? "param" : ""
     },
     loadCoCau: function(n) {
       var e = {};
@@ -3571,9 +3577,9 @@ function() {
           }).length;
           break;
         case "gl":
-          var ct = ((dong[0] || {}).acctnm || "").match(/^7900(02|05|06|07)\(/),
+          var ct = ((dong[0] || {}).acctnm || "").match(/^(7900(?:02|05|06|07)|749005)\(/),
             m = String((dong[0] || {}).inqdate || "").match(/(\d\d)\/(\d\d)\/(\d{4})\)/);
-          kq.loai = ct ? "02" === ct[1] ? "gl790002" : "glLai" : "bo", kq.tk = ct ? "7900" + ct[1] : "";
+          kq.loai = ct ? "790002" === ct[1] ? "gl790002" : "749005" === ct[1] ? "gl749005" : "glLai" : "bo", kq.tk = ct ? ct[1] : "";
           kq.ngay = m ? new Date(+m[3], m[2] - 1, +m[1]) : lon(["tran_time"])
       }
       return kq
@@ -3582,7 +3588,7 @@ function() {
     nho: null,
     cua: async function(f) {
       if (!ND.nho) try {
-        ND.nho = JSON.parse(localStorage.getItem("tdt_nd3") || "{}")
+        ND.nho = JSON.parse(localStorage.getItem("tdt_nd4") || "{}")
       } catch (n) {
         ND.nho = {}
       }
@@ -3606,7 +3612,7 @@ function() {
           delete ND.nho[n]
         });
         try {
-          localStorage.setItem("tdt_nd3", JSON.stringify(ND.nho))
+          localStorage.setItem("tdt_nd4", JSON.stringify(ND.nho))
         } catch (n) {}
       }
       return {
@@ -3910,7 +3916,7 @@ function() {
             o.files[n] = $(n).map(function(n) {
               return n.file
             })
-          }), ["coCau", "lnaq49", "lnpd01", "gl790002", "cdis11", "dbca03", "mis81", "glcb41", "glst80", "a1th", "luongKH"].forEach(function(n) {
+          }), ["coCau", "lnaq49", "lnpd01", "gl790002", "cdis11", "dbca03", "mis81", "glcb41", "glst80", "gl749005", "a1th", "luongKH"].forEach(function(n) {
             var t = $(n);
             t.length && (o.files[n] = t[0].file)
           });
@@ -3933,7 +3939,7 @@ function() {
         return x.file !== o.files.glcb41 && hn(o.files.glcb41) && x.date < hn(o.files.glcb41).date && hn(o.files.glcb41).date - x.date < 8 * 864e5 && ngayNay(x.date).replace(/-/g, "") > ((o.cfg.luong || {}).LAI_NGAY || 0)
       }).map(function(x) {
         return x.file
-      }), o.files.glcb41, o.files.glst80, o.files.a1th, o.files.luongKH));
+      }), o.files.glcb41, o.files.glst80, o.files.gl749005, o.files.a1th, o.files.luongKH));
       tlKq.loi.length && (o.sharedMsg = (o.sharedMsg ? o.sharedMsg + " · " : "") + "⚠ Tính lương: " + tlKq.loi.join("; "));
       var k = e.TYPES.filter(function(n) {
           return n.req && !P(n.k)
@@ -4282,6 +4288,7 @@ function() {
         return d(f, f ? "Cùng tháng" : "Khác tháng số liệu");
       case "glcb41":
       case "glst80":
+      case "gl749005":
       case "a1th":
       case "gl790002":
       case "glLai":
@@ -5458,6 +5465,57 @@ function() {
     throw new Error("không đúng mẫu GLST80 (thiếu cột refno, adjamt, monthcnt)")
   }
 
+  // Sổ chi tiết TK 749005 (glcb06) -> {tu, den, ds: [[ngày, "HH" hoa hồng / "HT" hỗ trợ, tiền]] các dòng ABIC, ps: {ngày: tổng phát sinh}}
+  function tlDoc749(A) {
+    for (var r = 0; r < Math.min(10, A.length); r++) {
+      var H = A[r].map(function(x) {
+          return String(x).trim().toLowerCase()
+        }),
+        k = ["tran_time", "dramt", "cramt", "remark", "acctnm", "inqdate"].map(function(x) {
+          return H.indexOf(x)
+        });
+      if (Math.min.apply(null, k) >= 0) {
+        var ds = A.slice(r + 1).filter(function(d) {
+            return /^749005/.test(String(d[k[4]]).trim())
+          }),
+          ky = ds.length ? String(ds[0][k[5]]).match(/(\d\d)\/(\d\d)\/(\d{4})\D+(\d\d)\/(\d\d)\/(\d{4})/) : null,
+          kq = {
+            ds: [],
+            ps: {}
+          };
+        if (!ky) throw new Error("không phải sổ chi tiết TK 749005");
+        kq.tu = ky[3] + "-" + ky[2] + "-" + ky[1], kq.den = ky[6] + "-" + ky[5] + "-" + ky[4];
+        ds.forEach(function(d) {
+          var x = d[k[0]],
+            ng = ngayNay("number" == typeof x || /^\d{5}(\.\d+)?$/.test(x) ? ND.d(+x) : t.toDate(x)),
+            tien = tlSo(d[k[2]]) - tlSo(d[k[1]]),
+            m = String(d[k[3]]);
+          kq.ps[ng] = (kq.ps[ng] || 0) + tien, /abic/i.test(m) && kq.ds.push([ng, /hoa h/i.test(m) ? "HH" : "HT", tien])
+        });
+        return kq
+      }
+    }
+    throw new Error("không đúng mẫu glcb06 (thiếu cột tran_time, dramt, cramt, remark, acctnm, inqdate)")
+  }
+
+  // Phí ABIC từ đầu năm đến ngày cân đối. null = chưa có sổ 749005 của năm đó, hoặc sổ không xuất từ 01/01
+  function tlAbic(g) {
+    var x = (o.cfg.luongSL || {}).AB;
+    if (!g || !x || !x.ds || x.tu !== g.ngay.slice(0, 4) + "-01-01" || x.den.slice(0, 4) !== g.ngay.slice(0, 4)) return null;
+    var kq = {
+        HH: 0,
+        HT: 0
+      },
+      ps = Object.keys(x.ps).reduce(function(s, n) {
+        return n <= g.ngay ? s + x.ps[n] : s
+      }, 0);
+    x.ds.forEach(function(d) {
+      d[0] <= g.ngay && (kq[d[1]] += d[2])
+    });
+    kq.tong = kq.HH + kq.HT, kq.den = x.den, kq.lech = (g.tk["749005"] ? g.tk["749005"][1] - g.tk["749005"][0] : 0) - ps;
+    return kq
+  }
+
   // 1A tổng hợp -> [[chỉ tiêu, dư nợ, dư nợ tính trích, số phải trích]]
   function tlDoc1A(A) {
     for (var r = 0; r < Math.min(10, A.length); r++) {
@@ -5561,7 +5619,7 @@ function() {
   }
 
   function tlChon(k) { // chọn file ở mục Nạp dữ liệu
-    "glcb41" !== k && "glst80" !== k && "a1th" !== k && "luongKH" !== k || !o.files[k] || tlNap([o.files[k]], !0, k).then(function(x) {
+    "glcb41" !== k && "glst80" !== k && "gl749005" !== k && "a1th" !== k && "luongKH" !== k || !o.files[k] || tlNap([o.files[k]], !0, k).then(function(x) {
       j(x.loi.length ? "Không đọc được " + x.loi.join("; ") : "Đã đọc: " + D(x.kq.join(", ")) + ". Xem ở nhóm Tài chính.", x.loi.length ? "err" : "ok")
     })
   }
@@ -5610,6 +5668,10 @@ function() {
             mt: f.lastModified,
             ds: tlDoc1A(await Y(f))
           }, ch = !0, kq.push("1A tổng hợp " + t.fmtDate(d))
+        } else if ("gl749005" === (await ND.cua(f)).loai || "gl749005" === loai) {
+          y = tlDoc749(await Y(f)); // ngày số liệu nằm trong nội dung (cột inqdate)
+          if (cu = C.luongSL.AB, !tay && cu && (cu.den > y.den || cu.den === y.den && cu.ten === f.name && cu.mt === f.lastModified)) continue;
+          y.ngay = y.den, y.ten = f.name, y.mt = f.lastModified, C.luongSL.AB = y, ch = !0, kq.push("sổ TK 749005 đến " + y.den.split("-").reverse().join("/") + ", " + y.ds.length + " dòng ABIC")
         } else if ("glst80" === (await ND.cua(f)).loai || /glst80/i.test(f.name.replace(/[\s_\-.]/g, "")) || "glst80" === loai) {
           if (cu = C.luongSL.DT80, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified)) continue;
           C.luongSL.DT80 = {
@@ -5901,7 +5963,8 @@ function() {
     [1, ["thu gốc"], "Mẫu 06a/QTKTC, ghi chú cột 5 (TK 790002)"],
     [1, ["thu lãi"], "Mẫu 06a/QTKTC, ghi chú cột 6 (TK 790005, 790006, 790007)"],
     [2, ["tổng doanh thu phí dịch vụ"], "Kế hoạch: VB 229, Phụ lục 01 mục 3. Cách xét: VB 1616, phần cách tính mục 4 (theo tổng thu dịch vụ). Tài khoản: theo báo cáo hệ thống DTDV01, văn bản không liệt kê"],
-    [2, ["thanh toán trong nước", "dịch vụ kiều hối", "dịch vụ thẻ", "e-banking", "ủy thác và đại lý", "ngân quỹ", "thu khác", "thu ròng ngoại hối"], "Kế hoạch: VB 229, Phụ lục 01 mục 3a. Tài khoản: theo báo cáo hệ thống DTDV01, văn bản không liệt kê"],
+    [2, ["thanh toán trong nước", "dịch vụ kiều hối", "dịch vụ thẻ", "e-banking", "ngân quỹ", "thu khác", "thu ròng ngoại hối"], "Kế hoạch: VB 229, Phụ lục 01 mục 3a. Tài khoản: theo báo cáo hệ thống DTDV01, văn bản không liệt kê"],
+    [2, ["ủy thác và đại lý"], "Kế hoạch: VB 229, Phụ lục 01 mục 3a. Thực hiện: phí ABIC do chi nhánh loại I điều tiết về, theo sổ chi tiết TK 749005. Báo cáo DTDV01 để 0 và gộp khoản này vào thu/chi điều tiết nội bộ"],
     [2, ["trong đó: hoa hồng đại lý"], "Theo báo cáo hệ thống DTDV01, văn bản không liệt kê tài khoản"],
     [2, ["thu/chi điều tiết nội bộ"], "Kế hoạch: VB 229, Phụ lục 01 mục 3b. Tài khoản: theo báo cáo hệ thống DTDV01, văn bản không liệt kê"],
     [2, ["thu bảo lãnh (không tính vào dịch vụ)"], "Báo cáo hệ thống DTDV01 không gồm TK 704; văn bản không nói đến"],
@@ -5951,6 +6014,10 @@ function() {
     return tlLe(x / 1e9, 2) + " tỷ"
   }
 
+  function T9(x) { // 1234567 -> "1.234.567"
+    return Math.round(x).toLocaleString("vi-VN")
+  }
+
   function tlChiTieu(R) { // [stt, tên, đvt, kế hoạch, thực hiện, loại, nguồn, năm trước]
     // loại: 1 = càng cao càng tốt, 2 = mức tối đa, 0 = tham khảo, 3 = như 1 nhưng % hoàn thành tính theo phần tăng so với năm trước
     var no = R.no,
@@ -5990,6 +6057,8 @@ function() {
       g3 = g && 5 <= g.v, // bản đọc cũ chưa có TK 749005, 849005, 631101
       dvNH = co("72") - no("82") + co("631101") - no("631101"),
       dvDT = co("749005") - no("849005"), // chỉ phần thu hộ phí dịch vụ; không trừ 849002, 849003
+      ab = g3 ? tlAbic(g) : null, // phí ABIC nằm trong 749005: đưa sang dòng Ủy thác và đại lý thì trừ ở dòng điều tiết, tổng không đổi
+      abGhi = ab ? (ab.den < g.ngay ? ". Sổ mới đến " + ab.den.split("-").reverse().join("/") : "") + (Math.abs(ab.lech) >= 1 ? ". Sổ lệch cân đối " + T9(ab.lech) + " đồng, nên xuất lại" : "") : "",
       dvTN = cong(TLNH.TN),
       dvKH = cong(TLNH.KH),
       dvTHE = cong(TLNH.THE),
@@ -6028,11 +6097,11 @@ function() {
       ["", "Dịch vụ kiều hối", "tỷ đồng", p("DV_KH"), g ? ty(dvKH) : null, 1, "TK 711034"],
       ["", "Dịch vụ thẻ", "tỷ đồng", p("DV_THE"), g ? ty(dvTHE) : null, 1, "TK 711015 đến 711031, 711051, 711052, 711059"],
       ["", "E-Banking", "tỷ đồng", p("DV_EB"), g ? ty(dvEB) : null, 1, "TK 711036 đến 711039"],
-      ["", "Ủy thác và đại lý", "tỷ đồng", p("DV_UT"), g ? 0 : null, 1, "Báo cáo DTDV01 để 0; hoa hồng đại lý TK 711098 nằm ở Thanh toán trong nước"],
+      ["", "Ủy thác và đại lý", "tỷ đồng", p("DV_UT"), ab ? ty(ab.tong) : null, 1, ab ? "Phí ABIC trong TK 749005: hoa hồng " + T9(ab.HH) + " đồng, hỗ trợ " + T9(ab.HT) + " đồng" + abGhi : "Cần nạp sổ chi tiết glcb06 TK 749005 từ 01/01 để tách phí ABIC"],
       ["", "Ngân quỹ", "tỷ đồng", p("DV_NQ"), g ? ty(co("713")) : null, 1, "TK 713"],
       ["", "Thu khác", "tỷ đồng", p("DV_KHAC"), g ? ty(co("71") - co("713") - dvTN - dvKH - dvTHE - dvEB) : null, 1, "Phần còn lại của TK 71"],
       ["", "Thu ròng ngoại hối", "tỷ đồng", p("DV_NH"), g3 ? ty(dvNH) : null, 1, "TK 72 - TK 82, cộng/trừ chênh lệch tỷ giá TK 631101"],
-      ["", "Thu/chi điều tiết nội bộ", "tỷ đồng", p("DV_DT"), g3 ? ty(dvDT) : null, 1, "TK 749005 - TK 849005 (thu hộ phí dịch vụ)"],
+      ["", "Thu/chi điều tiết nội bộ", "tỷ đồng", p("DV_DT"), g3 ? ty(dvDT - (ab ? ab.tong : 0)) : null, 1, ab ? "TK 749005 - TK 849005, đã trừ phí ABIC đưa sang Ủy thác và đại lý" : "TK 749005 - TK 849005 (thu hộ phí dịch vụ), còn gồm phí ABIC vì chưa có sổ chi tiết TK 749005"],
       ["", "Thu bảo lãnh (không tính vào dịch vụ)", "tỷ đồng", null, g ? ty(co("704")) : null, 0, "TK 704. Không tính vào thu dịch vụ"],
       ["10", "Thẻ tín dụng mở mới", "thẻ", p("KH_THE"), T && P("cdis11") ? T.theMo : null, 1, P("cdis11") ? "cdis11" + (hn(o.files.cdis11) ? " ngày " + t.fmtDate(hn(o.files.cdis11).date) : "") + ", thẻ Issued" : "Cần nạp file cdis11"]
     ].map(function(r) {
