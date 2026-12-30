@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.47, 30/12/2026 10:18)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.48, 30/12/2026 10:24)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -279,7 +279,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.47 · 30/12/2026 10:18</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.48 · 30/12/2026 10:24</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -316,7 +316,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.47", "luc": "30/12/2026 10:18"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.48", "luc": "30/12/2026 10:24"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -1307,6 +1307,10 @@ function(n) {
       ten: "GLST80 – Dự thu trên 6 tháng bị loại",
       req: 0
     }, {
+      k: "a1th",
+      ten: "1A-TH – Phân loại nợ và trích lập (tổng hợp)",
+      req: 0
+    }, {
       k: "luongKH",
       ten: "Báo cáo lương kế hoạch",
       req: 0
@@ -1333,6 +1337,7 @@ function(n) {
       mis81: "MIS màn hình mis81 – Báo cáo tiền gửi, lọc loại TK số đẹp (có cột Account Number, Employee Number, Employee Name). Dùng để biết nhân viên ghi nhận từng số đẹp. Nên xuất đủ cả loại 236 và 238 để khớp hết dbca03.",
       glcb41: "IPCAS glcb41 – Cân đối tài khoản tại ngày cần tính (có cột Acctcd, afterbal_dr, afterbal_cr). Đặt tên có ngày, ví dụ glcb41 2026.12.25.XLS.",
       glst80: "IPCAS glst80 – Dự thu trên 6 tháng (có cột refno, adjamt, monthcnt). Có file cùng tháng với cân đối thì dùng số này trước, không tính từ sao kê. Đặt tên có ngày, ví dụ glst80 2026.12.26.XLS.",
+      a1th: "IPCAS 1A tổng hợp (có cột chitieu, duno, dunotrichduphong, sophaitrich). Trong file không có ngày nên đặt tên có ngày số liệu, ví dụ 1A-TH 2026.12.29.XLS.",
       luongKH: "Báo cáo lương kế hoạch của năm (sheet TONG HSL có tổng hệ số V1, V2 theo chi nhánh). Chỉ cần nạp lại khi có bản mới.",
       param: "File VBA_BAO_CAO (có sheet CHI TIEU). Chỉ cần nạp 1 lần để chép chỉ tiêu vào công cụ; sau đó sửa trực tiếp trong Cài đặt."
     },
@@ -1356,6 +1361,7 @@ function(n) {
       mis81: "Gán số đẹp cho nhân viên/cán bộ",
       glcb41: "Tính số tháng lương, chỉ tiêu kế hoạch chi nhánh",
       glst80: "Số loại dự thu trên 6 tháng theo báo cáo hệ thống",
+      a1th: "Số dự phòng phải trích, còn lại, còn thiếu theo nhóm nợ",
       luongKH: "Tổng hệ số V1, V2 và mức lương để tính số tháng lương"
     },
     dateFromName: function(n) {
@@ -1384,7 +1390,7 @@ function(n) {
         i = function(n) {
           return c.indexOf(n) >= 0
         };
-      return /glst80/.test(a) || i("adjamt") && i("monthcnt") ? "glst80" : /glcb41/.test(a) || i("acctcd") && (i("afterbal_dr") || i("afterbal dr")) ? "glcb41" : /luongkehoach/.test(a) ? "luongKH" : /mis81|sodep/.test(a) || i("employee number") ? "mis81" : /dbca03|dpca03/.test(a) || i("newacctno") && i("net") ? "dbca03" : /cdis11/.test(a) || i("crdid") && i("custno") ? "cdis11" : /lnaq37/.test(a) ? "" : /790002/.test(a) ? "gl790002" : /79000[5-7]|glcb06lai|laixlrr|glcb06th/.test(a) ? "glLai" : /lnlr20/.test(a) ? "lnlr20" : /lnwc02/.test(a) ? "lnwc02" : /lnaq49/.test(a) || i("tl_cic") || i("bkcd") && i("cicno") ? "lnaq49" : /lnpd01/.test(a) || i("pstprcp") || i("psttpcd") ? "lnpd01" : i("hd_vay") && i("phi") || i("hd vay") && (i("tong phi") || i("phi")) || /batd|abic|baoan/.test(a) && !i("dsbsbal") ? "batd" : i("dsbsbal") && i("ofcno") ? "saoke" : i("custseq") && (i("bsccyconvamt") || i("refrno")) ? "the" : /cocau/.test(a) || i("dsbsno") && i("amt") && i("apprno") ? "coCau" : /nothe|duno?the|thetd/.test(a) ? "the" : /saoke|duno/.test(a) ? "saoke" : /\.xlsm$/i.test(n) || /vbabaocao/.test(a) ? "param" : ""
+      return /^1ath/.test(a) || i("dunotrichduphong") && i("sophaitrich") ? "a1th" : /glst80/.test(a) || i("adjamt") && i("monthcnt") ? "glst80" : /glcb41/.test(a) || i("acctcd") && (i("afterbal_dr") || i("afterbal dr")) ? "glcb41" : /luongkehoach/.test(a) ? "luongKH" : /mis81|sodep/.test(a) || i("employee number") ? "mis81" : /dbca03|dpca03/.test(a) || i("newacctno") && i("net") ? "dbca03" : /cdis11/.test(a) || i("crdid") && i("custno") ? "cdis11" : /lnaq37/.test(a) ? "" : /790002/.test(a) ? "gl790002" : /79000[5-7]|glcb06lai|laixlrr|glcb06th/.test(a) ? "glLai" : /lnlr20/.test(a) ? "lnlr20" : /lnwc02/.test(a) ? "lnwc02" : /lnaq49/.test(a) || i("tl_cic") || i("bkcd") && i("cicno") ? "lnaq49" : /lnpd01/.test(a) || i("pstprcp") || i("psttpcd") ? "lnpd01" : i("hd_vay") && i("phi") || i("hd vay") && (i("tong phi") || i("phi")) || /batd|abic|baoan/.test(a) && !i("dsbsbal") ? "batd" : i("dsbsbal") && i("ofcno") ? "saoke" : i("custseq") && (i("bsccyconvamt") || i("refrno")) ? "the" : /cocau/.test(a) || i("dsbsno") && i("amt") && i("apprno") ? "coCau" : /nothe|duno?the|thetd/.test(a) ? "the" : /saoke|duno/.test(a) ? "saoke" : /\.xlsm$/i.test(n) || /vbabaocao/.test(a) ? "param" : ""
     },
     loadCoCau: function(n) {
       var e = {};
@@ -3309,6 +3315,7 @@ function() {
       ["lnpd01", ["pstprcp", "psttpcd"]],
       ["glcb41", ["acctcd", "afterbal_dr"]],
       ["glst80", ["refno", "adjamt", "monthcnt"]],
+      ["a1th", ["chitieu", "dunotrichduphong", "sophaitrich"]],
       ["gl", ["tran_time", "cramt", "refno"]],
       ["lnlr20", ["maxlrr", "dugochientai"]],
       ["lnwc02", ["wccolacmprcp", "wcprcp"]],
@@ -3543,7 +3550,7 @@ function() {
     nho: null,
     cua: async function(f) {
       if (!ND.nho) try {
-        ND.nho = JSON.parse(localStorage.getItem("tdt_nd2") || "{}")
+        ND.nho = JSON.parse(localStorage.getItem("tdt_nd3") || "{}")
       } catch (n) {
         ND.nho = {}
       }
@@ -3567,7 +3574,7 @@ function() {
           delete ND.nho[n]
         });
         try {
-          localStorage.setItem("tdt_nd2", JSON.stringify(ND.nho))
+          localStorage.setItem("tdt_nd3", JSON.stringify(ND.nho))
         } catch (n) {}
       }
       return {
@@ -3871,7 +3878,7 @@ function() {
             o.files[n] = $(n).map(function(n) {
               return n.file
             })
-          }), ["coCau", "lnaq49", "lnpd01", "gl790002", "cdis11", "dbca03", "mis81", "glcb41", "glst80", "luongKH"].forEach(function(n) {
+          }), ["coCau", "lnaq49", "lnpd01", "gl790002", "cdis11", "dbca03", "mis81", "glcb41", "glst80", "a1th", "luongKH"].forEach(function(n) {
             var t = $(n);
             t.length && (o.files[n] = t[0].file)
           });
@@ -3894,7 +3901,7 @@ function() {
         return x.file !== o.files.glcb41 && hn(o.files.glcb41) && x.date < hn(o.files.glcb41).date && hn(o.files.glcb41).date - x.date < 8 * 864e5 && ngayNay(x.date).replace(/-/g, "") > ((o.cfg.luong || {}).LAI_NGAY || 0)
       }).map(function(x) {
         return x.file
-      }), o.files.glcb41, o.files.glst80, o.files.luongKH));
+      }), o.files.glcb41, o.files.glst80, o.files.a1th, o.files.luongKH));
       tlKq.loi.length && (o.sharedMsg = (o.sharedMsg ? o.sharedMsg + " · " : "") + "⚠ Tính lương: " + tlKq.loi.join("; "));
       var k = e.TYPES.filter(function(n) {
           return n.req && !P(n.k)
@@ -4243,6 +4250,7 @@ function() {
         return d(f, f ? "Cùng tháng" : "Khác tháng số liệu");
       case "glcb41":
       case "glst80":
+      case "a1th":
       case "gl790002":
       case "glLai":
       case "lnwc02":
@@ -5418,6 +5426,30 @@ function() {
     throw new Error("không đúng mẫu GLST80 (thiếu cột refno, adjamt, monthcnt)")
   }
 
+  // 1A tổng hợp -> [[chỉ tiêu, dư nợ, dư nợ tính trích, số phải trích]]
+  function tlDoc1A(A) {
+    for (var r = 0; r < Math.min(10, A.length); r++) {
+      var H = A[r].map(function(x) {
+          return String(x).trim().toLowerCase()
+        }),
+        k = ["chitieu", "duno", "dunotrichduphong", "sophaitrich"].map(function(x) {
+          return H.indexOf(x)
+        });
+      if (Math.min.apply(null, k) >= 0) {
+        var ds = A.slice(r + 1).filter(function(d) {
+          return String(d[k[0]]).trim()
+        }).map(function(d) {
+          return [String(d[k[0]]).trim(), tlSo(d[k[1]]), tlSo(d[k[2]]), tlSo(d[k[3]])]
+        });
+        if (!ds.some(function(d) {
+            return /^1\//.test(d[0]) && d[1] > 0
+          })) throw new Error("file 1A tổng hợp không có số liệu");
+        return ds
+      }
+    }
+    throw new Error("không đúng mẫu 1A tổng hợp (thiếu cột chitieu, duno, dunotrichduphong, sophaitrich)")
+  }
+
   // GLST80 dùng được khi cùng tháng với số liệu đang xem (ngay dạng năm-tháng-ngày). Đây là căn cứ số 1, có thì không tính từ sao kê
   function tlCo80(ngay) {
     var x = (o.cfg.luongSL || {}).DT80;
@@ -5497,7 +5529,7 @@ function() {
   }
 
   function tlChon(k) { // chọn file ở mục Nạp dữ liệu
-    "glcb41" !== k && "glst80" !== k && "luongKH" !== k || !o.files[k] || tlNap([o.files[k]], !0, k).then(function(x) {
+    "glcb41" !== k && "glst80" !== k && "a1th" !== k && "luongKH" !== k || !o.files[k] || tlNap([o.files[k]], !0, k).then(function(x) {
       j(x.loi.length ? "Không đọc được " + x.loi.join("; ") : "Đã đọc: " + D(x.kq.join(", ")) + ". Xem ở nhóm Tài chính.", x.loi.length ? "err" : "ok")
     })
   }
@@ -5538,6 +5570,14 @@ function() {
           TLP.concat(TLPD).forEach(function(p) {
             "number" == typeof y[p[0]] && isFinite(y[p[0]]) && !(/^LAI_/.test(p[0]) && null != C.luong[p[0]] && laiCu >= (y.LAI_NGAY || 0)) && (tay || null == C.luong[p[0]] && !((C.dauPhu || {})["luong|" + p[0]])) && dat(p[0], y[p[0]])
           }), kq.push("tham số")
+        } else if ("a1th" === (await ND.cua(f)).loai || "a1th" === loai) {
+          if (cu = C.luongSL.A1, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified)) continue;
+          C.luongSL.A1 = {
+            ngay: ngay,
+            ten: f.name,
+            mt: f.lastModified,
+            ds: tlDoc1A(await Y(f))
+          }, ch = !0, kq.push("1A tổng hợp " + t.fmtDate(d))
         } else if ("glst80" === (await ND.cua(f)).loai || /glst80/i.test(f.name.replace(/[\s_\-.]/g, "")) || "glst80" === loai) {
           if (cu = C.luongSL.DT80, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified)) continue;
           C.luongSL.DT80 = {
@@ -6500,6 +6540,7 @@ function() {
           truoc: x.so
         })
       }
+      R.con = nguon;
       "CIC" === x.loai ? null != nguon[k] && (nguon[k] += (x.trich || 0) - (x.hoan || 0)) : null != x.phai && (nguon[k] = x.phai);
       them(Object.assign({}, x, {
         dem: dem
@@ -6576,6 +6617,105 @@ function() {
       x.thu = thu, x.mon = mon, T.ds.push(x), T.sau = x.nguonSau, T.kiem = x.kiem, them(T), them(V), them(V.map[c1]), them(G)
     });
     return G
+  }
+
+  // Biểu 1A tổng hợp: số phải trích theo nhóm nợ, số dư dự phòng còn lại, và nối với các thông báo, XLRR
+  function trl1A(R) {
+    var x = (o.cfg.luongSL || {}).A1;
+    if (!x || !x.ds) return null;
+    var muc = 0,
+      nhom = 0,
+      K = {
+        x: x,
+        nhom: [],
+        dp: {}
+      };
+    x.ds.forEach(function(d) {
+      var m = d[0].match(/^(\d)\s*\//),
+        n = d[0].match(/^Nhóm\s*(\d)/i);
+      m && (muc = +m[1], nhom = 0);
+      if (1 === muc) {
+        if (m) K.tong = d[1];
+        else if (n) nhom = +n[1], K.nhom.push({
+          so: nhom,
+          duNo: d[1],
+          tinh: d[2],
+          phai: d[3],
+          ct: []
+        });
+        else if (nhom && /^-/.test(d[0]) && (d[1] || d[3])) K.nhom[K.nhom.length - 1].ct.push({
+          ten: d[0].replace(/^-\s*/, ""),
+          duNo: d[1],
+          tinh: d[2],
+          phai: d[3],
+          rieng: /NĐ 55/.test(d[0]) // dòng "trong đó", đã nằm trong các dòng trên
+        })
+      } else if (3 === muc && m) K.nenChung = d[1];
+      else if (muc >= 4 && muc <= 6) {
+        var q = K.dp[muc] = K.dp[muc] || {};
+        q[m ? "tong" : /cụ thể/i.test(d[0]) ? "cuThe" : "chung"] = d[3]
+      } else 7 === muc && /^Tổng nợ xấu/i.test(d[0]) && (K.noXau = d[3])
+    });
+    if (!K.dp[4] || !K.dp[5] || !K.dp[6]) return null;
+    K.khop = !!R.g && Math.abs(((R.g.tk["21"] || [0])[0] || 0) - K.tong) < 1; // trong file không có ngày: tổng dư nợ bằng TK 21 thì đúng ngày của cân đối
+    var con = R.con || {};
+    if (K.khop && R.coSo && null != con[910]) {
+      K.dau = con[910], K.them910 = K.dp[5].tong - con[910], K.conLai = R.lech - K.them910, K.nd156 = con[156] || 0, K.du = Math.abs(K.conLai + K.nd156) < 1
+    }
+    return K
+  }
+
+  // Các dòng nối: nguồn dự phòng sau thông báo cuối -> 1A -> phần trên cân đối chưa có thông báo
+  function trlNoi1A(K) {
+    return null == K.dau ? [] : [
+      ["Dự phòng Quy chế 910 còn theo các thông báo, sau khi trừ XLRR", K.dau, "Thông báo cuối cùng đã nạp"],
+      ["Dự phòng còn đến thời điểm phân loại theo 1A", K.dp[5].tong, "Mục 5 của biểu 1A"],
+      ["Đã trích ròng thêm theo Quy chế 910, chưa có thông báo", K.them910, "Suy ra: 1A trừ thông báo"],
+      ["Phần còn lại chưa có thông báo", K.conLai, K.du ? K.nd156 ? "Đúng bằng số dự phòng Nghị định 156 còn lại, tức là nhiều khả năng đã hoàn nhập hết" : "Khớp" : "Chưa giải thích được, cần thông báo của kỳ này"],
+      ["Cộng: trên cân đối nhưng chưa có thông báo", K.them910 + K.conLai, "TK 882 − TK 790001 trừ các thông báo", 1]
+    ]
+  }
+
+  function trlVe1A(R, bang, so, ng, the) {
+    var K = trl1A(R),
+      h = "<h3>Số phải trích và số dự phòng còn lại theo biểu 1A</h3>";
+    if (!K) return h + '<p class="muted">Chưa có file 1A tổng hợp. Xuất 1A-TH từ IPCAS, đặt tên có ngày số liệu rồi để vào thư mục số liệu.</p>';
+    var p = K.dp[4],
+      c = K.dp[5],
+      th = K.dp[6],
+      hang = function(z, dam) {
+        var b = function(x) {
+          return dam ? "<b>" + x + "</b>" : x
+        };
+        return '<td class="num">' + b(so(z.duNo)) + '</td><td class="num">' + b(so(z.tinh)) + '</td><td class="num">' + b(so(z.phai)) + "</td>"
+      };
+    h += '<div class="' + (K.khop ? "ngayhd" : "warn") + '">File ' + D(K.x.ten) + (K.khop ? ": tổng dư nợ bằng đúng TK 21 trên cân đối ngày <b>" + ng(R.g.ngay) + "</b>." : ", ngày " + ng(K.x.ngay) + ". Tổng dư nợ không bằng TK 21 trên cân đối" + (R.g ? " ngày " + ng(R.g.ngay) : "") + ", nên hai file có thể khác ngày và không nối với các thông báo.") + "</div>";
+    h += '<div class="kcards">' + the("Tổng số phải trích", tlTy(p.tong), "Cụ thể " + tlTy(p.cuThe) + " · chung " + tlTy(p.chung)) + the("Dự phòng còn lại", tlTy(c.tong), "Cụ thể " + tlTy(c.cuThe) + " · chung " + tlTy(c.chung)) + the(th.tong > 0 ? "Còn phải trích thêm" : "Đang thừa", N(Math.abs(th.tong)) + " đồng", "Số phải trích trừ số còn lại", th.tong > 0 ? "bad" : "good") + (K.tong && null != K.noXau ? the("Nợ xấu nội bảng", tlTy(K.noXau), L(K.noXau / K.tong, 2) + " tổng dư nợ") : "") + "</div>";
+    h += "<h4>Vì sao phải trích: theo nhóm nợ</h4>" + bang(["Nhóm nợ, lý do", "Dư nợ", "Dư nợ tính trích", "Dự phòng cụ thể phải trích"], K.nhom.map(function(z) {
+      return '<tr class="nhom"><td>Nhóm ' + z.so + "</td>" + hang(z) + "</tr>" + z.ct.filter(function(y) {
+        return !y.rieng
+      }).map(function(y) {
+        return '<tr><td style="white-space:normal;padding-left:22px">' + D(y.ten) + "</td>" + hang(y) + "</tr>"
+      }).join("")
+    }).join("") + '<tr class="tong"><td><b>Cộng</b></td>' + hang({
+      duNo: K.tong,
+      tinh: K.nhom.reduce(function(s, z) {
+        return s + z.tinh
+      }, 0),
+      phai: p.cuThe
+    }, 1) + "</tr>");
+    h += "<h4>Phải trích, còn lại, còn thiếu</h4>" + bang(["Loại dự phòng", "Phải trích", "Còn lại", "Còn thiếu"], [
+      ["Dự phòng cụ thể", "cuThe"],
+      ["Dự phòng chung", "chung"],
+      ["Cộng", "tong"]
+    ].map(function(z, i) {
+      return "<tr" + (2 === i ? ' class="tong"' : "") + "><td>" + z[0] + '</td><td class="num">' + so(p[z[1]]) + '</td><td class="num">' + so(c[z[1]]) + '</td><td class="num">' + so(th[z[1]]) + "</td></tr>"
+    }).join(""));
+    var noi = trlNoi1A(K);
+    noi.length && (h += "<h4>Nối 1A với các thông báo và cân đối</h4>" + bang(["Khoản", "Số tiền", "Căn cứ"], noi.map(function(z) {
+      return "<tr" + (z[3] ? ' class="tong"' : "") + '><td style="white-space:normal">' + z[0] + '</td><td class="num">' + so(z[1]) + '</td><td style="white-space:normal">' + z[2] + "</td></tr>"
+    }).join("")));
+    return h + '<div class="note">Còn thiếu là số âm nghĩa là loại đó đang thừa. 1A tổng hợp chỉ có số của cả chi nhánh, không có mã khách hàng, nên chưa chia được cho từng cán bộ.</div>'
   }
 
   function trlKiem(T) { // câu đối chiếu nguồn dự phòng của một thông báo XLRR
@@ -6667,6 +6807,7 @@ function() {
       } else h += '<p class="muted">Chưa có thông báo XLRR trong năm.</p>';
       h += '<div class="note">Dùng dự phòng để XLRR làm giảm nguồn dự phòng, không phải chi phí trích thêm. Thông báo trích lập chỉ ghi tổng chi nhánh, nên phần trích của từng cán bộ cần thêm danh sách trích theo mã khách hàng.</div>'
     }
+    h += trlVe1A(R, bang, so, ng, the);
     if (o.admin) {
       var oN = function(id, ten, kieu) {
         return '<label style="display:inline-block;margin:4px 10px 4px 0">' + ten + '<br><input id="trl_' + id + '" type="' + (kieu || "text") + '" style="width:150px"' + (kieu ? "" : ' inputmode="decimal"') + "></label>"
@@ -6754,7 +6895,51 @@ function() {
           dong: hangTB,
           loai: loaiTB
         }]
-      }], "trich_lap_du_phong_" + (R.g ? xlNgay(t.toDate(R.g.ngay)) : R.nam) + ".xlsx")
+      }].concat(function() {
+        var K = trl1A(R);
+        if (!K) return [];
+        var d = [],
+          l = [],
+          p = K.dp,
+          noi = trlNoi1A(K),
+          them = function(z, ten, k) {
+            d.push([ten, z.duNo, z.tinh, z.phai]), l.push(k)
+          };
+        K.nhom.forEach(function(z) {
+          them(z, "Nhóm " + z.so, "tong"), z.ct.forEach(function(y) {
+            y.rieng || them(y, y.ten, "")
+          })
+        });
+        return [{
+          ten: "1A",
+          tieuDe: "Số phải trích và số dự phòng còn lại theo biểu 1A",
+          phu: ["File " + K.x.ten + (K.khop ? ", tổng dư nợ bằng TK 21 trên cân đối ngày " + ng(R.g.ngay) : ", ngày " + ng(K.x.ngay)) + ". Đơn vị: đồng"],
+          bang: [{
+            tieu: "1. Theo nhóm nợ",
+            cot: cot(["Nhóm nợ, lý do|w|62", "Dư nợ|n|22", "Dư nợ tính trích|n|22", "Phải trích cụ thể|n|40"]),
+            dong: d,
+            loai: l
+          }, {
+            tieu: "2. Phải trích, còn lại, còn thiếu",
+            cot: cot(["Loại dự phòng|w|62", "Phải trích|n|22", "Còn lại|n|22", "Còn thiếu|n|40"]),
+            dong: [
+              ["Dự phòng cụ thể", p[4].cuThe, p[5].cuThe, p[6].cuThe],
+              ["Dự phòng chung", p[4].chung, p[5].chung, p[6].chung],
+              ["Cộng", p[4].tong, p[5].tong, p[6].tong]
+            ],
+            loai: ["", "", "tong"]
+          }].concat(noi.length ? {
+            tieu: "3. Nối 1A với các thông báo và cân đối",
+            cot: cot(["Khoản|w|62", "Số tiền|n|22", "Căn cứ|w|22"]),
+            dong: noi.map(function(z) {
+              return z.slice(0, 3)
+            }),
+            loai: noi.map(function(z) {
+              return z[3] ? "tong" : ""
+            })
+          } : [])
+        }]
+      }()), "trich_lap_du_phong_" + (R.g ? xlNgay(t.toDate(R.g.ngay)) : R.nam) + ".xlsx")
     });
     if (!o.admin) return;
     var luu = function(ds) {
