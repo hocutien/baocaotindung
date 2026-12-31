@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.52, 31/12/2026 15:58)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.53, 31/12/2026 16:19)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -281,7 +281,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.52 · 31/12/2026 15:58</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.53 · 31/12/2026 16:19</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -318,7 +318,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.52", "luc": "31/12/2026 15:58"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.53", "luc": "31/12/2026 16:19"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -5500,7 +5500,7 @@ function() {
         return ["XL_" + x[0] + n + "T", "Cộng thêm khi đạt " + n + " chỉ tiêu nhưng thiếu 1 chỉ tiêu bắt buộc, chi nhánh " + x[1], "s", "tháng", "x"]
       }))
     })), [
-      ["DG_TSC", "Đơn giá Trụ sở chính giao chi nhánh loại I (để so sánh)", "s", "đồng / 1.000 đồng", "x"],
+      ["XL_NO", "Chi nhánh còn nợ dự phòng với Trụ sở chính (0 hết nợ, 1 còn nợ, trống = hiện cả hai mức)", "d", "", "x"],
       ["HS_DLBH", "Hệ số điều chỉnh phí đại lý bảo hiểm khi quyết toán", "s", "lần", "x"]
     ]),
     TLCKH = "421201 421202 421203 423201 423202 423203 423804 423805 425201".split(" "), // tiền gửi có kỳ hạn
@@ -6150,7 +6150,7 @@ function() {
     [1, ["tổng thu nhập", "tổng chi phí", "cộng lại v2 đã chi"], "Mẫu 01/QTKTC, phần A mục I: TK loại 7 - (TK loại 8 - TK 851102)"],
     [1, ["trừ dự thu trên 6 tháng bị loại năm nay"], "Mẫu 01/QTKTC, phần A mục III điểm 1, khớp cột 10 mẫu 05b/QTKTC năm 2026"],
     [1, ["chênh lệch để tính lương"], "Mẫu 01/QTKTC, phần A = I + II - III. Các khoản cộng, trừ khác ở mục II, III có phát sinh thì phải thêm khi quyết toán"],
-    [3, ["đơn giá tỉnh giao (trên 1.000 đồng)"], "Mẫu 01/QTKTC, phần B điểm 6 chỉ ghi \"đơn giá được giao\". VB 23398, phần B mục II.1 là đơn giá Trụ sở chính giao chi nhánh loại I; chưa có văn bản tỉnh giao đơn giá cho chi nhánh loại II"],
+    [3, ["đơn giá tỉnh giao (trên 1.000 đồng)"], "Mẫu 01/QTKTC, phần B điểm 6 chỉ ghi \"đơn giá được giao\". VB 23398, phần B mục II.1 là đơn giá Trụ sở chính giao chi nhánh loại I; đơn giá tỉnh giao do chi nhánh xác nhận ngày 31/12/2026, chưa có văn bản để dẫn"],
     [1, ["quỹ tiền lương theo đơn giá"], "Mẫu 01/QTKTC, phần B điểm 6: phần A x đơn giá được giao"],
     [1, ["quỹ v1 kế hoạch cả năm"], "Mẫu 01/QTKTC, phần B điểm 3. Mẫu còn nhân hệ số hoàn thành công việc, ở đây tính bằng 1"],
     [1, ["quỹ v2 kế hoạch cả năm"], "Mẫu 01/QTKTC, phần B điểm 4"],
@@ -6537,7 +6537,9 @@ function() {
       muc = [
         ["H", "Hết nợ dự phòng với Trụ sở chính"],
         ["C", "Còn nợ dự phòng với Trụ sở chính"]
-      ].map(function(m) {
+      ].filter(function(m) {
+        return null == p("XL_NO") || m[0] === (p("XL_NO") ? "C" : "H")
+      }).map(function(m) {
         var tran = p("XL_" + m[0] + "0"),
           bb = String(p("XL_" + m[0] + "B") || "").split("").map(function(k) {
             return ds[+k - 1]
@@ -6588,7 +6590,9 @@ function() {
             return x.ten + (x.dat ? " đạt" : " chưa đạt")
           }).join(", ") + ". " : "") + (th > m.tong ? "Bị cắt " + tlLe(th - m.tong, 2) + " tháng" : "Số tháng làm ra còn dưới mức tối đa nên không bị cắt")]
         }),
-        loai: ["", ""]
+        loai: muc.map(function() {
+          return ""
+        })
       };
     return {
       ds: ds,
@@ -6637,8 +6641,6 @@ function() {
 
   function tlVeCl7(R, ct, mo, nhapO, the) {
     var X = tlXet7(R, ct),
-      p = R.p,
-      tsc = p("DG_TSC"),
       h = '<p style="margin:8px 0">Theo hướng dẫn 23398/HD-NHNo-TCKT ngày 26/12/2026. Văn bản này đặt mức cho <b>chi nhánh loại I</b>; chưa có văn bản của tỉnh nói áp dụng cho chi nhánh loại II thế nào, nên thẻ này để tham khảo và không làm đổi số tháng ở các thẻ khác.</p>';
     h += '<div class="kcards">' + the("Số chỉ tiêu đạt", X.n + " / 7", X.ds.filter(function(x) {
       return !x.dat
@@ -6648,7 +6650,6 @@ function() {
       return the("Tối đa, " + m.ten.charAt(0).toLowerCase() + m.ten.slice(1), null == m.tong ? "Chưa có số" : tlLe(m.tong, 0) + " tháng", null == m.tong ? "" : tlLe(m.tran, 0) + " + " + tlLe(m.cong, 0) + " tháng", null != m.tong && null != X.th ? X.th > m.tong ? "bad" : "good" : "")
     }).join("") + (null == X.th ? "" : the("Làm ra theo đơn giá", tlLe(X.th, 2) + " tháng", X.pd ? "Phỏng đoán đến 31/12: " + tlLe(X.pd[0].th, 1) + " đến " + tlLe(X.pd[1].th, 1) : "")) + "</div>";
     h += tlHBang(X.bang[0], mo) + tlHBang(X.bang[1], mo);
-    R.cot && null != tsc && tsc !== p("DON_GIA") && (h += '<p class="muted">Đơn giá đang dùng là ' + tlLe(p("DON_GIA"), 0) + ". Văn bản ghi đơn giá " + tlLe(tsc, 0) + " cho chi nhánh loại I; nếu tỉnh giao đúng mức đó thì số tháng làm ra hiện nay là <b>" + tlLe((R.cot.cl * tsc / 1e3 - R.v2) / R.bq, 2) + "</b>. Khi có đơn giá chính thức thì sửa ở thẻ Tham số.</p>");
     return h + tlHGo("Gõ kết quả đánh giá chính thức, mức trần và mức cộng thêm", "x", nhapO)
   }
 
