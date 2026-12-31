@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.53, 31/12/2026 16:19)</title>
+<title>Báo cáo tín dụng – design by 7410-Mạnh Lắm (bản 1.54, 31/12/2026 17:16)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#6b7684;--line:#dde3ea;--pri:#1f4e79;--pri2:#2e6da4;--g1:#006633;--g2:#54987a;--g3:#a8cbba;--r1:#c00000;--r2:#d55454;--r3:#eaa8a8;--good:#0a7a3a;--bad:#c00000;--sub:#deebf7;--tot:#bdd7ee}
 *{box-sizing:border-box}
@@ -281,7 +281,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <header id="top">
  <div class="r1">
   <button class="ib" id="drawerBtn" title="Menu">☰</button>
-  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.53 · 31/12/2026 16:19</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
+  <span class="brand">BC tín dụng</span><button type="button" id="pbNut" title="Bam de xem phien ban va so voi ban tren GitHub">Bản 1.54 · 31/12/2026 17:16</button><span class="mlsig"><span class="mlc">ML</span>design by 7410-Mạnh Lắm</span>
   <nav id="gnav"></nav><span id="crumb"></span>
   <div class="tools">
    <label class="tl" title="So lieu den het ngay (ky cuoi sao ke)">SL <input type="date" id="ngay"></label><label class="tl" title="Ngay tinh qua han, den han (mac dinh = ngay SL + 1, toi da hom nay). So ngay QH = ngay nay - ngay den han - 1, nhu IPCAS">QH <input type="date" id="ngayQH"></label><span id="kyInfo"></span>
@@ -307,7 +307,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
   <div id="bkWarn" class="status" style="background:#fff3cd;border:1px solid #e0b100;color:#5a3d00" hidden></div>
   <div id="status" class="status" hidden></div>
   <div class="panel pane" id="p-data"></div><div class="panel pane" id="p-hd" hidden></div>
-  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-khq" hidden></div><div class="panel pane" id="p-cl7" hidden></div><div class="panel pane" id="p-sdt" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-dt6" hidden></div><div class="panel pane" id="p-trl" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
+  <div class="panel pane" id="p-kpi" hidden></div><div class="panel pane" id="p-tct" hidden></div><div class="panel pane" id="p-pd" hidden></div><div class="panel pane" id="p-ctcn" hidden></div><div class="panel pane" id="p-khq" hidden></div><div class="panel pane" id="p-cl7" hidden></div><div class="panel pane" id="p-tng" hidden></div><div class="panel pane" id="p-sdt" hidden></div><div class="panel pane" id="p-ln" hidden></div><div class="panel pane" id="p-dt6" hidden></div><div class="panel pane" id="p-trl" hidden></div><div class="panel pane" id="p-tsl" hidden></div><div class="panel pane" id="p-xl" hidden></div><div class="panel pane" id="p-batd" hidden></div>
   <div class="panel pane" id="p-thetd" hidden></div><div class="panel pane" id="p-sodep" hidden></div>
   <div class="panel pane" id="p-bd" hidden></div><div class="panel pane" id="p-nx" hidden></div><div class="panel pane" id="p-the" hidden></div>
   <div class="panel pane" id="p-dd" hidden></div><div class="panel pane" id="p-tc" hidden></div>
@@ -318,7 +318,7 @@ td.lnkKH:hover{color:#0b3d91;background:#eef4ff}
 <p id="lockMsg">Nhập mã sử dụng tháng <b id="lockYm"></b></p><input id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" spellcheck="false">
 <label class="lkr"><input type="checkbox" id="lockRem" checked> Nhớ mã trên máy này đến hết tháng</label><button class="btn" id="lockBtn">Mở</button>
 <p class="lkn">Mã đổi mỗi tháng. Liên hệ 7410-Mạnh Lắm để nhận mã.</p></div></div>
-<script id="phienBan" type="application/json">{"ban": "1.53", "luc": "31/12/2026 16:19"}</script>
+<script id="phienBan" type="application/json">{"ban": "1.54", "luc": "31/12/2026 17:16"}</script>
 <script>/* Phiên bản: số và giờ do phat-hanh.py ghi, KHÔNG sửa tay. So với phien-ban.json trên GitHub để biết bản đang mở có phải mới nhất. */
 ! function() {
   "use strict";
@@ -1317,6 +1317,10 @@ function(n) {
       ten: "1A-TH – Phân loại nợ và trích lập (tổng hợp)",
       req: 0
     }, {
+      k: "ngaytinh",
+      ten: "Báo cáo ngày của tỉnh (7400_ngày.tháng.năm)",
+      req: 0
+    }, {
       k: "luongKH",
       ten: "Báo cáo lương kế hoạch",
       req: 0
@@ -1342,6 +1346,7 @@ function(n) {
       dbca03: "IPCAS màn hình dbca03 – phí mở tài khoản thanh toán số đẹp (có newacctno, custseq, net, trdt). Xuất từ 01/01 đến ngày báo cáo. Chỉ tính các dòng net > 0; phí = cột net.",
       mis81: "MIS màn hình mis81 – Báo cáo tiền gửi, lọc loại TK số đẹp (có cột Account Number, Employee Number, Employee Name). Dùng để biết nhân viên ghi nhận từng số đẹp. Nên xuất đủ cả loại 236 và 238 để khớp hết dbca03.",
       glcb41: "IPCAS glcb41 – Cân đối tài khoản tại ngày cần tính (có cột Acctcd, afterbal_dr, afterbal_cr). Đặt tên có ngày, ví dụ glcb41 2026.12.25.XLS.",
+      ngaytinh: "File Excel tỉnh gửi hằng ngày, có các sheet Huy động vốn, Dư nợ, Nợ xấu, Thu dịch vụ, Thu nợ XLRR, TH kết quả. Công cụ chỉ lấy dòng của chi nhánh mình.",
       glst80: "IPCAS glst80 – Dự thu trên 6 tháng (có cột refno, adjamt, monthcnt). Có file cùng tháng với cân đối thì dùng số này trước, không tính từ sao kê. Đặt tên có ngày, ví dụ glst80 2026.12.26.XLS.",
       gl749005: "IPCAS glcb06 – Sổ chi tiết TK 749005 (thu điều tiết nội bộ), khoảng ngày 01/01 → ngày cân đối. Công cụ lọc các dòng có chữ ABIC trong cột remark: hoa hồng và hỗ trợ bảo hiểm do chi nhánh loại I chuyển về.",
       a1th: "IPCAS 1A tổng hợp (có cột chitieu, duno, dunotrichduphong, sophaitrich). Trong file không có ngày nên đặt tên có ngày số liệu, ví dụ 1A-TH 2026.12.29.XLS.",
@@ -1368,6 +1373,7 @@ function(n) {
       mis81: "Gán số đẹp cho nhân viên/cán bộ",
       glcb41: "Tính số tháng lương, chỉ tiêu kế hoạch chi nhánh",
       glst80: "Số loại dự thu trên 6 tháng theo báo cáo hệ thống",
+      ngaytinh: "Nguồn vốn, dư nợ từng ngày để tính bình quân quý (chỉ đọc dòng của chi nhánh mình)",
       gl749005: "Tách phí ABIC từ thu điều tiết nội bộ sang dòng Ủy thác và đại lý",
       a1th: "Số dự phòng phải trích, còn lại, còn thiếu theo nhóm nợ",
       luongKH: "Tổng hệ số V1, V2 và mức lương để tính số tháng lương"
@@ -3524,6 +3530,10 @@ function() {
         if (w.SheetNames.some(function(n) {
             return /TONG.*HSL/i.test(n)
           })) return kq.loai = "luongKH", kq;
+        var tenS = w.SheetNames.map(ngGon);
+        if (["huy động vốn", "dư nợ", "th kết quả"].every(function(n) {
+            return tenS.indexOf(n) >= 0
+          })) return kq.loai = "ngaytinh", kq;
         var A = XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]], {
             header: 1,
             defval: ""
@@ -3658,6 +3668,7 @@ function() {
         loaiTheoTen = function(f) {
           var g = e.detectType(f.name, []),
             a = tenGon(f.name);
+          if (NG7.test(f.name)) return "ngaytinh"; // báo cáo ngày của tỉnh: có thể cả trăm file, nhận theo tên, chỉ mở ngày chưa có
           if (/lnaq37/.test(a)) return "bo";
           if (/quahan/.test(a) && /^sk|saoke|duno/.test(a)) return "bo"; // VÁ 15/12: sao kê lọc quá hạn không phải sao kê đầy đủ
           if (!g && /danhsachgcn/.test(a)) g = "batd";
@@ -3677,6 +3688,14 @@ function() {
           /tham_?so_?luong/i.test(s.name) && r.push({
             file: s,
             type: "tsluong",
+            date: new Date(s.lastModified),
+            mt: s.lastModified,
+            dateSrc: "ngày sửa file",
+            name: s.name
+          });
+          /so_?ngay/i.test(s.name) && r.push({
+            file: s,
+            type: "songay",
             date: new Date(s.lastModified),
             mt: s.lastModified,
             dateSrc: "ngày sửa file",
@@ -3719,7 +3738,7 @@ function() {
       }
       // 60 file sửa gần nhất: đọc nội dung để nhận loại và ngày; cũ hơn thì tạm theo tên
       soi = soi.filter(function(n) {
-        return /\.xlsx?$/i.test(n.file.name)
+        return /\.xlsx?$/i.test(n.file.name) && "ngaytinh" !== n.type
       }).sort(function(n, t) {
         return t.mt - n.mt
       }).slice(0, 60);
@@ -3918,7 +3937,7 @@ function() {
             o.files[n] = $(n).map(function(n) {
               return n.file
             })
-          }), ["coCau", "lnaq49", "lnpd01", "gl790002", "cdis11", "dbca03", "mis81", "glcb41", "glst80", "gl749005", "a1th", "luongKH"].forEach(function(n) {
+          }), ["coCau", "lnaq49", "lnpd01", "gl790002", "cdis11", "dbca03", "mis81", "glcb41", "glst80", "gl749005", "a1th", "luongKH", "ngaytinh"].forEach(function(n) {
             var t = $(n);
             t.length && (o.files[n] = t[0].file)
           });
@@ -3937,7 +3956,7 @@ function() {
             u.length && (o.files.param = u[0].file)
           }
         }(), fn(), pn();
-      var tlKq = await tlNap([($("tsluong")[0] || {}).file, ($("trichlap")[0] || {}).file].concat($("glcb41").filter(function(x) { // VÁ 25/12; thêm cân đối 7 ngày gần nhất để tìm ngày có dự thu, dự chi thật
+      var tlKq = await tlNap([($("tsluong")[0] || {}).file, ($("trichlap")[0] || {}).file, ($("songay")[0] || {}).file].concat(tlNgMoi($("ngaytinh")), $("glcb41").filter(function(x) { // VÁ 25/12; thêm cân đối 7 ngày gần nhất để tìm ngày có dự thu, dự chi thật
         return x.file !== o.files.glcb41 && hn(o.files.glcb41) && x.date < hn(o.files.glcb41).date && hn(o.files.glcb41).date - x.date < 8 * 864e5 && ngayNay(x.date).replace(/-/g, "") > ((o.cfg.luong || {}).LAI_NGAY || 0)
       }).map(function(x) {
         return x.file
@@ -4289,6 +4308,7 @@ function() {
         var f = l && i.getMonth() === l.getMonth() && i.getFullYear() === l.getFullYear();
         return d(f, f ? "Cùng tháng" : "Khác tháng số liệu");
       case "glcb41":
+      case "ngaytinh":
       case "glst80":
       case "gl749005":
       case "a1th":
@@ -5216,6 +5236,7 @@ function() {
       ["ctcn", "Chỉ tiêu chi nhánh"],
       ["khq", "Kế hoạch quý & thi đua"],
       ["cl7", "7 chỉ tiêu xét lương"],
+      ["tng", "Theo dõi theo ngày"],
       ["sdt", "Sơ đồ công thức"],
       ["ln", "Tính lương"],
       ["dt6", "Dự thu trên 6 tháng"],
@@ -5504,7 +5525,7 @@ function() {
       ["HS_DLBH", "Hệ số điều chỉnh phí đại lý bảo hiểm khi quyết toán", "s", "lần", "x"]
     ]),
     TLCKH = "421201 421202 421203 423201 423202 423203 423804 423805 425201".split(" "), // tiền gửi có kỳ hạn
-    TLTAB = ["tct", "pd", "ctcn", "khq", "cl7", "sdt", "ln", "dt6", "trl", "tsl"], // các thẻ của nhóm Tài chính
+    TLTAB = ["tct", "pd", "ctcn", "khq", "cl7", "tng", "sdt", "ln", "dt6", "trl", "tsl"], // các thẻ của nhóm Tài chính
     tl6Chon = r("dt6Pick", "NAY"),
     TLK = ["7", "8", "8511", "851101", "851102", "882", "790001", "790002", "790005", "790006", "790007", "42", "421101", "423101", "425101", "21", "212", "71", "721", "749005", "849005", "631101", "704", "427", "72", "82", "713", "394", "491", "790003", "899002", "702", "801", "388", "488", "702010", "802010", "86", "87", "871"],
     TLNH = { // nhóm dịch vụ -> tài khoản (xếp theo tên tài khoản trên GLCB41)
@@ -5779,7 +5800,7 @@ function() {
   }
 
   function tlChon(k) { // chọn file ở mục Nạp dữ liệu
-    "glcb41" !== k && "glst80" !== k && "gl749005" !== k && "a1th" !== k && "luongKH" !== k || !o.files[k] || tlNap([o.files[k]], !0, k).then(function(x) {
+    "glcb41" !== k && "glst80" !== k && "gl749005" !== k && "a1th" !== k && "luongKH" !== k && "ngaytinh" !== k || !o.files[k] || tlNap([o.files[k]], !0, k).then(function(x) {
       j(x.loi.length ? "Không đọc được " + x.loi.join("; ") : "Đã đọc: " + D(x.kq.join(", ")) + ". Xem ở nhóm Tài chính.", x.loi.length ? "err" : "ok")
     })
   }
@@ -5814,17 +5835,29 @@ function() {
             }, ch = !0, kq.push(C.luongSL.TL.ds.length + " thông báo trích lập");
             continue
           }
+          if ("so_ngay" === y.loai) { // số từng ngày đã rút gọn: [[ngày, 12 số theo TLNG]]
+            var so1 = tlNgGop(C, y.ds || []);
+            so1 && (ch = !0, kq.push(so1 + " ngày số liệu"));
+            continue
+          }
           var goc = y;
           y = y.luong;
           if (!y) throw new Error("không có phần tham số lương");
           var laiCu = C.luong.LAI_NGAY || 0;
           var thay = {}; // số kế hoạch được giao lại: chỉ thay khi ô đang giữ đúng số cũ, số tự gõ thì giữ nguyên
           Object.keys(goc.thay || {}).forEach(function(k) {
-            C.luong[k] === goc.thay[k] && (thay[k] = 1)
+            [].concat(goc.thay[k]).indexOf(C.luong[k]) >= 0 && (thay[k] = 1)
           });
           TLP.concat(TLPD, TLPM).forEach(function(p) {
             "number" == typeof y[p[0]] && isFinite(y[p[0]]) && !(/^LAI_/.test(p[0]) && null != C.luong[p[0]] && laiCu >= (y.LAI_NGAY || 0)) && (tay || thay[p[0]] || null == C.luong[p[0]] && !((C.dauPhu || {})["luong|" + p[0]])) && dat(p[0], y[p[0]])
           }), kq.push("tham số")
+        } else if (NG7.test(f.name) || "ngaytinh" === loai || "ngaytinh" === (await ND.cua(f)).loai) {
+          y = tlDoc7400(await F(f, {
+            sheets: TLNGS.concat(TLNGS.map(function(x) {
+              return x + " "
+            }))
+          }), +C.luong.MA_CN || 7410, e.dateFromName(f.name) ? ngay : "");
+          tlNgGop(C, [y]) && (ch = !0), kq.push("báo cáo ngày " + y[0].split("-").reverse().join("/"))
         } else if ("a1th" === (await ND.cua(f)).loai || "a1th" === loai) {
           if (cu = C.luongSL.A1, !tay && cu && (cu.ngay > ngay || cu.ngay === ngay && cu.ten === f.name && cu.mt === f.lastModified)) continue;
           C.luongSL.A1 = {
@@ -6341,6 +6374,8 @@ function() {
       bb = "BBPN" === ma || "BBCN" === ma,
       chay = null == x && (c[4] || bb) && i === tlQuyNay(R);
     chay && (x = bb ? tlBBBL("BBPN" === ma) : tlHang(ct, c[4])[4]);
+    null == x && /^(NV|DN)BQ$/.test(ma) && (x = tlNgBQ(R, ct, ma.slice(0, 2), i));
+    null == x && /^(DCU|TCKT)$/.test(ma) && i === tlQuyNay(R) && (x = tlNgCuoi(R, ma));
     return [R.p("Q" + i + "K_" + ma), x]
   }
 
@@ -6391,6 +6426,303 @@ function() {
     }, 0) / 1e9 : null
   }
 
+  // ===== THEO DÕI THEO NGÀY (31/12/2026): báo cáo ngày của tỉnh, chỉ giữ dòng của chi nhánh mình =====
+  // Lưu ở luongSL.NG = {"2026-12-30": [số theo thứ tự TLNG]}, đơn vị triệu đồng. Số liệu nằm ở tệp so_ngay*.json của chi nhánh, không ghi ở trang này.
+  var NG7 = /^\d{4}_\d{1,2}\.\d{1,2}\.20\d\d.*\.xlsx$/i,
+    TLNGS = ["Huy động vốn", "Dư nợ", "Nợ xấu", "Thu dịch vụ", "Thu nợ XLRR", "TH kết quả"],
+    TLNG = [ // mã, tên, sheet, các chữ phải có trong tiêu đề cột
+      ["NV", "Tổng nguồn vốn", 0, ["nguồn vốn quy vnd", "ngày thực hiện"]],
+      ["KKH", "Tiền gửi không kỳ hạn", 0, ["nguồn kkh", "ngày thực hiện"]],
+      ["DCU", "Tiền gửi dân cư", 0, ["tg dân cư", "ngày thực hiện"]],
+      ["DN", "Tổng dư nợ", 1, ["tổng dư nợ", "ngày thực hiện"]],
+      ["TH", "Dư nợ trung hạn", 1, ["dư nợ trung, dài hạn", "/ trung hạn"]],
+      ["N2", "Nợ nhóm 2", 2, ["nợ nhóm 2", "/ thực hiện"]],
+      ["NX", "Nợ xấu", 2, ["ngày thực hiện", "/ nợ xấu"]],
+      ["N5", "Nợ nhóm 5", 2, ["ngày thực hiện", "nhóm 5"]],
+      ["DV", "Thu dịch vụ từ đầu năm", 3, ["ngày thực hiện", "/ tổng"]],
+      ["XL", "Thu nợ XLRR từ đầu năm", 4, ["ngày thực hiện", "tổng số"]],
+      ["KHNV", "Kế hoạch nguồn vốn năm", 0, ["kh năm", "/ tổng"]],
+      ["KHDN", "Kế hoạch dư nợ năm", 1, ["kh giao", "/ tổng"]]
+    ];
+
+  function ngGon(x) {
+    return String(x).normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase()
+  }
+
+  function tlDoc7400(w, ma, ngayTen) {
+    var S = {},
+      ten = "",
+      ngay = "";
+    w.SheetNames.forEach(function(n) {
+      w.Sheets[n] && (S[ngGon(n)] = XLSX.utils.sheet_to_json(w.Sheets[n], {
+        header: 1,
+        defval: "",
+        raw: !0
+      }).slice(0, 60).map(function(r) {
+        return r.slice(0, 62)
+      }))
+    });
+    (S["th kết quả"] || []).some(function(r) { // tìm tên chi nhánh theo mã
+      for (var i = 0; i < 3; i++)
+        if (+r[i] === ma) return ten = ngGon(r[i + 1]), !0
+    });
+    if (!ten) throw new Error("không thấy mã chi nhánh " + ma + " trong sheet TH kết quả");
+    var dong = TLNGS.map(function(n) {
+        var A = S[ngGon(n)] || [],
+          i = A.findIndex(function(r) {
+            return r.slice(0, 4).some(function(x) {
+              return ngGon(x) === ten
+            })
+          });
+        if (i < 0) return null;
+        var H = A.slice(Math.max(0, i - 14), i).filter(function(r) { // bỏ dòng số của chi nhánh khác, giữ dòng tiêu đề
+          return r.filter(function(x) {
+            return "number" == typeof x
+          }).length <= 3
+        }).map(function(r) {
+          var t = "";
+          return r.map(function(x) {
+            return "" !== x && (t = ngGon(x)), t
+          })
+        });
+        return A[i].map(function(x, c) {
+          var h = " / " + H.map(function(r) {
+              return r[c] || ""
+            }).filter(function(x, k, d) {
+              return x && d.indexOf(x) === k
+            }).join(" / "),
+            m = h.match(/\(ngày (\d\d)\/(\d\d)\/(\d{4})\)/);
+          return m && !ngay && (ngay = m[3] + "-" + m[2] + "-" + m[1]), [h, x]
+        })
+      }),
+      kq = TLNG.map(function(k) {
+        var x = (dong[k[2]] || []).filter(function(c) {
+          return "number" == typeof c[1] && k[3].every(function(t) {
+            return c[0].indexOf(t) >= 0
+          })
+        })[0];
+        return x ? Math.round(1e3 * x[1]) / 1e3 : null
+      });
+    if (null == kq[0] || null == kq[3]) throw new Error("không đọc được tổng nguồn vốn, tổng dư nợ trong báo cáo ngày của tỉnh");
+    if (!(ngay = ngayTen || ngay)) throw new Error("không rõ ngày số liệu");
+    return [ngay].concat(kq)
+  }
+
+  function tlNgGop(C, ds) { // gộp các ngày vào kho, trả về số ngày thêm hoặc đổi
+    var K = C.luongSL.NG = C.luongSL.NG || {},
+      n = 0;
+    ds.forEach(function(r) {
+      if (!r || !/^20\d\d-\d\d-\d\d$/.test(r[0])) return;
+      var x = r.slice(1, 1 + TLNG.length),
+        c = K[r[0]];
+      c && (x = TLNG.map(function(k, i) {
+        return null == x[i] ? null == c[i] ? null : c[i] : x[i]
+      }));
+      JSON.stringify(c) !== JSON.stringify(x) && (K[r[0]] = x, n++)
+    });
+    return n
+  }
+
+  function tlNgMoi(ds) { // chỉ mở báo cáo ngày sau ngày cuối đã có, tối đa 40 file mới nhất
+    var K = Object.keys((o.cfg.luongSL || {}).NG || {}).sort().pop() || "";
+    return ds.filter(function(x) {
+      return ngayNay(x.date) > K
+    }).slice(0, 40).map(function(x) {
+      return x.file
+    })
+  }
+
+  function tlNg(R, ct) { // các ngày của năm kế hoạch (kèm ngày cuối năm trước): [[ngày, số...]]; cân đối mới hơn thì thêm vào cuối
+    var K = (o.cfg.luongSL || {}).NG || {},
+      nam = R.p("Q_NAM") || (R.gl ? +String(R.gl.ngay).slice(0, 4) : 0),
+      ds = Object.keys(K).filter(function(d) {
+        return +d.slice(0, 4) === nam || d === nam - 1 + "-12-31"
+      }).sort().map(function(d) {
+        return [d].concat(K[d])
+      }),
+      cuoi = ds[ds.length - 1],
+      g = R.gl && ngayNay(t.toDate(R.gl.ngay));
+    if (cuoi && ct && g && g > cuoi[0] && +g.slice(0, 4) === nam) {
+      var x = function(n) {
+        var v = tlHang(ct, n)[4];
+        return null == v ? null : 1e3 * v
+      };
+      null != x("Tổng nguồn vốn") && null != x("Tổng dư nợ") && ds.push([g].concat(TLNG.map(function(k) {
+        return "NV" === k[0] ? x("Tổng nguồn vốn") : "DN" === k[0] ? x("Tổng dư nợ") : "DV" === k[0] ? x("Tổng doanh thu phí dịch vụ") : "XL" === k[0] ? x("Thu hồi nợ XLRR (gốc + lãi)") : null
+      })))
+    }
+    return ds
+  }
+
+  function tlNgBQ(R, ct, ma, i) { // bình quân cộng theo ngày lịch của quý i (0 = cả năm), tỷ đồng; ngày không có số lấy số ngày gần nhất trước đó
+    var ds = tlNg(R, ct),
+      c = "NV" === ma ? 1 : 4;
+    if (ds.length < 2) return null;
+    var nam = +ds[ds.length - 1][0].slice(0, 4),
+      tu = Date.UTC(nam, i ? 3 * i - 3 : 0, 1),
+      den = Math.min(Date.UTC(nam, i ? 3 * i : 12, 0), Date.parse(ds[ds.length - 1][0])),
+      k = 0,
+      x = null,
+      s = 0,
+      n = 0;
+    for (var d = tu; d <= den; d += 864e5) {
+      for (; k < ds.length && Date.parse(ds[k][0]) <= d; k++) null != ds[k][c] && (x = ds[k][c]);
+      if (null == x) return null;
+      s += x, n++
+    }
+    return n ? s / n / 1e3 : null
+  }
+
+  function tlNgCuoi(R, ma) { // tiền gửi dân cư, tổ chức ở báo cáo ngày mới nhất, cách cân đối không quá 7 ngày
+    var ds = tlNg(R).filter(function(x) {
+        return null != x[3]
+      }),
+      x = ds[ds.length - 1];
+    return x && R.gl && Math.abs(t.toDate(R.gl.ngay) - t.toDate(x[0])) < 8 * 864e5 ? ("DCU" === ma ? x[3] : x[1] - x[3]) / 1e3 : null
+  }
+
+  function tlNgNgay(d) {
+    return d.split("-").reverse().join("/")
+  }
+
+  function tlBangBQ(R, ct) {
+    var ds = tlNg(R, ct),
+      nam = ds.length ? ds[ds.length - 1][0].slice(0, 4) : "",
+      quy = [4, 3, 2, 1].filter(function(i) {
+        return null != tlNgBQ(R, ct, "NV", i)
+      }),
+      hang = function(i) {
+        var tr = ds.filter(function(x) {
+            return x[0].slice(0, 4) === nam && (!i || Math.ceil(+x[0].slice(5, 7) / 3) === i)
+          }),
+          c = tr[tr.length - 1];
+        return [i ? "Quý " + i : "Từ đầu năm", tlNgNgay(c[0])].concat([].concat.apply([], ["NV", "DN"].map(function(m) {
+          var k = i ? R.p("Q" + i + "K_" + m + "BQ") : null,
+            x = i ? tlQuySo(R, ct, m + "BQ", i)[1] : tlNgBQ(R, ct, m, 0);
+          return [tlOSo(c["NV" === m ? 1 : 4] / 1e3), tlOSo(x), tlOSo(k), null == k || null == x ? "" : tlOSo(x - k), tlDanhGia(k, x, 1)]
+        })))
+      };
+    return {
+      tieu: "1. Số bình quân từng quý (tỷ đồng)",
+      cot: ["Kỳ|w|16", "Đến ngày|c|13", "Nguồn vốn cuối kỳ|g|15", "Nguồn vốn bình quân|g|15", "Kế hoạch bình quân|g|15", "Chênh lệch|g|13", "Đánh giá|c|13", "Dư nợ cuối kỳ|g|15", "Dư nợ bình quân|g|15", "Kế hoạch bình quân|g|15", "Chênh lệch|g|13", "Đánh giá|c|13"],
+      dong: ds.length > 1 ? quy.map(hang).concat([hang(0)]) : [],
+      loai: quy.map(function() {
+        return ""
+      }).concat("tong")
+    }
+  }
+
+  function tlBangNgay(R, ct, so) { // so = chỉ lấy bấy nhiêu ngày mới nhất
+    var ds = tlNg(R, ct),
+      tr = function(i, k) {
+        return i && null != ds[i][k] && null != ds[i - 1][k] ? tlOSo((ds[i][k] - ds[i - 1][k]) / 1e3) : ""
+      },
+      ty = function(x) {
+        return tlOSo(null == x ? null : x / 1e3)
+      },
+      dong = ds.map(function(x, i) {
+        return [tlNgNgay(x[0]), ty(x[1]), tr(i, 1), ty(x[2]), ty(x[3]), ty(x[4]), tr(i, 4), ty(x[5]), ty(x[6]), ty(x[7]), ty(x[8]), ty(x[9]), ty(x[10])]
+      }).reverse();
+    return {
+      tieu: "2. Số từng ngày (tỷ đồng)",
+      cot: ["Ngày|c|13", "Nguồn vốn|g|13", "Tăng, giảm|g|12", "Không kỳ hạn|g|13", "Dân cư|g|13", "Dư nợ|g|13", "Tăng, giảm|g|12", "Trung hạn|g|13", "Nợ nhóm 2|g|12", "Nợ xấu|g|12", "Nợ nhóm 5|g|12", "Thu dịch vụ lũy kế|g|14", "Thu nợ XLRR lũy kế|g|14"],
+      dong: so ? dong.slice(0, so) : dong,
+      loai: dong.map(function() {
+        return ""
+      })
+    }
+  }
+
+  function tlNgVe(ds, c, kh, ma) { // đường theo ngày của một chỉ tiêu, kèm vạch kế hoạch năm
+    var W0 = 440,
+      H0 = 230,
+      T0 = 14,
+      Tr = 44,
+      Ph = 12,
+      Du = 26,
+      v = ds.map(function(x) {
+        return x[c] / 1e3
+      }),
+      lo = Math.min.apply(null, v.concat(null == kh ? [] : kh)),
+      hi = Math.max.apply(null, v.concat(null == kh ? [] : kh)),
+      b = [10, 20, 50, 100, 200, 500, 1e3].filter(function(x) {
+        return (hi - lo) / x <= 5
+      })[0] || 2e3;
+    lo = Math.floor(lo / b) * b, hi = Math.ceil(hi / b) * b, hi === lo && (hi += b);
+    var t0 = Date.parse(ds[0][0]),
+      t1 = Date.parse(ds[ds.length - 1][0]),
+      X = function(d) {
+        return Tr + (W0 - Tr - Ph) * (Date.parse(d) - t0) / (t1 - t0 || 1)
+      },
+      Y0 = function(y) {
+        return H0 - Du - (H0 - Du - T0) * (y - lo) / (hi - lo)
+      },
+      h = "";
+    for (var y = lo; y <= hi; y += b) h += '<line x1="' + Tr + '" x2="' + (W0 - Ph) + '" y1="' + Y0(y) + '" y2="' + Y0(y) + '" stroke="#dde3ea"/><text x="' + (Tr - 6) + '" y="' + (Y0(y) + 4) + '" text-anchor="end">' + N(y) + "</text>";
+    for (var m = 1; m <= 12; m += 2) {
+      var d = ds[ds.length - 1][0].slice(0, 4) + "-" + ("0" + m).slice(-2) + "-01";
+      Date.parse(d) <= t1 && (h += '<text x="' + X(d) + '" y="' + (H0 - 8) + '" text-anchor="middle">T' + m + "</text>")
+    }
+    null != kh && (h += '<line x1="' + Tr + '" x2="' + (W0 - Ph) + '" y1="' + Y0(kh) + '" y2="' + Y0(kh) + '" stroke="#6b7684" stroke-dasharray="5 4"/><text x="' + (Tr + 6) + '" y="' + (Y0(kh) + (Y0(kh) < T0 + 14 ? 14 : -5)) + '">Kế hoạch năm ' + tlLe(kh, 0) + "</text>");
+    h += '<path d="' + ds.map(function(x, i) {
+      return (i ? "L" : "M") + X(x[0]).toFixed(1) + " " + Y0(v[i]).toFixed(1)
+    }).join("") + '" fill="none" stroke="#1f4e79" stroke-width="2" stroke-linejoin="round"/><circle cx="' + X(ds[ds.length - 1][0]) + '" cy="' + Y0(v[v.length - 1]) + '" r="4" fill="#1f4e79" stroke="#fff" stroke-width="2"/>';
+    return '<div style="flex:1 1 320px;min-width:0;max-width:620px"><b>' + ("NV" === ma ? "Tổng nguồn vốn" : "Tổng dư nợ") + ', tỷ đồng</b><div class="muted" data-ngtt style="min-height:18px">Ngày ' + tlNgNgay(ds[ds.length - 1][0]) + ": " + tlLe(v[v.length - 1], 2) + '</div><svg data-ngve="' + c + '" viewBox="0 0 ' + W0 + " " + H0 + '" role="img" aria-label="' + ("NV" === ma ? "Tổng nguồn vốn" : "Tổng dư nợ") + ' từng ngày" style="width:100%;height:auto;display:block;touch-action:pan-y" font-size="11" fill="#6b7684">' + h + '<g data-ngd display="none"><line y1="' + T0 + '" y2="' + (H0 - Du) + '" stroke="#6b7684"/><circle r="4" fill="#1f4e79" stroke="#fff" stroke-width="2"/></g></svg></div>'
+  }
+
+  function tlNgRe(n, R, ct) { // rê chuột hoặc chạm để xem số từng ngày
+    c("svg[data-ngve]", n).forEach(function(v) {
+      var k = +v.dataset.ngve,
+        ds = tlNg(R, ct).filter(function(x) {
+          return null != x[k]
+        }),
+        t0 = Date.parse(ds[0][0]),
+        t1 = Date.parse(ds[ds.length - 1][0]),
+        D0 = v.getAttribute("viewBox").split(" "),
+        g = a("[data-ngd]", v),
+        chu = a("[data-ngtt]", v.parentNode),
+        P1 = a("path", v).getAttribute("d").slice(1).split("L"),
+        xem = function(ev) {
+          var b = v.getBoundingClientRect(),
+            d = t0 + ((ev.clientX - b.left) / b.width * D0[2] - 44) / (D0[2] - 56) * (t1 - t0),
+            i = 0;
+          ds.forEach(function(x, j) {
+            Math.abs(Date.parse(x[0]) - d) < Math.abs(Date.parse(ds[i][0]) - d) && (i = j)
+          });
+          var p = P1[i].split(" ");
+          g.removeAttribute("display"), a("line", g).setAttribute("x1", p[0]), a("line", g).setAttribute("x2", p[0]), a("circle", g).setAttribute("cx", p[0]), a("circle", g).setAttribute("cy", p[1]);
+          chu.textContent = "Ngày " + tlNgNgay(ds[i][0]) + ": " + tlLe(ds[i][k] / 1e3, 2)
+        };
+      v.addEventListener("pointermove", xem), v.addEventListener("pointerdown", xem)
+    })
+  }
+
+  function tlVeNgay(R, ct, mo, the) {
+    var ds = tlNg(R, ct),
+      p = R.p,
+      h = "";
+    if (ds.length < 2) return '<div class="warn"><b>Chưa có số từng ngày.</b> Để tệp so_ngay của năm vào thư mục số liệu rồi nạp lại, hoặc chọn báo cáo ngày của tỉnh (7400_ngày.tháng.năm.xlsx) ở nút bên dưới.</div>';
+    var x = ds[ds.length - 1],
+      tinh = ds.filter(function(r) {
+        return null != r[12]
+      }).pop(),
+      q = Math.ceil(+x[0].slice(5, 7) / 3),
+      o1 = function(ten, v, k, giam) {
+        return the(ten, tlLe(v, 2) + " tỷ", null == k ? "" : "Kế hoạch " + tlLe(k, 2) + " tỷ, " + (v >= k ? "vượt " : "còn thiếu ") + tlLe(Math.abs(v - k), 2), null == k ? "" : v >= k ? "good" : "bad")
+      };
+    h += '<div class="kcards">' + o1("Nguồn vốn ngày " + tlNgNgay(x[0]).slice(0, 5), x[1] / 1e3, p("KH_NV")) + o1("Dư nợ ngày " + tlNgNgay(x[0]).slice(0, 5), x[4] / 1e3, p("KH_DN")) + ["NV", "DN"].map(function(m) {
+      var b = tlQuySo(R, ct, m + "BQ", q);
+      return o1(("NV" === m ? "Nguồn vốn" : "Dư nợ") + " bình quân quý " + q, b[1], b[0])
+    }).join("") + "</div>";
+    tinh && null != p("KH_DN") && Math.abs(tinh[12] / 1e3 - p("KH_DN")) > .05 && (h += '<div class="warn">Báo cáo của tỉnh ngày ' + tlNgNgay(tinh[0]) + " ghi kế hoạch dư nợ năm là <b>" + tlLe(tinh[12] / 1e3, 2) + "</b> tỷ, công cụ đang dùng <b>" + tlLe(p("KH_DN"), 2) + "</b> tỷ.</div>");
+    h += '<div style="display:flex;flex-wrap:wrap;gap:16px;margin:8px 0 14px">' + tlNgVe(ds, 1, p("KH_NV"), "NV") + tlNgVe(ds, 4, p("KH_DN"), "DN") + "</div>";
+    h += tlHBang(tlBangBQ(R, ct), mo) + '<p class="muted">Bình quân cộng theo ngày lịch; ngày nghỉ và ngày không có báo cáo lấy số ngày gần nhất trước đó. Đây là số công cụ tính, có thể lệch ít so với số bình quân tỉnh công nhận; có số chính thức thì gõ ở thẻ Kế hoạch quý & thi đua. Ngày sau báo cáo cuối của tỉnh lấy theo cân đối GLCB41.</p>';
+    var B = tlBangNgay(R, ct, 15);
+    B.tieu = "2. Số 15 ngày gần nhất (tỷ đồng)", h += tlHBang(B, mo);
+    B = tlBangNgay(R, ct), B.tieu = "Tất cả các ngày";
+    return h + '<details class="note"><summary>Xem tất cả ' + ds.length + " ngày</summary>" + tlHBang(B, mo) + "</details>"
+  }
+
   function tlBangThiDua(R, ct) {
     var p = R.p,
       so = function(ten) {
@@ -6401,7 +6733,7 @@ function() {
         return tlHang(ct, ten)[9] || "Chưa có số"
       },
       q4 = function(ma) {
-        return p("Q4T_" + ma)
+        return /BQ$/.test(ma) ? tlQuySo(R, ct, ma, 4)[1] : p("Q4T_" + ma)
       },
       ds = [],
       them = function(stt, ten, dv, dk, moc, nay, giam, muc, ghi) { // muc: đồng trên 1 đơn vị (1 tỷ, 1 khách, 1 tài khoản)
@@ -6419,7 +6751,7 @@ function() {
       tk = function(stt, ten, k) {
         them(stt, ten, "tài khoản", "Không yêu cầu", null == p("TK_" + k) ? null : 0, p("TK_" + k), 0, p("TD_" + k), "Gõ số tài khoản tăng thêm so với 30/9")
       };
-    them("1", "Dư nợ bình quân quý IV", "tỷ đồng", tt("Điều kiện hoàn thành kế hoạch dư nợ"), p("Q3T_DN"), q4("DNBQ"), 0, tr("TD_DN"), "Điều kiện: đạt kế hoạch dư nợ năm, cả cá nhân và pháp nhân. Số bình quân theo ngày phải gõ, vì sao kê chỉ có dư nợ một ngày");
+    them("1", "Dư nợ bình quân quý IV", "tỷ đồng", tt("Điều kiện hoàn thành kế hoạch dư nợ"), p("Q3T_DN"), q4("DNBQ"), 0, tr("TD_DN"), "Điều kiện: đạt kế hoạch dư nợ năm, cả cá nhân và pháp nhân. Bình quân cộng số từng ngày của quý trong báo cáo ngày của tỉnh, ngày nghỉ lấy số ngày trước đó");
     them("2", "Nguồn vốn", "tỷ đồng", tt("Tổng nguồn vốn"), p("Q3T_NV"), so("Tổng nguồn vốn"), 0, tr("TD_NV"), "Điều kiện: đạt kế hoạch nguồn vốn năm");
     them("3", "Thu nợ sau xử lý rủi ro", "tỷ đồng", "Không yêu cầu", xl, so("Thu hồi nợ XLRR (gốc + lãi)"), 0, tr(vuot ? "TD_XL2" : "TD_XL1"), vuot ? "Đến 30/9 đã vượt kế hoạch năm nên dùng mức cao" : "Đến 30/9 chưa vượt kế hoạch năm nên dùng mức thường");
     them("4", "Giảm nợ xấu nội bảng", "tỷ đồng", tt("Tỷ lệ nợ xấu"), p("M3_NX"), tlNXThuong(o.data), 1, tr("TD_NX"), "Điều kiện: tỷ lệ nợ xấu trong mức giao. Theo sao kê, không gồm nợ thẻ; phải bớt phần giảm do xử lý rủi ro, nếu có");
@@ -6633,7 +6965,10 @@ function() {
       thieu = null == p("Q4K_NV") && null == p("PGK_DN");
     thieu && (h += '<div class="warn"><b>Chưa có số kế hoạch quý.</b> Để tệp tham_so_luong mới vào thư mục số liệu rồi nạp lại, hoặc gõ tay ở các mục ✎ bên dưới.</div>');
     null != dn[3] && null != dn[4] && dn[4] > dn[3] && (h += '<div class="warn"><b>Dư nợ đang vượt kế hoạch năm ' + tlLe(dn[4] - dn[3], 2) + " tỷ đồng.</b> Văn bản 1547, mục 2.4: vượt chỉ tiêu được giao, kể cả phần giao bổ sung, thì bị xem xét kỷ luật kế hoạch. Nếu tỉnh đã giao bổ sung thì gõ lại kế hoạch ở thẻ Tham số.</div>");
-    h += tlHBang(Q, mo) + '<p class="muted">Cột thực hiện của quý đang chạy lấy số hiện tại ở thẻ Chỉ tiêu chi nhánh, trừ khi đã gõ số. Hoàn thành dư nợ: <b>' + Q.dat + " / " + Q.du + " quý</b> đã có số. Điều kiện đạt ít nhất 3/4 quý nằm trong văn bản 1616 dành cho chi nhánh loại I, ở đây chỉ để tham khảo. Số các quý trong thông báo của tỉnh đã làm tròn đến tỷ đồng. Căn cứ: thông báo kế hoạch quý 181, 472, 1006 và 1547/NHNo.TV-KHQL năm 2026.</p>";
+    var kpn = p("KH_DNPN"),
+      kcn = p("KH_DNCN");
+    null != dn[3] && null != kpn && null != kcn && Math.abs(dn[3] - kpn - kcn) > .5 && (h += '<div class="warn"><b>Kế hoạch dư nợ mới chưa chia cho pháp nhân và cá nhân.</b> Tổng kế hoạch là ' + tlLe(dn[3], 2) + " tỷ, còn hai phần đang có cộng lại " + tlLe(kpn + kcn, 2) + " tỷ. Khi có số chia thì gõ lại ở thẻ Tham số.</div>");
+    h += tlHBang(Q, mo) + '<p class="muted">Số bình quân, tiền gửi dân cư và tổ chức của quý đang chạy lấy ở thẻ Theo dõi theo ngày. Cột thực hiện của quý đang chạy lấy số hiện tại ở thẻ Chỉ tiêu chi nhánh, trừ khi đã gõ số. Hoàn thành dư nợ: <b>' + Q.dat + " / " + Q.du + " quý</b> đã có số. Điều kiện đạt ít nhất 3/4 quý nằm trong văn bản 1616 dành cho chi nhánh loại I, ở đây chỉ để tham khảo. Số các quý trong thông báo của tỉnh đã làm tròn đến tỷ đồng. Căn cứ: thông báo kế hoạch quý 181, 472, 1006 và 1547/NHNo.TV-KHQL năm 2026.</p>";
     h += tlHGo("Gõ, sửa số kế hoạch và thực hiện từng quý", "q", nhapO);
     h += tlHBang(tlBangThiDua(R, ct), mo) + '<p class="muted">Căn cứ: văn bản 1488/NHNo.TV-TH ngày 06/10/2026.</p>' + tlHGo("Gõ mốc 30/9, số tài khoản tăng thêm và mức thưởng", "t", nhapO);
     return h + tlHBang(tlBangPGD(R), mo) + tlHGo("Gõ, sửa kế hoạch và số thực hiện của PGD", "g", nhapO)
@@ -6729,7 +7064,8 @@ function() {
         glLai: "glcb06 thu lãi XLRR",
         cfgshared: "Cấu hình chung",
         tsluong: "Tham số lương",
-        trichlap: "Thông báo trích lập dự phòng"
+        trichlap: "Thông báo trích lập dự phòng",
+        songay: "Số liệu từng ngày của chi nhánh"
       };
     if (!nk) return '<p class="muted">Chưa nạp thư mục nào.</p>';
     e.TYPES.forEach(function(x) {
@@ -6741,7 +7077,7 @@ function() {
         return nk.ds.indexOf(x) < 0
       })).map(function(x) {
         var bo = "bo" === x.type || x.tenBo,
-          sd = dung.indexOf(x.file) >= 0 || "cfgshared" === x.type || "tsluong" === x.type || "trichlap" === x.type,
+          sd = dung.indexOf(x.file) >= 0 || "cfgshared" === x.type || "tsluong" === x.type || "trichlap" === x.type || "songay" === x.type || "ngaytinh" === x.type,
           tt = nk.thieu.indexOf(x) >= 0 ? "Bỏ qua: ít hơn 70% số dòng của file trước, có thể xuất thiếu" : bo ? "Bỏ qua: loại này web không dùng" : !x.type ? x.loiDoc ? "Không đọc được file: " + x.loiDoc : "Bỏ qua: không nhận ra tiêu đề cột" : sd ? "Đang dùng" : "Không dùng: đã có file phù hợp hơn cùng loại";
         return {
           s: sd ? 0 : x.type && !bo ? 1 : 2,
@@ -6811,6 +7147,9 @@ function() {
       pd: "phong_doan",
       ctcn: "chi_tieu_chi_nhanh",
       sdt: "so_do_cong_thuc",
+      khq: "ke_hoach_quy",
+      cl7: "7_chi_tieu",
+      tng: "theo_ngay",
       ln: "tinh_luong",
       dt6: "du_thu_tren_6_thang",
       trl: "trich_lap_du_phong",
@@ -7765,7 +8104,7 @@ function() {
       ct = tlChiTieu(R),
       dl = R.cot ? tlDongLuong(R) : [],
       K = R.pd,
-      nut = '<label class="btn sm">Chọn file GLCB41, báo cáo lương, tham số<input type="file" id="tlFile" multiple accept=".xls,.xlsx,.json"></label>',
+      nut = '<label class="btn sm">Chọn file GLCB41, báo cáo ngày của tỉnh, báo cáo lương, tham số<input type="file" id="tlFile" multiple accept=".xls,.xlsx,.json"></label>',
       the = function(k, x, s, l) {
         return '<div class="kcard ' + (l || "") + '"><div class="kt">' + k + '</div><div class="kv">' + x + '</div><div class="ks">' + (s || "") + "</div></div>"
       },
@@ -7790,6 +8129,7 @@ function() {
         ctcn: "Chỉ tiêu kế hoạch chi nhánh",
         khq: "Kế hoạch quý, thi đua quý IV và chỉ tiêu giao PGD",
         cl7: "7 chỉ tiêu xét mức lương năng suất",
+        tng: "Theo dõi theo ngày và số bình quân",
         sdt: "Sơ đồ công thức: chỉ tiêu tài chính và quyết toán lương năng suất",
         ln: "Tính lương theo số thực tế",
         dt6: "Chi tiết dự thu trên 6 tháng",
@@ -7823,12 +8163,12 @@ function() {
     h += R.gl ? '<div class="ngayhd">Cân đối GLCB41 ngày <b>' + D(t.fmtDate(t.toDate(R.gl.ngay))) + "</b> (" + D(R.gl.ten) + ")" + (o.data ? " · Sao kê <b>" + t.fmtDate(o.data.ngay) + "</b>" : " · Chưa nạp sao kê") + (HS ? " · Hệ số lương: " + D(HS.ten) : "") + "</div>" : "";
     R.gl || (h += '<div class="warn"><b>Chưa có cân đối GLCB41.</b> Để file glcb41 vào thư mục số liệu rồi nạp lại, hoặc chọn file ở nút bên dưới.</div>');
     R.gl && !(7 <= R.gl.v) && (h += '<div class="warn"><b>Nạp lại file GLCB41</b> để có đủ số theo nhóm dịch vụ, lãi dự thu và dự chi.</div>');
-    R.thieu.length && "ctcn" !== qn && "khq" !== qn && (h += '<div class="warn"><b>Chưa đủ tham số tính lương:</b> ' + R.thieu.map(function(k) {
+    R.thieu.length && "ctcn" !== qn && "khq" !== qn && "tng" !== qn && (h += '<div class="warn"><b>Chưa đủ tham số tính lương:</b> ' + R.thieu.map(function(k) {
       return D(TLP.filter(function(p) {
         return p[0] === k
       })[0][1])
     }).join(", ") + ". Chọn file tham_so_luong hoặc báo cáo lương kế hoạch, hay gõ tay ở thẻ Tham số.</div>");
-    R.cot && !R.dtNguon && "ctcn" !== qn && "khq" !== qn && "tsl" !== qn && (h += '<div class="warn"><b>Chưa trừ dự thu trên 6 tháng</b> nên số tháng đang cao hơn thực tế. Nạp file GLST80, hoặc sao kê và file cơ cấu, hoặc chọn Tự gõ ở thẻ Dự thu trên 6 tháng.</div>');
+    R.cot && !R.dtNguon && "ctcn" !== qn && "khq" !== qn && "tng" !== qn && "tsl" !== qn && (h += '<div class="warn"><b>Chưa trừ dự thu trên 6 tháng</b> nên số tháng đang cao hơn thực tế. Nạp file GLST80, hoặc sao kê và file cơ cấu, hoặc chọn Tự gõ ở thẻ Dự thu trên 6 tháng.</div>');
     h += '<div class="tbar">' + (o.admin ? nut : "") + '<button class="btn sm" id="tlXls"' + (R.gl ? "" : " disabled") + '>Xuất Excel</button><button class="btn sm" id="tlAnh">📷 Ảnh</button></div>';
     var fx = function(x, u, r) {
         return null == x ? "" : "%" === u ? L(x) : "thẻ" === u ? N(x) : tlLe(x, r[0] ? 2 : 3)
@@ -7922,6 +8262,8 @@ function() {
       h += tlVeKhq(R, ct, mo, nhapO)
     } else if ("cl7" === qn) {
       h += tlVeCl7(R, ct, mo, nhapO, the)
+    } else if ("tng" === qn) {
+      h += tlVeNgay(R, ct, mo, the)
     } else if ("sdt" === qn) {
       R.gl && (h += tlSoDo(R, ct))
     } else if ("ln" === qn) {
@@ -7944,6 +8286,7 @@ function() {
         j((k.kq.length ? "Đã đọc: " + D(k.kq.join(", ")) + ". " : "") + (k.loi.length ? "Không đọc được " + k.loi.join("; ") : ""), k.loi.length ? "err" : "ok")
       }
     });
+    "tng" === qn && tlNgRe(n, R, ct);
     tlGanChon(n), a("#tlAnh", n).addEventListener("click", tlAnh);
     a("#tlXls", n).addEventListener("click", function() {
       var phu = ["Cân đối GLCB41 ngày " + t.fmtDate(t.toDate(R.gl.ngay)) + (o.data ? " · Sao kê ngày " + t.fmtDate(o.data.ngay) : "")],
@@ -8047,6 +8390,7 @@ function() {
       }
       sheets.push(tlXlMoi("KE HOACH QUY", "Kế hoạch quý, thi đua quý IV và chỉ tiêu giao PGD", phu, [tlBangQuy(R, ct), tlBangThiDua(R, ct), tlBangPGD(R)], cot));
       R.cot && sheets.push(tlXlMoi("7 CHI TIEU", "7 chỉ tiêu xét mức lương năng suất", phu, tlXet7(R, ct).bang, cot));
+      tlNg(R, ct).length && sheets.push(tlXlMoi("THEO NGAY", "Theo dõi theo ngày và số bình quân", phu, [tlBangBQ(R, ct), tlBangNgay(R, ct)], cot));
       xlLuu(sheets, "tai_chinh_chi_nhanh_" + xlNgay(t.toDate(R.gl.ngay)) + ".xlsx")
     });
     c("input[data-tl]", n).forEach(function(q) {
